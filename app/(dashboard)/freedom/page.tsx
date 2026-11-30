@@ -20,6 +20,7 @@ import {
   type RuleResult,
 } from "@/app/data/budgetRule";
 import { quickExpenseCategories } from "@/app/data/quickAdd";
+import { RiverScene } from "@/app/components/freedom/RiverArt";
 
 const HREF: Record<StepId, string> = {
   track: "/dashboard",
@@ -30,6 +31,9 @@ const HREF: Record<StepId, string> = {
   invest: "/investments",
   freedom: "/profile",
 };
+
+const fillText = (text: string, vars: Record<string, string>) =>
+  text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? "");
 
 const EVENTS = [
   "transactionsUpdated",
@@ -143,92 +147,128 @@ export default function FreedomPage() {
       ]
     : [];
 
+  const doneCount = path.steps.filter((x) => x.done).length;
+  const current = path.steps.find((x) => x.id === path.currentId);
+  const journey = Math.min(
+    (doneCount + (current ? current.progress / 100 : 0)) / Math.max(path.total, 1),
+    1
+  );
+
+  const NEXT = {
+    en: { next: "Your next step", go: "Do this now", all: "All steps", done: "{a} of {b} done" },
+    bn: { next: "আপনার পরের ধাপ", go: "এখনই করুন", all: "সব ধাপ", done: "{b} এর মধ্যে {a} শেষ" },
+  }[language === "bn" ? "bn" : "en"];
+
+  const pcts = rule
+    ? bars.map((bar) => ({ ...bar, actual: pct(bar.value, rule.income) }))
+    : [];
+  const pctSum = Math.max(pcts.reduce((sum, bar) => sum + bar.actual, 0), 100);
+
   return (
-    <div className="space-y-4 pb-24">
-      <header>
-        <h1 className="text-xl font-bold">{t("fpTitle")}</h1>
-        <p className="text-sm text-[var(--muted)]">{t("fpSubtitle")}</p>
-      </header>
+    <div className="space-y-3 pb-24">
+      <h1 className="text-xl font-bold">{t("fpTitle")}</h1>
 
-      {/* Progress bar */}
+      {/* The river: how far you have come */}
 
-      <div className="rounded-2xl bg-[var(--forest)] p-4 text-[var(--on-forest)]">
-        <p className="text-sm font-semibold">
-          {path.currentId
-            ? t("fpStepOf", {
-                n: num(path.steps.findIndex((x) => x.id === path.currentId) + 1),
-                total: num(path.total),
-              })
-            : t("fpAllDone")}
-        </p>
+      <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+        <RiverScene progress={journey} />
 
-        <div className="mt-3 flex gap-1.5">
-          {path.steps.map((step) => (
-            <span
-              key={step.id}
-              className={`h-1.5 flex-1 rounded-full ${
-                step.done ? "bg-[var(--gold)]" : "bg-white/20"
-              }`}
-            />
-          ))}
-        </div>
-      </div>
+        <div className="space-y-2 px-4 py-3">
+          <p className="text-sm font-semibold">
+            {path.currentId
+              ? t("fpStepOf", {
+                  n: num(path.steps.findIndex((x) => x.id === path.currentId) + 1),
+                  total: num(path.total),
+                })
+              : t("fpAllDone")}
+          </p>
 
-      {/* Steps */}
-
-      <ol className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-        {path.steps.map((step, index) => {
-          const current = step.id === path.currentId;
-
-          return (
-            <li
-              key={step.id}
-              className={index > 0 ? "border-t border-[var(--border)]" : ""}
-            >
-              <Link
-                href={HREF[step.id]}
-                className={`flex items-center gap-3 px-4 py-3 ${
-                  current ? "bg-[var(--gold-soft)]" : ""
+          <div className="flex gap-1.5">
+            {path.steps.map((step) => (
+              <span
+                key={step.id}
+                className={`h-1.5 flex-1 rounded-full ${
+                  step.done ? "bg-[var(--primary)]" : "bg-[var(--border)]"
                 }`}
-              >
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                    step.done
-                      ? "bg-[var(--primary)] text-white"
-                      : "border border-[var(--border)] text-[var(--muted)]"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* One next step, one button */}
+
+      {current && (
+        <section className="space-y-3 rounded-2xl border-2 border-[var(--gold)] bg-[var(--gold-soft)] p-4">
+          <p className="text-xs font-semibold text-[var(--muted)]">{NEXT.next}</p>
+
+          <div>
+            <p className="text-lg font-bold">{titleOf(current.id)}</p>
+            <p className="text-sm text-[var(--muted)]">{hintOf(current)}</p>
+          </div>
+
+          {current.progress > 0 && (
+            <span className="block h-1.5 rounded-full bg-[var(--border)]">
+              <span
+                className="block h-1.5 rounded-full bg-[var(--primary)]"
+                style={{ width: `${current.progress}%` }}
+              />
+            </span>
+          )}
+
+          <Link
+            href={HREF[current.id]}
+            className="block rounded-full bg-[var(--primary)] px-5 py-3 text-center text-base font-bold text-white"
+          >
+            {NEXT.go}
+          </Link>
+        </section>
+      )}
+
+      {/* All steps, tucked away */}
+
+      <details className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-bold">
+          {NEXT.all} · {fillText(NEXT.done, { a: num(doneCount), b: num(path.total) })}
+        </summary>
+
+        <ol>
+          {path.steps.map((step, index) => {
+            const isCurrent = step.id === path.currentId;
+
+            return (
+              <li key={step.id} className="border-t border-[var(--border)]">
+                <Link
+                  href={HREF[step.id]}
+                  className={`flex items-center gap-3 px-4 py-3 ${
+                    isCurrent ? "bg-[var(--gold-soft)]" : ""
                   }`}
                 >
-                  {step.done ? <Check size={16} /> : num(index + 1)}
-                </span>
-
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">
-                    {titleOf(step.id)}
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                      step.done
+                        ? "bg-[var(--primary)] text-white"
+                        : "border border-[var(--border)] text-[var(--muted)]"
+                    }`}
+                  >
+                    {step.done ? <Check size={16} /> : num(index + 1)}
                   </span>
 
-                  <span className="block text-xs text-[var(--muted)]">
-                    {current ? `${t("fpYouAreHere")} · ` : ""}
-                    {hintOf(step)}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">{titleOf(step.id)}</span>
+
+                    <span className="block text-xs text-[var(--muted)]">{hintOf(step)}</span>
                   </span>
 
-                  {!step.done && step.progress > 0 && (
-                    <span className="mt-1.5 block h-1 rounded-full bg-[var(--border)]">
-                      <span
-                        className="block h-1 rounded-full bg-[var(--primary)]"
-                        style={{ width: `${step.progress}%` }}
-                      />
-                    </span>
-                  )}
-                </span>
+                  <ChevronRight size={16} className="text-[var(--muted)]" />
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </details>
 
-                <ChevronRight size={16} className="text-[var(--muted)]" />
-              </Link>
-            </li>
-          );
-        })}
-      </ol>
-
-      {/* 50/30/20 */}
+      {/* 50/30/20 as one bar */}
 
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
         <div className="flex items-start justify-between gap-3">
@@ -252,39 +292,33 @@ export default function FreedomPage() {
           <p className="py-4 text-sm text-[var(--muted)]">{t("brNoIncome")}</p>
         ) : (
           <>
-            <div className="mt-4 space-y-3">
-              {bars.map((bar) => {
-                const actual = pct(bar.value, rule.income);
-
-                return (
-                  <div key={bar.id}>
-                    <div className="mb-1 flex items-baseline justify-between text-xs">
-                      <span className="font-semibold">{bar.label}</span>
-
-                      <span className="text-[var(--muted)]">
-                        {formatCurrency(bar.value)} · {num(actual)}% ·{" "}
-                        {t("brTarget", { n: num(TARGETS[bar.id]) })}
-                      </span>
-                    </div>
-
-                    <div className="relative h-2 rounded-full bg-[var(--border)]">
-                      <span
-                        className="absolute inset-y-0 left-0 rounded-full"
-                        style={{
-                          width: `${Math.min(actual, 100)}%`,
-                          background: bar.color,
-                        }}
-                      />
-
-                      <span
-                        className="absolute -top-0.5 h-3 w-0.5 bg-[var(--foreground)]"
-                        style={{ left: `${TARGETS[bar.id]}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-[var(--border)]">
+              {pcts.map((bar) => (
+                <span
+                  key={bar.id}
+                  style={{
+                    width: `${(Math.min(bar.actual, 100) / pctSum) * 100}%`,
+                    background: bar.color,
+                  }}
+                />
+              ))}
             </div>
+
+            <ul className="mt-3 space-y-1.5">
+              {pcts.map((bar) => (
+                <li key={bar.id} className="flex items-center justify-between gap-3 text-xs">
+                  <span className="flex items-center gap-2 font-semibold">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: bar.color }} />
+                    {bar.label}
+                  </span>
+
+                  <span className="text-[var(--muted)]">
+                    {formatCurrency(bar.value)} · {num(bar.actual)}% ·{" "}
+                    {t("brTarget", { n: num(TARGETS[bar.id]) })}
+                  </span>
+                </li>
+              ))}
+            </ul>
 
             <p className="mt-4 rounded-xl bg-[var(--background)] px-3 py-2 text-xs">
               {rule.suggestion
