@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
-import { RoadScene } from "@/app/components/timemachine/RoadArt";
 import {
   RATES,
   addMonths,
@@ -69,8 +68,6 @@ const TEXT = {
     done: "Done",
     never: "Not reachable yet",
     sooner: "{t} sooner",
-    soonerHero: "{t} sooner with this saving",
-    numbers: "Your numbers",
     reach: "Now reachable",
     y: "y",
     m: "m",
@@ -92,8 +89,6 @@ const TEXT = {
     done: "হয়ে গেছে",
     never: "এখনো পৌঁছানো যাচ্ছে না",
     sooner: "{t} আগে",
-    soonerHero: "এই জমায় {t} আগে",
-    numbers: "আপনার তথ্য",
     reach: "এখন পৌঁছানো সম্ভব",
     y: "বছর",
     m: "মাস",
@@ -237,120 +232,34 @@ export default function TimeMachinePage() {
     return { when, chip: "" };
   };
 
-  const baseFreedom = base.find((stage) => stage.id === "freedom");
-  const soonerHero =
-    extra > 0 &&
-    freedom?.months != null &&
-    baseFreedom?.months != null &&
-    baseFreedom.months > freedom.months
-      ? baseFreedom.months - freedom.months
-      : 0;
-
-  const needsCost = !(freedom && freedom.present);
-
-  const numbers = (
-    <details
-      open={needsCost}
-      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
-    >
-      <summary className="cursor-pointer text-sm font-bold">{x.numbers}</summary>
-
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.saving}</span>
-          <input
-            inputMode="decimal"
-            value={saving}
-            onChange={(e) => setSaving(e.target.value.replace(/[^\d.]/g, ""))}
-            className={field}
-          />
-        </label>
-
-        <label className="block">
-          <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.cost}</span>
-          <input
-            inputMode="decimal"
-            value={cost}
-            placeholder={inputs.cost > 0 ? String(inputs.cost) : ""}
-            onChange={(e) => setCost(e.target.value.replace(/[^\d.]/g, ""))}
-            className={field}
-          />
-        </label>
-
-        <label className="col-span-2 block">
-          <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.age}</span>
-          <input
-            inputMode="numeric"
-            value={age}
-            onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 2))}
-            className={field}
-          />
-        </label>
-      </div>
-    </details>
-  );
-
   return (
-    <div className="space-y-3 pb-24">
-      <h1 className="text-xl font-bold">{x.title}</h1>
+    <div className="space-y-4 pb-24">
+      <header>
+        <h1 className="text-xl font-bold">{x.title}</h1>
+        <p className="text-sm text-[var(--muted)]">{x.sub}</p>
+      </header>
 
-      <div className="overflow-hidden rounded-3xl bg-[var(--forest)] text-[var(--on-forest)]">
-        <RoadScene progress={extra / MAX_EXTRA} />
+      <div className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
+        <p className="text-xs font-semibold opacity-80">{x.next}</p>
 
-        <div className="p-5">
-          <p className="text-xs font-semibold opacity-80">{x.next}</p>
-
-          {freedom && freedom.present && freedom.months !== null ? (
-            <>
-              <p className="font-hand mt-1 text-3xl leading-tight">
-                {x.freeBy.replace("{d}", dateText(freedom.months))}
-              </p>
-
-              {ageNumber > 0 && (
-                <p className="mt-1 text-sm opacity-80">
-                  {x.atAge.replace("{a}", String(Math.round(ageNumber + freedom.months / 12)))}
-                </p>
-              )}
-
-              {soonerHero > 0 && (
-                <p className="mt-2 inline-block rounded-full bg-[var(--gold)] px-3 py-1 text-xs font-bold text-[var(--forest)]">
-                  {x.soonerHero.replace("{t}", spanText(soonerHero))}
-                </p>
-              )}
-            </>
-          ) : (
-            <p className="mt-1 text-sm">
-              {freedom && freedom.present ? x.never : x.setCost}
+        {freedom && freedom.present && freedom.months !== null ? (
+          <>
+            <p className="font-hand mt-1 text-3xl leading-tight">
+              {x.freeBy.replace("{d}", dateText(freedom.months))}
             </p>
-          )}
-        </div>
+
+            {ageNumber > 0 && (
+              <p className="mt-1 text-sm opacity-80">
+                {x.atAge.replace("{a}", String(Math.round(ageNumber + freedom.months / 12)))}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="mt-1 text-sm">
+            {freedom && freedom.present ? x.never : x.setCost}
+          </p>
+        )}
       </div>
-
-      {needsCost && numbers}
-
-      {/* The slider */}
-
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-        <p className="font-hand text-2xl leading-tight">
-          <span className="hl">{x.slider.replace("{x}", formatCurrency(extra))}</span>
-        </p>
-
-        <input
-          type="range"
-          min={0}
-          max={MAX_EXTRA}
-          step={500}
-          value={extra}
-          onChange={(e) => setExtra(Number(e.target.value))}
-          aria-label={x.slider.replace("{x}", formatCurrency(extra))}
-          className="mt-4 w-full accent-[var(--primary)]"
-        />
-
-        <div className="mt-1 flex justify-between text-[10px] text-[var(--muted)]">
-          <span>{formatCurrency(0)}</span>
-          <span>{formatCurrency(MAX_EXTRA)}</span>
-        </div>
-      </section>
 
       {/* The road */}
 
@@ -414,6 +323,63 @@ export default function TimeMachinePage() {
         </div>
       </section>
 
+      {/* The slider */}
+
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <p className="font-hand text-2xl leading-tight">
+          <span className="hl">{x.slider.replace("{x}", formatCurrency(extra))}</span>
+        </p>
+
+        <input
+          type="range"
+          min={0}
+          max={MAX_EXTRA}
+          step={500}
+          value={extra}
+          onChange={(e) => setExtra(Number(e.target.value))}
+          aria-label={x.slider.replace("{x}", formatCurrency(extra))}
+          className="mt-4 w-full accent-[var(--primary)]"
+        />
+
+        <div className="mt-1 flex justify-between text-[10px] text-[var(--muted)]">
+          <span>{formatCurrency(0)}</span>
+          <span>{formatCurrency(MAX_EXTRA)}</span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.saving}</span>
+            <input
+              inputMode="decimal"
+              value={saving}
+              onChange={(e) => setSaving(e.target.value.replace(/[^\d.]/g, ""))}
+              className={field}
+            />
+          </label>
+
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.cost}</span>
+            <input
+              inputMode="decimal"
+              value={cost}
+              placeholder={inputs.cost > 0 ? String(inputs.cost) : ""}
+              onChange={(e) => setCost(e.target.value.replace(/[^\d.]/g, ""))}
+              className={field}
+            />
+          </label>
+
+          <label className="col-span-2 block">
+            <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.age}</span>
+            <input
+              inputMode="numeric"
+              value={age}
+              onChange={(e) => setAge(e.target.value.replace(/\D/g, "").slice(0, 2))}
+              className={field}
+            />
+          </label>
+        </div>
+      </section>
+
       {/* The stops */}
 
       <ul className="space-y-2">
@@ -449,8 +415,6 @@ export default function TimeMachinePage() {
           );
         })}
       </ul>
-
-      {!needsCost && numbers}
 
       <p className="text-xs text-[var(--muted)]">
         {x.rule.replace("{s}", String(RATES.save)).replace("{i}", String(RATES.invest))}
