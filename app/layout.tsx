@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 import {
   Hind_Siliguri,
@@ -10,6 +10,7 @@ import "./globals.css";
 
 import { ThemeProvider } from "@/app/context/ThemeContext";
 import { LanguageProvider } from "@/app/context/LanguageContext";
+import PwaRegister from "@/app/components/PwaRegister";
 
 /* ==========================================
    FONTS
@@ -41,7 +42,19 @@ const hand = Caveat_Brush({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0B3B2E",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
+  applicationName: "MyFinance",
+  appleWebApp: {
+    capable: true,
+    title: "MyFinance",
+    statusBarStyle: "default",
+  },
   title: "MyFinance | Your Personal CFO",
 
   description:
@@ -74,6 +87,8 @@ export default function RootLayout({
           tracking-[-0.01em]
         "
       >
+        <PwaRegister />
+
         <ThemeProvider>
           <LanguageProvider>
             {children}
