@@ -1,6 +1,5 @@
 "use client";
 
-import PageLinks from "@/app/components/PageLinks";
 import CustomRemindersEditor from "@/app/components/CustomRemindersEditor";
 import {
   useEffect,
@@ -16,8 +15,7 @@ import {
   useTheme,
 } from "@/app/context/ThemeContext";
 
-import { Zap,
-  Globe2,
+import { Globe2,
   Languages,
   Coins,
   Bell,
@@ -378,8 +376,6 @@ const [passcodeConfirm, setPasscodeConfirm] =
     <div className="mx-auto max-w-3xl space-y-5 pb-24">
       <h1 className="text-xl font-bold tracking-tight">{t("settings")}</h1>
 
-      <PageLinks items={[{ href: "/sms-setup", en: "Auto-add from SMS", bn: "এসএমএস থেকে অটো এন্ট্রি" }]} />
-
       {/* WHO YOU ARE */}
 
       <Link
@@ -445,15 +441,6 @@ const [passcodeConfirm, setPasscodeConfirm] =
           title={t("reminders")}
           value={on(settings.remindersEnabled)}
           onClick={() => setRemindersOpen(true)}
-        />
-
-        <Divider />
-
-        <SettingRow
-          icon={<Zap size={18} />}
-          title={t("smsAutoTitle")}
-          subtitle={t("smsAutoSubtitle")}
-          href="/sms-setup"
         />
 
         <Divider />

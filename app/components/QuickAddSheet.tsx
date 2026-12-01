@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { X, Zap, ClipboardPaste, Check, Mic, Camera } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -897,14 +896,6 @@ function QuickAddPanel({
             <p className="mt-2 text-xs text-[var(--muted)]">
               🔒 {text.privacy}
             </p>
-
-            <Link
-              href="/sms-setup"
-              onClick={onClose}
-              className="mt-2 inline-block text-xs font-semibold text-[var(--primary)]"
-            >
-              ⚡ {t("smsAutoTitle")}
-            </Link>
 
             {failureMessage() && (
               <p className="mt-4 rounded-2xl bg-red-500/10 px-4 py-3 text-sm font-medium text-red-600">
