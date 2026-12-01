@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import NotificationBell from "@/app/components/NotificationBell";
+import HeaderActions from "@/app/components/HeaderActions";
 import HomeHero from "@/app/components/HomeHero";
 import FloatingActionButton from "../../components/FloatingActionButton";
 import QuickAddSheet from "@/app/components/QuickAddSheet";
@@ -34,7 +35,9 @@ export default function Dashboard() {
       <div className="mb-2.5 flex items-center justify-between gap-3">
         <WelcomeBanner />
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2">
+          <HeaderActions />
+
           <NotificationBell />
 
           <p className="hidden text-right text-sm leading-5 text-[var(--muted)] sm:block">
