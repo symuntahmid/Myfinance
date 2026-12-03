@@ -188,12 +188,3 @@ export function futureValue(worth: number, monthly: number, years: number, annua
 
   return worth * factor + (monthly * (factor - 1)) / r;
 }
-
-/* 0 to 1: how clear the dream picture should be. Log scale, so early steps already show. */
-export function clarity(worth: number, dream: number): number {
-  const floor = 10_000;
-
-  if (worth <= floor || dream <= floor) return 0;
-
-  return Math.min(1, Math.log10(worth / floor) / Math.log10(dream / floor));
-}

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Eye, EyeOff, ImagePlus, Pencil, Share2, Trash2 } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
-import { clarity } from "@/app/data/dreamRoad";
 import { saveVision, sayAmount } from "@/app/data/vision";
 import {
   addPhoto,
@@ -41,7 +40,6 @@ const TEXT = {
     failed: "That picture could not be opened. Try another.",
     space: "This phone has no room left for pictures.",
     youAreAt: "You are at",
-    clearer: "The picture gets clearer as you grow.",
     note: "I am becoming",
   },
   bn: {
@@ -62,7 +60,6 @@ const TEXT = {
     failed: "ছবিটি খোলা গেল না। অন্য একটি চেষ্টা করুন।",
     space: "ফোনে ছবির জন্য আর জায়গা নেই।",
     youAreAt: "আপনি এখন",
-    clearer: "আপনি যত এগোবেন, ছবি তত পরিষ্কার হবে।",
     note: "আমি হয়ে উঠছি",
   },
 } as const;
@@ -111,7 +108,6 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
   const current = photos[Math.min(index, Math.max(photos.length - 1, 0))];
   const year = manifestYear().toLocaleString(loc, { useGrouping: false });
   const percent = Math.min(100, (worth / dream) * 100);
-  const clear = clarity(worth, dream);
 
   const onFile = async (file: File | undefined) => {
     if (!file) return;
@@ -270,7 +266,6 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
             key={photo.id}
             src={photo.src}
             alt={photo.caption}
-            style={{ filter: `blur(${((1 - clear) * 7).toFixed(1)}px) brightness(${(0.6 + clear * 0.4).toFixed(2)})`, transform: "scale(1.08)" }}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ${
               i === Math.min(index, photos.length - 1) ? "opacity-100" : "opacity-0"
             }`}
@@ -365,10 +360,6 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
             <p className="mt-2 text-xs text-white/70">
               {x.youAreAt} ৳ {worth.toLocaleString(loc)}
             </p>
-          )}
-
-          {photos.length > 0 && clear < 1 && (
-            <p className="mt-1 text-[11px] text-white/60">{x.clearer}</p>
           )}
 
           {identity && (
