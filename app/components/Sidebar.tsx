@@ -24,6 +24,7 @@ import {
   Users, 
   Sparkles,
   Flag,    
+  Mountain,
 } from "lucide-react";
 
 
@@ -31,6 +32,7 @@ import { usePathname } from "next/navigation";
 
 
 import { t } from "@/app/data/i18n";
+import { getSettings } from "@/app/data/settings";
 
 
 
@@ -91,6 +93,7 @@ setRefresh(
     {
       title: t("aheadTitle"),
       items: [
+        { href: "/vision", name: getSettings().language === "bn" ? "আমার স্বপ্ন" : "My Vision", icon: Mountain },
         { href: "/goals", name: t("goalsTitle"), icon: Target },
         { href: "/occasions", name: t("occMenu"), icon: Moon },
         { href: "/somiti", name: t("somMenu"), icon: Users },
