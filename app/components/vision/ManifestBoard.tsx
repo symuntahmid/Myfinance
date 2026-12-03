@@ -240,8 +240,9 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
 
         return;
       }
-    } catch {
-      return; // the person closed the share sheet
+    } catch (error) {
+      // Closing the share sheet is fine. Any other failure falls through to saving the picture.
+      if (error instanceof DOMException && error.name === "AbortError") return;
     }
 
     download(blob);
