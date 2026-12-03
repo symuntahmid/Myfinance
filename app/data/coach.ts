@@ -220,7 +220,7 @@ export function buildCoach(lang: Lang, now: Date = new Date()): CoachState {
         `Your cash covers about ${progress.runway} month of spending. Aim for 1 month first, then 3.`,
         `আপনার নগদ টাকা প্রায় ${progress.runway} মাসের খরচ চালাবে। আগে ১ মাস, তারপর ৩ মাসের লক্ষ্য রাখুন।`
       ),
-      href: "/freedom",
+      href: "/vision",
       cta: pick(lang, "Freedom path", "ফ্রিডম পাথ"),
     });
   }

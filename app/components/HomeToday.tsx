@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bell, ChevronDown, ChevronRight, Flame, Sparkles } from "lucide-react";
+import { Bell, ChevronRight, Sparkles } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
-import DailyJourneyCard from "@/app/components/DailyJourneyCard";
 import { buildCoach, type CoachTip } from "@/app/data/coach";
 import { getGoals, type Goal } from "@/app/data/goals";
 import { getBills, sortedStatuses, type BillStatus } from "@/app/data/bills";
-import { getDailyTasks, type DailyTask } from "@/app/data/dailyJourney";
 
 const TEXT = {
   en: {
@@ -23,10 +21,6 @@ const TEXT = {
     tomorrow: "tomorrow",
     noBills: "Add rent or internet so you never miss a payment.",
     addReminder: "Add reminder",
-    journey: "Today's journey",
-    progress: "{a} of {b} done",
-    xp: "+{n} XP to earn",
-    allDone: "All done today",
   },
   bn: {
     allGood: "আজ আপনি ঠিক পথে আছেন। প্রতিটি খরচ লিখে রাখুন।",
@@ -38,10 +32,6 @@ const TEXT = {
     tomorrow: "কাল",
     noBills: "বাসা ভাড়া বা ইন্টারনেট যোগ করুন, কোনো পেমেন্ট মিস হবে না।",
     addReminder: "রিমাইন্ডার দিন",
-    journey: "আজকের যাত্রা",
-    progress: "{b} এর মধ্যে {a} শেষ",
-    xp: "আরও +{n} XP পাবেন",
-    allDone: "আজ সব শেষ",
   },
 } as const;
 
@@ -60,8 +50,6 @@ export default function HomeToday() {
   const [tip, setTip] = useState<CoachTip | null>(null);
   const [goal, setGoal] = useState<Goal | null>(null);
   const [bill, setBill] = useState<BillStatus | null>(null);
-  const [tasks, setTasks] = useState<DailyTask[]>([]);
-  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const load = () => {
@@ -85,7 +73,6 @@ export default function HomeToday() {
         sortedStatuses(getBills(), now).find((item) => item.state !== "paid") ?? null
       );
 
-      setTasks(getDailyTasks());
       setReady(true);
     };
 
@@ -96,7 +83,6 @@ export default function HomeToday() {
       "goalsUpdated",
       "billsUpdated",
       "accountsUpdated",
-      "dailyJourneyUpdated",
       "languageUpdated",
       "currencyUpdated",
     ];
@@ -107,9 +93,6 @@ export default function HomeToday() {
   }, [lang]);
 
   if (!ready) return null;
-
-  const done = tasks.filter((task) => task.completed).length;
-  const xpLeft = tasks.filter((task) => !task.completed).reduce((sum, task) => sum + task.reward, 0);
 
   const when = (item: BillStatus) =>
     item.state === "overdue"
@@ -186,47 +169,6 @@ export default function HomeToday() {
           </>
         )}
       </Link>
-
-      {/* 4. Daily journey, small until opened */}
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        className={`${row} w-full text-left`}
-      >
-        <span className={icon}>
-          <Flame size={18} />
-        </span>
-
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">{x.journey}</span>
-          <span className="block text-xs text-[var(--muted)]">
-            {done === tasks.length && tasks.length > 0
-              ? x.allDone
-              : `${x.progress.replace("{a}", num(done)).replace("{b}", num(tasks.length))} · ${x.xp.replace("{n}", num(xpLeft))}`}
-          </span>
-        </span>
-
-        <span className="flex shrink-0 gap-1">
-          {tasks.map((task) => (
-            <span
-              key={task.id}
-              className={`h-2 w-2 rounded-full ${task.completed ? "bg-[var(--primary)]" : "bg-[var(--border)]"}`}
-            />
-          ))}
-        </span>
-
-        <ChevronDown
-          size={16}
-          className={`shrink-0 text-[var(--muted)] transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {open && (
-        <div className="p-3">
-          <DailyJourneyCard />
-        </div>
-      )}
     </section>
   );
 }

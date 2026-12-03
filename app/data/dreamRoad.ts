@@ -119,3 +119,64 @@ export function effortOf(monthly: number, income: number): Effort {
 
   return "hard";
 }
+
+/* ---------- following the plan ---------- */
+
+export type PlanKind = "justStarted" | "ahead" | "onTrack" | "behind";
+
+export function planState(road: Road, worth: number): { kind: PlanKind; expected: number } {
+  const elapsed = monthsSince(road.startDay);
+
+  if (elapsed < 1) return { kind: "justStarted", expected: road.startWorth };
+
+  const expected = expectedWorth(road, elapsed);
+  const ratio = expected > 0 ? worth / expected : 1;
+
+  return {
+    kind: ratio >= 1.03 ? "ahead" : ratio >= 0.95 ? "onTrack" : "behind",
+    expected,
+  };
+}
+
+export type MonthView = { year: number; month: number; kept: number; hit: boolean; current: boolean };
+
+/* The months since the plan started: how much was kept against the target.
+   `streak` counts finished months in a row that met the target (this month counts once it does). */
+export function trackMonths(road: Road): { rows: MonthView[]; streak: number; saved: number; target: number } {
+  const [sy, sm] = road.startDay.split("-").map(Number);
+  const startIndex = sy * 12 + (sm - 1);
+
+  let months: ReturnType<typeof buildProgress>["months"] = [];
+
+  try {
+    months = buildProgress().months;
+  } catch {
+    months = [];
+  }
+
+  const rows: MonthView[] = months
+    .filter((row) => row.year * 12 + row.month >= startIndex)
+    .map((row, index, list) => ({
+      year: row.year,
+      month: row.month,
+      kept: Math.max(row.kept, 0),
+      hit: row.kept >= road.monthly * 0.95,
+      current: index === list.length - 1,
+    }));
+
+  let streak = 0;
+
+  for (let i = rows.length - 1; i >= 0; i -= 1) {
+    if (rows[i].hit) streak += 1;
+    else if (!rows[i].current) break;
+  }
+
+  const current = rows.find((row) => row.current);
+
+  return { rows, streak, saved: current?.kept ?? 0, target: road.monthly };
+}
+
+/* The highest ladder rung already reached. */
+export function highestReached(rungs: number[], worth: number): number {
+  return rungs.filter((rung) => rung <= worth).reduce((top, rung) => Math.max(top, rung), 0);
+}

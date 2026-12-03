@@ -4,9 +4,7 @@ import Link from "next/link";
 import {
   BadgeCheck,
   ChevronRight,
-  Flag,
   Home,
-  Hourglass,
   Moon,
   Mountain,
   Target,
@@ -26,8 +24,6 @@ const TEXT = {
       { href: "/home-plan", icon: Home, name: "Rent to own", about: "A short story, then your plan to own a home." },
       { href: "/debt-plan", icon: BadgeCheck, name: "Debt free", about: "Pay off what you owe, in the smartest order." },
       { href: "/somiti", icon: Users, name: "Somiti", about: "Track who paid and whose turn it is." },
-      { href: "/time-machine", icon: Hourglass, name: "Time Machine", about: "See how saving more changes your future." },
-      { href: "/freedom", icon: Flag, name: "Freedom Path", about: "How much you need to stop worrying about money." },
     ],
   },
   bn: {
@@ -40,8 +36,6 @@ const TEXT = {
       { href: "/home-plan", icon: Home, name: "ভাড়া থেকে নিজের বাড়ি", about: "ছোট একটি গল্প, তারপর নিজের বাড়ির পরিকল্পনা।" },
       { href: "/debt-plan", icon: BadgeCheck, name: "দেনামুক্ত", about: "যা ধার আছে, সবচেয়ে বুদ্ধিমানের ক্রমে শোধ করুন।" },
       { href: "/somiti", icon: Users, name: "সমিতি", about: "কে দিল আর কার পালা, হিসাব রাখুন।" },
-      { href: "/time-machine", icon: Hourglass, name: "টাইম মেশিন", about: "বেশি জমালে ভবিষ্যৎ কেমন বদলায় দেখুন।" },
-      { href: "/freedom", icon: Flag, name: "ফ্রিডম পাথ", about: "টাকার চিন্তা ছাড়তে কত লাগবে।" },
     ],
   },
 } as const;

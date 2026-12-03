@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Mountain } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
+import MonthFocus from "@/app/components/vision/MonthFocus";
 import { getNetWorthNow } from "@/app/data/overview";
 import { getPhotos, manifestYear } from "@/app/data/visionPhotos";
 import {
@@ -122,9 +123,15 @@ export default function VisionCard() {
           <ChevronRight size={18} className="mt-1 shrink-0 text-white/60" aria-hidden="true" />
         </Link>
 
-        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20">
-          <div className="h-full rounded-full" style={{ width: `${Math.max(1.5, percent)}%`, background: gold }} />
-        </div>
+        {vision.road ? (
+          <div className="mt-3 border-t border-white/15 pt-3">
+            <MonthFocus road={vision.road} dark />
+          </div>
+        ) : (
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20">
+            <div className="h-full rounded-full" style={{ width: `${Math.max(1.5, percent)}%`, background: gold }} />
+          </div>
+        )}
 
       </div>
     </section>

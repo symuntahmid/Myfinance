@@ -5,8 +5,6 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import {
   effortOf,
-  expectedWorth,
-  monthsSince,
   monthsToDream,
   readMoney,
   requiredMonthly,
@@ -46,12 +44,6 @@ const TEXT = {
     start: "Start this plan",
     planTitle: "Your plan",
     planLine: "Arrive in {y}. Save ৳{m} a month.",
-    expects: "The plan expects you to have ৳{e} by now.",
-    have: "You have ৳{w}.",
-    ahead: "You are ahead of the plan. Keep going.",
-    onTrack: "You are right on the plan.",
-    behind: "A little behind the plan. One extra saving this month helps.",
-    justStarted: "The plan has just started. Check back next month.",
     change: "Change plan",
     note:
       "These are estimates, not promises. Investments can go up and down, and prices rise over the years, so ৳1 crore later buys less than today.",
@@ -82,12 +74,6 @@ const TEXT = {
     start: "এই পরিকল্পনা শুরু করুন",
     planTitle: "আপনার পরিকল্পনা",
     planLine: "{y} সালে পৌঁছাবেন। মাসে ৳{m} জমান।",
-    expects: "পরিকল্পনা অনুযায়ী এখন আপনার ৳{e} থাকার কথা।",
-    have: "আপনার আছে ৳{w}।",
-    ahead: "আপনি পরিকল্পনার চেয়ে এগিয়ে। চালিয়ে যান।",
-    onTrack: "আপনি ঠিক পরিকল্পনা মতো চলছেন।",
-    behind: "একটু পিছিয়ে আছেন। এই মাসে বাড়তি একটু জমালে ভালো হবে।",
-    justStarted: "পরিকল্পনা এইমাত্র শুরু হয়েছে। আগামী মাসে দেখুন।",
     change: "পরিকল্পনা বদলান",
     note:
       "এগুলো আন্দাজ, প্রতিশ্রুতি নয়। বিনিয়োগ ওঠানামা করে, আর দাম বাড়ে, তাই কয়েক বছর পরের ১ কোটি আজকের চেয়ে কম কিনবে।",
@@ -96,9 +82,9 @@ const TEXT = {
 
 const card = "rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4";
 
-type Props = { dream: number; vision: Vision };
+type Props = { dream: number; vision: Vision; onStarted?: () => void };
 
-export default function DreamRoad({ dream, vision }: Props) {
+export default function DreamRoad({ dream, vision, onStarted }: Props) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -154,23 +140,8 @@ export default function DreamRoad({ dream, vision }: Props) {
       road: { years, startDay: isoDay(), startWorth: money.worth, monthly: needed },
     });
     setReplanning(false);
+    onStarted?.();
   };
-
-  const planStatus = (() => {
-    if (!road) return null;
-
-    const elapsed = monthsSince(road.startDay);
-
-    if (elapsed < 1) return { kind: "justStarted" as const, expected: road.startWorth };
-
-    const expected = expectedWorth(road, elapsed);
-    const ratio = expected > 0 ? money.worth / expected : 1;
-
-    return {
-      kind: ratio >= 1.03 ? ("ahead" as const) : ratio >= 0.95 ? ("onTrack" as const) : ("behind" as const),
-      expected,
-    };
-  })();
 
   return (
     <section className={`${card} space-y-4`}>
@@ -222,7 +193,7 @@ export default function DreamRoad({ dream, vision }: Props) {
 
       {/* 3. Plan or choose */}
 
-      {showPlan && road && planStatus ? (
+      {showPlan && road ? (
         <div className="rounded-xl bg-[var(--background)] p-3">
           <p className="text-sm font-bold">{x.planTitle}</p>
 
@@ -232,30 +203,6 @@ export default function DreamRoad({ dream, vision }: Props) {
               m: num(road.monthly),
             })}
           </p>
-
-          <div className="mt-3 space-y-1.5">
-            {[
-              [x.expects.replace("{e}", num(planStatus.expected)), planStatus.expected],
-              [x.have.replace("{w}", num(money.worth)), money.worth],
-            ].map(([label, value], index) => {
-              const top = Math.max(planStatus.expected, money.worth, 1);
-
-              return (
-                <div key={index}>
-                  <p className="text-xs text-[var(--muted)]">{label as string}</p>
-
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--border)]">
-                    <div
-                      className={`h-full rounded-full ${index === 0 ? "bg-[var(--muted)]/50" : "bg-[var(--gold)]"}`}
-                      style={{ width: `${Math.max(2, ((value as number) / top) * 100)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <p className="mt-3 text-sm font-semibold text-[var(--primary)]">{x[planStatus.kind]}</p>
 
           <button
             type="button"

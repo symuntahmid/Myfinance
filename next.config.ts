@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    // Time machine and Freedom Path now live inside My Vision.
+    return [
+      { source: "/time-machine", destination: "/vision", permanent: false },
+      { source: "/freedom", destination: "/vision", permanent: false },
+    ];
+  },
+
   async headers() {
     return [
       {
