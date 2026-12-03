@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 
+import DreamRoad from "@/app/components/vision/DreamRoad";
 import ManifestBoard from "@/app/components/vision/ManifestBoard";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { getNetWorthNow } from "@/app/data/overview";
@@ -240,6 +241,8 @@ export default function VisionPage() {
           </ol>
         </section>
       )}
+
+      {dream !== null && !picking && <DreamRoad dream={dream} vision={vision} />}
 
       {/* Who I am becoming */}
 

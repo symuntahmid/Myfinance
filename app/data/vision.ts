@@ -10,10 +10,11 @@ export type Vision = {
   obstacle: string; // what usually stops me
   plan: string; // if that happens, I will...
   steps: string[]; // dates (YYYY-MM-DD) when today's step was done
+  road: { years: number; startDay: string; startWorth: number; monthly: number } | null; // the chosen plan
   hideNumbers: boolean; // hide the digits (for sharing or for people nearby)
 };
 
-const EMPTY: Vision = { dream: null, identity: "", obstacle: "", plan: "", steps: [], hideNumbers: false };
+const EMPTY: Vision = { dream: null, identity: "", obstacle: "", plan: "", steps: [], road: null, hideNumbers: false };
 
 export const DREAM_CHOICES = [10_000_000, 100_000_000, 1_000_000_000]; // 1 crore, 10 crore, 100 crore
 
@@ -53,6 +54,14 @@ export function getVision(): Vision {
       identity: typeof parsed.identity === "string" ? parsed.identity : "",
       obstacle: typeof parsed.obstacle === "string" ? parsed.obstacle : "",
       plan: typeof parsed.plan === "string" ? parsed.plan : "",
+      road:
+        parsed.road &&
+        typeof parsed.road.years === "number" &&
+        typeof parsed.road.startDay === "string" &&
+        typeof parsed.road.startWorth === "number" &&
+        typeof parsed.road.monthly === "number"
+          ? parsed.road
+          : null,
       hideNumbers: parsed.hideNumbers === true,
       steps: Array.isArray(parsed.steps) ? parsed.steps.filter((s: unknown) => typeof s === "string") : [],
     };
