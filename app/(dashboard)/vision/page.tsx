@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Pencil } from "lucide-react";
+import { Check } from "lucide-react";
 
+import ManifestBoard from "@/app/components/vision/ManifestBoard";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { getNetWorthNow } from "@/app/data/overview";
 import {
@@ -200,46 +201,12 @@ export default function VisionPage() {
           </button>
         </section>
       ) : (
-        <section className="rounded-2xl bg-[var(--forest)] p-4 text-[var(--on-forest)]">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm opacity-80">{x.dreamLabel}</p>
-              <p className="text-3xl font-extrabold leading-tight">
-                ৳ {sayAmount(dream, lang)}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setChanging(true)}
-              className="flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-bold"
-            >
-              <Pencil size={12} aria-hidden="true" />
-              {x.edit}
-            </button>
-          </div>
-
-          <div
-            className="mt-4 h-2 overflow-hidden rounded-full bg-white/20"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.min(100, Math.round((worth / dream) * 100))}
-          >
-            <div
-              className="h-full rounded-full bg-[var(--gold)]"
-              style={{ width: `${Math.max(1.5, Math.min(100, (worth / dream) * 100))}%` }}
-            />
-          </div>
-
-          <p className="mt-2 text-sm">
-            {fill(x.youAreAt, { a: `৳ ${worth.toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}` })}
-          </p>
-
-          <p className="text-sm opacity-80">
-            {worth >= dream ? x.reached : fill(x.next, { a: `৳ ${sayAmount(nextMilestone(dream, worth), lang)}` })}
-          </p>
-        </section>
+        <ManifestBoard
+          dream={dream}
+          worth={worth}
+          identity={vision.identity}
+          onChange={() => setChanging(true)}
+        />
       )}
 
       {/* The way up */}

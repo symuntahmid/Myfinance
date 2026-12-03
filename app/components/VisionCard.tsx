@@ -6,6 +6,7 @@ import { Check, ChevronRight, Mountain } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { getNetWorthNow } from "@/app/data/overview";
+import { getPhotos, manifestYear } from "@/app/data/visionPhotos";
 import {
   getVision,
   sayAmount,
@@ -24,7 +25,7 @@ const TEXT = {
     step: "Today's step",
     did: "I did it",
     done: "Done today",
-    toward: "of ৳ {a}",
+    toward: "You are at ৳ {a}",
   },
   bn: {
     empty: "আপনি কী গড়তে চান?",
@@ -32,7 +33,7 @@ const TEXT = {
     step: "আজকের ধাপ",
     did: "করেছি",
     done: "আজ হয়ে গেছে",
-    toward: "৳ {a}-এর মধ্যে",
+    toward: "আপনি এখন ৳ {a}-এ",
   },
 } as const;
 
@@ -43,11 +44,13 @@ export default function VisionCard() {
 
   const [vision, setVision] = useState<Vision | null>(null);
   const [worth, setWorth] = useState(0);
+  const [photo, setPhoto] = useState<string | null>(null);
 
   useEffect(() => {
     const load = () => {
       setVision(getVision());
       setWorth(Math.max(getNetWorthNow().netWorth, 0));
+      setPhoto(getPhotos()[0]?.src ?? null);
     };
 
     const timer = setTimeout(load, 0);
@@ -84,51 +87,64 @@ export default function VisionCard() {
 
   const done = stepDone(vision);
   const percent = Math.min(100, (worth / vision.dream) * 100);
+  const gold = "#D9B76A";
+  const serif = "var(--font-tiro), Georgia, serif";
 
   return (
-    <section className={shell}>
-      <Link href="/vision" className="flex items-start justify-between gap-3">
-        <span className="min-w-0">
-          <span className="block text-lg font-extrabold leading-tight">
-            ৳ {sayAmount(worth, lang)}{" "}
-            <span className="text-xs font-semibold text-[var(--muted)]">
-              {x.toward.replace("{a}", sayAmount(vision.dream, lang))}
+    <section className="relative overflow-hidden rounded-2xl bg-[#08261D] text-white">
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+      )}
+
+      <div className="absolute inset-0 bg-gradient-to-b from-[#04140F]/60 to-[#04140F]/90" />
+
+      <div className="relative p-4">
+        <Link href="/vision" className="flex items-start justify-between gap-3">
+          <span className="min-w-0">
+            <span className="block text-xs font-medium tracking-[0.28em]" style={{ color: gold, fontFamily: serif }}>
+              {manifestYear().toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { useGrouping: false })} MANIFEST
             </span>
+
+            <span className="mt-1 block text-2xl font-semibold leading-tight" style={{ color: gold, fontFamily: serif }}>
+              ৳ {sayAmount(vision.dream, lang)}
+            </span>
+
+            <span className="block text-xs text-white/70">
+              {x.toward.replace("{a}", sayAmount(worth, lang))}
+            </span>
+
+            {vision.identity && (
+              <span className="mt-1.5 block truncate text-sm italic text-white/90" style={{ fontFamily: serif }}>
+                {vision.identity}
+              </span>
+            )}
           </span>
 
-          {vision.identity && (
-            <span className="mt-0.5 block truncate text-xs text-[var(--muted)]">
-              {vision.identity}
-            </span>
-          )}
-        </span>
+          <ChevronRight size={18} className="mt-1 shrink-0 text-white/60" aria-hidden="true" />
+        </Link>
 
-        <ChevronRight size={18} className="mt-1 shrink-0 text-[var(--muted)]" aria-hidden="true" />
-      </Link>
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/20">
+          <div className="h-full rounded-full" style={{ width: `${Math.max(1.5, percent)}%`, background: gold }} />
+        </div>
 
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
-        <div
-          className="h-full rounded-full bg-[var(--gold)]"
-          style={{ width: `${Math.max(1.5, percent)}%` }}
-        />
-      </div>
+        <div className="mt-3 flex items-center gap-3">
+          <p className="min-w-0 flex-1 text-sm font-medium leading-snug">
+            <span className="text-xs text-white/60">{x.step}: </span>
+            {stepOfDay(lang)}
+          </p>
 
-      <div className="mt-3 flex items-center gap-3">
-        <p className="min-w-0 flex-1 text-sm font-medium leading-snug">
-          <span className="text-xs text-[var(--muted)]">{x.step}: </span>
-          {stepOfDay(lang)}
-        </p>
-
-        <button
-          type="button"
-          onClick={() => toggleStep()}
-          className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold ${
-            done ? "bg-[var(--primary)]/10 text-[var(--primary)]" : "bg-[var(--primary)] text-white"
-          }`}
-        >
-          {done && <Check size={13} aria-hidden="true" />}
-          {done ? x.done : x.did}
-        </button>
+          <button
+            type="button"
+            onClick={() => toggleStep()}
+            className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold ${
+              done ? "bg-white/15 text-white" : "bg-[#D9B76A] text-[#08261D]"
+            }`}
+          >
+            {done && <Check size={13} aria-hidden="true" />}
+            {done ? x.done : x.did}
+          </button>
+        </div>
       </div>
     </section>
   );
