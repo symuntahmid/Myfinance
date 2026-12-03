@@ -4,9 +4,9 @@
 
 export const APP_NAME = "MyFinance";
 
-export const OWNER_NAME = "MyFinance";
+export const OWNER_NAME = "Symun";
 
-export const CONTACT_EMAIL = "";
+export const CONTACT_EMAIL = "symuntahmidenglish@gmail.com";
 
 export const POLICY_UPDATED = { en: "3 December 2026", bn: "৩ ডিসেম্বর ২০২৬" };
 
