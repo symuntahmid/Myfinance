@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Mountain, Route, TrendingUp } from "lucide-react";
 
 import DreamRoad from "@/app/components/vision/DreamRoad";
+import CheckIn from "@/app/components/vision/CheckIn";
 import MonthFocus from "@/app/components/vision/MonthFocus";
 import TrackTab from "@/app/components/vision/TrackTab";
 import ManifestBoard from "@/app/components/vision/ManifestBoard";
@@ -183,6 +184,8 @@ export default function VisionPage() {
 
       {dream !== null && !picking && (
         <>
+          <CheckIn vision={vision} />
+
           {/* The one thing to do (the Track tab already shows it) */}
 
           {!(tabNow === 2 && vision.road) && (

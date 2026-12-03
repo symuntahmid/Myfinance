@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronRight, Mountain } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
+import CheckIn from "@/app/components/vision/CheckIn";
 import MonthFocus from "@/app/components/vision/MonthFocus";
 import { getNetWorthNow } from "@/app/data/overview";
 import { getPhotos, manifestYear } from "@/app/data/visionPhotos";
@@ -88,6 +89,8 @@ export default function VisionCard() {
   const serif = "var(--font-tiro), Georgia, serif";
 
   return (
+    <div className="space-y-3">
+    <CheckIn vision={vision} />
     <section className="relative overflow-hidden rounded-2xl bg-[#08261D] text-white">
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -135,5 +138,6 @@ export default function VisionCard() {
 
       </div>
     </section>
+    </div>
   );
 }

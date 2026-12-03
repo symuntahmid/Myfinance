@@ -60,13 +60,13 @@ export default function Dashboard() {
 
   <HomeHero />
 
+  <VisionCard />
+
   <BudgetRings />
 
   <VoiceButton />
 
   <RecentTransactions />
-
-  <VisionCard />
 
   <HomeToday />
 

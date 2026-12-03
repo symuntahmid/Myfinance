@@ -180,3 +180,20 @@ export function trackMonths(road: Road): { rows: MonthView[]; streak: number; sa
 export function highestReached(rungs: number[], worth: number): number {
   return rungs.filter((rung) => rung <= worth).reduce((top, rung) => Math.max(top, rung), 0);
 }
+
+/* What the pot grows to if the person keeps saving `monthly` for `years`. */
+export function futureValue(worth: number, monthly: number, years: number, annualPct: number = RATES.invest): number {
+  const r = grow(annualPct);
+  const factor = Math.pow(1 + r, years * 12);
+
+  return worth * factor + (monthly * (factor - 1)) / r;
+}
+
+/* 0 to 1: how clear the dream picture should be. Log scale, so early steps already show. */
+export function clarity(worth: number, dream: number): number {
+  const floor = 10_000;
+
+  if (worth <= floor || dream <= floor) return 0;
+
+  return Math.min(1, Math.log10(worth / floor) / Math.log10(dream / floor));
+}

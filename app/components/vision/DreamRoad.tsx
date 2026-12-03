@@ -5,13 +5,14 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import {
   effortOf,
+  futureValue,
   monthsToDream,
   readMoney,
   requiredMonthly,
   YEAR_CHOICES,
   type Money,
 } from "@/app/data/dreamRoad";
-import { isoDay, saveVision, type Vision } from "@/app/data/vision";
+import { isoDay, sayAmount, saveVision, type Vision } from "@/app/data/vision";
 import { RATES } from "@/app/data/timeMachine";
 
 /* The road: how long it takes at the person's own pace, what to save to
@@ -26,6 +27,8 @@ const TEXT = {
     keep: "You keep",
     noData: "Add your income and spending, and this road becomes yours.",
     paceTitle: "How long it takes",
+    futureTitle: "Future you",
+    futureLine: "Keep saving ৳{m} a month and invest it. In {n} years you could have",
     atPace: "Saving ৳{m} a month",
     investIt: "Investing it at {r}% a year",
     years: "about {n} years",
@@ -56,6 +59,8 @@ const TEXT = {
     keep: "জমে",
     noData: "আয় আর খরচ লিখুন, তাহলে এই পথ আপনার নিজের হবে।",
     paceTitle: "কত সময় লাগবে",
+    futureTitle: "ভবিষ্যতের আপনি",
+    futureLine: "মাসে ৳{m} জমিয়ে বিনিয়োগ করলে {n} বছর পরে আপনার থাকতে পারে",
     atPace: "মাসে ৳{m} জমালে",
     investIt: "সেটা বছরে {r}% এ বিনিয়োগ করলে",
     years: "প্রায় {n} বছর",
@@ -189,6 +194,23 @@ export default function DreamRoad({ dream, vision, onStarted }: Props) {
         </div>
       ) : (
         money.hasData && <p className="text-sm text-[var(--muted)]">{x.nothing}</p>
+      )}
+
+      {money.keep > 0 && (
+        <div className="rounded-xl bg-[var(--forest)] p-3 text-[var(--on-forest)]">
+          <p className="text-sm font-bold" style={{ color: "#D9B76A" }}>{x.futureTitle}</p>
+
+          {[10, 20].map((n) => (
+            <div key={n} className="mt-2">
+              <p className="text-xs opacity-80">
+                {fill(x.futureLine, { m: num(money.keep), n: n.toLocaleString(loc) })}
+              </p>
+              <p className="text-xl font-extrabold">
+                ৳ {sayAmount(futureValue(money.worth, money.keep, n), lang)}
+              </p>
+            </div>
+          ))}
+        </div>
       )}
 
       {/* 3. Plan or choose */}

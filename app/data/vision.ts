@@ -11,11 +11,12 @@ export type Vision = {
   plan: string; // if that happens, I will...
   steps: string[]; // dates (YYYY-MM-DD) when today's step was done
   road: { years: number; startDay: string; startWorth: number; monthly: number } | null; // the chosen plan
+  checkedMonth: string | null; // the last month whose check-in was answered
   celebrated: number | null; // the highest milestone already celebrated
   hideNumbers: boolean; // hide the digits (for sharing or for people nearby)
 };
 
-const EMPTY: Vision = { dream: null, identity: "", obstacle: "", plan: "", steps: [], road: null, celebrated: null, hideNumbers: false };
+const EMPTY: Vision = { dream: null, identity: "", obstacle: "", plan: "", steps: [], road: null, checkedMonth: null, celebrated: null, hideNumbers: false };
 
 export const DREAM_CHOICES = [10_000_000, 100_000_000, 1_000_000_000]; // 1 crore, 10 crore, 100 crore
 
@@ -63,6 +64,7 @@ export function getVision(): Vision {
         typeof parsed.road.monthly === "number"
           ? parsed.road
           : null,
+      checkedMonth: typeof parsed.checkedMonth === "string" ? parsed.checkedMonth : null,
       celebrated: typeof parsed.celebrated === "number" ? parsed.celebrated : null,
       hideNumbers: parsed.hideNumbers === true,
       steps: Array.isArray(parsed.steps) ? parsed.steps.filter((s: unknown) => typeof s === "string") : [],
