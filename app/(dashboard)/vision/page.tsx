@@ -10,15 +10,10 @@ import { getNetWorthNow } from "@/app/data/overview";
 import {
   DREAM_CHOICES,
   getVision,
-  isoDay,
-  lastSevenDays,
   milestones,
   nextMilestone,
   sayAmount,
   saveVision,
-  stepDone,
-  stepOfDay,
-  toggleStep,
   type Vision,
 } from "@/app/data/vision";
 
@@ -35,20 +30,6 @@ const TEXT = {
     next: "Next stop: {a}",
     reached: "You have reached your dream. Dream bigger?",
     ladder: "The way up",
-    identityTitle: "Who I am becoming",
-    identityHint: "I am someone who…",
-    identityHelp: "One sentence. You will see it each morning.",
-    stepTitle: "Today's one step",
-    stepDone: "Done. That is real progress.",
-    stepButton: "I did it",
-    stepUndo: "Undo",
-    week: "{n} of the last 7 days",
-    obstacleTitle: "What usually stops me",
-    obstacleHint: "For example: I spend on food delivery late at night",
-    planTitle: "If that happens, I will…",
-    planHint: "For example: close the app and drink water",
-    save: "Save",
-    saved: "Saved",
     note:
       "Dreaming gives you direction. The small steps do the work. Nobody can promise you wealth, so this page keeps both together.",
   },
@@ -64,20 +45,6 @@ const TEXT = {
     next: "পরের ধাপ: {a}",
     reached: "আপনি স্বপ্নে পৌঁছে গেছেন। আরও বড় স্বপ্ন দেখবেন?",
     ladder: "ওঠার সিঁড়ি",
-    identityTitle: "আমি যে মানুষ হয়ে উঠছি",
-    identityHint: "আমি এমন একজন, যে…",
-    identityHelp: "একটি বাক্য। প্রতি সকালে এটি দেখতে পাবেন।",
-    stepTitle: "আজকের একটি ধাপ",
-    stepDone: "হয়ে গেছে। এটাই আসল অগ্রগতি।",
-    stepButton: "করেছি",
-    stepUndo: "ফিরিয়ে নিন",
-    week: "গত ৭ দিনের {n} দিন",
-    obstacleTitle: "সাধারণত কী আমাকে আটকায়",
-    obstacleHint: "যেমন: রাতে খাবার অর্ডার করে ফেলি",
-    planTitle: "তখন আমি করব…",
-    planHint: "যেমন: অ্যাপ বন্ধ করে পানি খাব",
-    save: "সেভ করুন",
-    saved: "সেভ হয়েছে",
     note:
       "স্বপ্ন দেয় দিক, ছোট ছোট ধাপ করে কাজ। ধনী হওয়ার নিশ্চয়তা কেউ দিতে পারে না, তাই এই পাতায় দুটো একসাথে রাখা হয়েছে।",
   },
@@ -93,17 +60,11 @@ export default function VisionPage() {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
-  const fill = (text: string, vars: Record<string, string>) =>
-    text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? "");
 
   const [vision, setVision] = useState<Vision | null>(null);
   const [worth, setWorth] = useState(0);
   const [changing, setChanging] = useState(false);
   const [custom, setCustom] = useState("");
-  const [identity, setIdentity] = useState("");
-  const [obstacle, setObstacle] = useState("");
-  const [plan, setPlan] = useState("");
-  const [savedNote, setSavedNote] = useState(false);
 
   useEffect(() => {
     const load = () => {
@@ -114,11 +75,6 @@ export default function VisionPage() {
     };
 
     const first = setTimeout(() => {
-      const current = getVision();
-
-      setIdentity(current.identity);
-      setObstacle(current.obstacle);
-      setPlan(current.plan);
       load();
     }, 0);
 
@@ -134,8 +90,6 @@ export default function VisionPage() {
 
   const dream = vision.dream;
   const picking = dream === null || changing;
-  const done = stepDone(vision);
-  const week = lastSevenDays(vision);
 
   const choose = (value: number) => {
     saveVision({ dream: value });
@@ -144,12 +98,6 @@ export default function VisionPage() {
   };
 
   const customValue = Number(custom.replace(/[^\d]/g, ""));
-
-  const saveWords = () => {
-    saveVision({ identity: identity.trim(), obstacle: obstacle.trim(), plan: plan.trim() });
-    setSavedNote(true);
-    setTimeout(() => setSavedNote(false), 2000);
-  };
 
   return (
     <div className="space-y-3 pb-24">
@@ -243,97 +191,6 @@ export default function VisionPage() {
       )}
 
       {dream !== null && !picking && <DreamRoad dream={dream} vision={vision} />}
-
-      {/* Who I am becoming */}
-
-      <section className={card}>
-        <h2 className="text-sm font-bold">{x.identityTitle}</h2>
-        <p className="text-xs text-[var(--muted)]">{x.identityHelp}</p>
-
-        <textarea
-          rows={2}
-          maxLength={140}
-          value={identity}
-          onChange={(e) => setIdentity(e.target.value)}
-          placeholder={x.identityHint}
-          className={field}
-        />
-      </section>
-
-      {/* Today's one step */}
-
-      <section className={card}>
-        <h2 className="text-sm font-bold">{x.stepTitle}</h2>
-
-        <p className="mt-2 text-base font-semibold leading-snug">{stepOfDay(lang)}</p>
-
-        <button
-          type="button"
-          onClick={() => toggleStep()}
-          className={`mt-3 w-full rounded-full px-4 py-3 text-sm font-bold ${
-            done
-              ? "border border-[var(--border)] text-[var(--muted)]"
-              : "bg-[var(--primary)] text-white"
-          }`}
-        >
-          {done ? x.stepUndo : x.stepButton}
-        </button>
-
-        {done && (
-          <p className="mt-2 text-center text-sm font-medium text-[var(--primary)]">{x.stepDone}</p>
-        )}
-
-        <div className="mt-3 flex items-center justify-between gap-3">
-          <div className="flex gap-1.5" aria-hidden="true">
-            {week.map((item) => (
-              <span
-                key={item.day}
-                className={`h-3 w-3 rounded-full ${
-                  item.done ? "bg-[var(--gold)]" : "bg-[var(--border)]"
-                } ${item.day === isoDay() ? "ring-2 ring-[var(--primary)]/40" : ""}`}
-              />
-            ))}
-          </div>
-
-          <p className="text-xs text-[var(--muted)]">
-            {fill(x.week, { n: week.filter((item) => item.done).length.toLocaleString(lang === "bn" ? "bn-BD" : "en-US") })}
-          </p>
-        </div>
-      </section>
-
-      {/* If-then plan */}
-
-      <section className={card}>
-        <h2 className="text-sm font-bold">{x.obstacleTitle}</h2>
-
-        <textarea
-          rows={2}
-          maxLength={160}
-          value={obstacle}
-          onChange={(e) => setObstacle(e.target.value)}
-          placeholder={x.obstacleHint}
-          className={field}
-        />
-
-        <h2 className="mt-4 text-sm font-bold">{x.planTitle}</h2>
-
-        <textarea
-          rows={2}
-          maxLength={160}
-          value={plan}
-          onChange={(e) => setPlan(e.target.value)}
-          placeholder={x.planHint}
-          className={field}
-        />
-      </section>
-
-      <button
-        type="button"
-        onClick={saveWords}
-        className="w-full rounded-full bg-[var(--primary)] px-4 py-3 text-sm font-bold text-white"
-      >
-        {savedNote ? x.saved : x.save}
-      </button>
 
       <p className="px-1 text-xs leading-relaxed text-[var(--muted)]">{x.note}</p>
     </div>

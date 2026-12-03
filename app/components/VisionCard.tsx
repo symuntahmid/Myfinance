@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, ChevronRight, Mountain } from "lucide-react";
+import { ChevronRight, Mountain } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { getNetWorthNow } from "@/app/data/overview";
@@ -10,9 +10,6 @@ import { getPhotos, manifestYear } from "@/app/data/visionPhotos";
 import {
   getVision,
   sayAmount,
-  stepDone,
-  stepOfDay,
-  toggleStep,
   type Vision,
 } from "@/app/data/vision";
 
@@ -85,7 +82,6 @@ export default function VisionCard() {
     );
   }
 
-  const done = stepDone(vision);
   const percent = Math.min(100, (worth / vision.dream) * 100);
   const gold = "#D9B76A";
   const serif = "var(--font-tiro), Georgia, serif";
@@ -130,23 +126,6 @@ export default function VisionCard() {
           <div className="h-full rounded-full" style={{ width: `${Math.max(1.5, percent)}%`, background: gold }} />
         </div>
 
-        <div className="mt-3 flex items-center gap-3">
-          <p className="min-w-0 flex-1 text-sm font-medium leading-snug">
-            <span className="text-xs text-white/60">{x.step}: </span>
-            {stepOfDay(lang)}
-          </p>
-
-          <button
-            type="button"
-            onClick={() => toggleStep()}
-            className={`flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold ${
-              done ? "bg-white/15 text-white" : "bg-[#D9B76A] text-[#08261D]"
-            }`}
-          >
-            {done && <Check size={13} aria-hidden="true" />}
-            {done ? x.done : x.did}
-          </button>
-        </div>
       </div>
     </section>
   );
