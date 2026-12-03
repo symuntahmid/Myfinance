@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CalendarCheck, ListChecks, Plus, TrendingUp } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
+import { requestNotificationPermission } from "@/app/services/browserNotification";
 import { formatCurrency } from "@/app/utils/currency";
 import {
   Employee,
@@ -1012,7 +1013,9 @@ export default function DebtPlanPage() {
                       <div>
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
+                            await requestNotificationPermission();
+
                             const count = syncReminders(alloc);
 
                             setRemindMsg(count > 0 ? "on" : "needDay");

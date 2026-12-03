@@ -407,6 +407,12 @@ export function deleteAllAccountData() {
     localStorage.removeItem(key);
   });
 
+  // Also everything else the app keeps (receipt photos, backup reminders,
+  // quick-add memory...). "Delete my data" must mean all of it.
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith("myfinance-"))
+    .forEach((key) => localStorage.removeItem(key));
+
   window.dispatchEvent(
     new Event("transactionsUpdated")
   );

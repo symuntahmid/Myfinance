@@ -9,6 +9,9 @@ import {
 } from "react";
 
 import Link from "next/link";
+import { hashPasscode, markUnlocked } from "@/app/data/passcode";
+import { CONTACT_EMAIL, FEEDBACK_ENABLED } from "@/app/data/appInfo";
+import { requestNotificationPermission } from "@/app/services/browserNotification";
 
 import { countries } from "@/app/data/countries";
 import {
@@ -20,7 +23,6 @@ import { Globe2,
   Coins,
   Bell,
   Moon,
-  Star,
   MessageSquare,
   ShieldCheck,
   FileText,
@@ -238,6 +240,27 @@ const [passcodeConfirm, setPasscodeConfirm] =
   const [feedbackOpen, setFeedbackOpen] =
     useState(false);
 
+  const [feedbackText, setFeedbackText] =
+    useState("");
+
+  const [feedbackSent, setFeedbackSent] =
+    useState(false);
+
+  const [notifState, setNotifState] =
+    useState<string>("unsupported");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setNotifState(
+        typeof Notification === "undefined"
+          ? "unsupported"
+          : Notification.permission
+      );
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [remindersOpen]);
+
   const [deleteOpen, setDeleteOpen] =
     useState(false);
 
@@ -346,27 +369,6 @@ const [passcodeConfirm, setPasscodeConfirm] =
 
   setSettings(getSettings());
 }
-
-  async function hashPasscode(
-    passcode: string
-  ) {
-    const data = new TextEncoder().encode(passcode);
-
-    const hashBuffer =
-      await crypto.subtle.digest(
-        "SHA-256",
-        data
-      );
-
-    const hashArray =
-      Array.from(new Uint8Array(hashBuffer));
-
-    return hashArray
-      .map((byte) =>
-        byte.toString(16).padStart(2, "0")
-      )
-      .join("");
-  }
 
   const langName: Record<string, string> = { en: "English", bn: "বাংলা" };
 
@@ -507,28 +509,26 @@ const [passcodeConfirm, setPasscodeConfirm] =
       {/* HELP */}
 
       <SettingGroup title={t("support")}>
-        <SettingRow
-          icon={<Star size={18} />}
-          title={t("rateMyFinance")}
-          subtitle={t("tellUsWhatYouThink")}
-          onClick={() => alert("Thanks for supporting MyFinance!")}
-        />
+        {FEEDBACK_ENABLED && (
+          <>
+            <SettingRow
+              icon={<MessageSquare size={18} />}
+              title={t("sendFeedback")}
+              subtitle={t("helpUsImprove")}
+              onClick={() => {
+                setFeedbackSent(false);
+                setFeedbackOpen(true);
+              }}
+            />
 
-        <Divider />
-
-        <SettingRow
-          icon={<MessageSquare size={18} />}
-          title={t("sendFeedback")}
-          subtitle={t("helpUsImprove")}
-          onClick={() => setFeedbackOpen(true)}
-        />
-
-        <Divider />
+            <Divider />
+          </>
+        )}
 
         <SettingRow
           icon={<ShieldCheck size={18} />}
           title={t("privacyPolicy")}
-          onClick={() => alert("Privacy Policy page coming soon.")}
+          href="/privacy"
         />
 
         <Divider />
@@ -536,7 +536,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
         <SettingRow
           icon={<FileText size={18} />}
           title={t("termsOfUse")}
-          onClick={() => alert("Terms of Use page coming soon.")}
+          href="/terms"
         />
       </SettingGroup>
 
@@ -544,10 +544,24 @@ const [passcodeConfirm, setPasscodeConfirm] =
 
       <SettingGroup>
         <SettingRow
-          icon={<LogOut size={18} />}
-          title={t("logOut")}
-          subtitle={t("signOutOfMyFinance")}
-          onClick={() => alert(t("youHaveBeenLoggedOut"))}
+          icon={<Lock size={18} />}
+          title={
+            languageCode === "bn"
+              ? "অ্যাপ এখনই লক করুন"
+              : "Lock app now"
+          }
+          subtitle={
+            languageCode === "bn"
+              ? "আবার খুলতে পিন লাগবে"
+              : "You will need your PIN to open it again"
+          }
+          onClick={() => {
+            if (settings.passcodeEnabled && settings.passcodeHash) {
+              window.dispatchEvent(new Event("lockNow"));
+            } else {
+              setPasscodeOpen(true);
+            }
+          }}
         />
       </SettingGroup>
 
@@ -657,6 +671,45 @@ const [passcodeConfirm, setPasscodeConfirm] =
             />
           </span>
         </button>
+
+        {settings.remindersEnabled && notifState !== "unsupported" && (
+          <div className="mt-3 rounded-2xl bg-[var(--background)] p-4 text-xs leading-relaxed text-[var(--muted)]">
+            {notifState === "granted" ? (
+              <p>
+                {languageCode === "bn"
+                  ? "অ্যাপ খোলা থাকলে রিমাইন্ডার দেখানো হবে। অ্যাপ বন্ধ থাকলে আসবে না — সেটার জন্য পরে অ্যাকাউন্ট যোগ হবে।"
+                  : "Reminders show while the app is open. They will not arrive when it is closed; that needs accounts, which come later."}
+              </p>
+            ) : notifState === "denied" ? (
+              <p>
+                {languageCode === "bn"
+                  ? "ব্রাউজারে নোটিফিকেশন বন্ধ আছে। ব্রাউজারের সাইট সেটিংস থেকে চালু করতে পারেন।"
+                  : "Notifications are blocked in your browser. You can turn them on in the browser's site settings."}
+              </p>
+            ) : (
+              <>
+                <p>
+                  {languageCode === "bn"
+                    ? "রিমাইন্ডার দেখাতে ব্রাউজারের অনুমতি লাগবে।"
+                    : "To show reminders, your browser needs your permission."}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await requestNotificationPermission();
+                    setNotifState(Notification.permission);
+                  }}
+                  className="mt-3 rounded-full bg-[var(--primary)] px-4 py-2 text-xs font-bold text-white"
+                >
+                  {languageCode === "bn"
+                    ? "নোটিফিকেশন চালু করুন"
+                    : "Allow notifications"}
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         {(
           [
@@ -826,6 +879,8 @@ const [passcodeConfirm, setPasscodeConfirm] =
                 passcodeHash: hash,
               });
 
+              markUnlocked(true);
+
               setSettings(getSettings());
 
               setPasscodeOpen(false);
@@ -901,23 +956,36 @@ const [passcodeConfirm, setPasscodeConfirm] =
 
         <textarea
           rows={5}
+          value={feedbackText}
+          onChange={(e) => setFeedbackText(e.target.value)}
           placeholder={t("writeFeedback")}
           className="mt-5 w-full resize-none rounded-xl border border-[var(--border)] px-4 py-3 text-sm outline-none focus:border-[var(--primary)]"
         />
 
         <button
           type="button"
+          disabled={feedbackText.trim().length === 0}
           onClick={() => {
-            setFeedbackOpen(false);
+            const body = `${feedbackText.trim()}\n\n---\nMyFinance feedback\n${navigator.userAgent}`;
 
-            alert(
-              t("thankYouForFeedback")
-            );
+            window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+              "MyFinance feedback"
+            )}&body=${encodeURIComponent(body)}`;
+
+            setFeedbackSent(true);
           }}
-          className="mt-4 w-full rounded-full bg-[var(--primary)] px-4 py-3 text-sm font-bold text-white"
+          className="mt-4 w-full rounded-full bg-[var(--primary)] px-4 py-3 text-sm font-bold text-white disabled:opacity-40"
         >
           {t("sendFeedback")}
         </button>
+
+        {feedbackSent && (
+          <p className="mt-3 text-center text-xs font-medium text-[var(--muted)]">
+            {languageCode === "bn"
+              ? "আপনার ইমেইল অ্যাপ খুলেছে। শেষ করতে সেন্ড চাপুন।"
+              : "Your email app opened. Press send to finish."}
+          </p>
+        )}
       </Modal>
 
 
