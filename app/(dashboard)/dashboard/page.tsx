@@ -17,6 +17,7 @@ import BackupNudge from "@/app/components/BackupNudge";
 import InstallPrompt from "@/app/components/InstallPrompt";
 import FirstRunWelcome from "@/app/components/FirstRunWelcome";
 
+import VisionCard from "@/app/components/VisionCard";
 import HomeToday from "@/app/components/HomeToday";
 import RecentTransactions from "../../components/RecentTransactions";
 
@@ -64,6 +65,8 @@ export default function Dashboard() {
   <VoiceButton />
 
   <RecentTransactions />
+
+  <VisionCard />
 
   <HomeToday />
 
