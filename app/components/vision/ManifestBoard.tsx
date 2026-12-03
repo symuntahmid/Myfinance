@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, ImagePlus, Pencil, Trash2 } from "lucide-react";
+import { Download, Eye, EyeOff, ImagePlus, Pencil, Share2, Trash2 } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
-import { sayAmount } from "@/app/data/vision";
+import { saveVision, sayAmount } from "@/app/data/vision";
 import {
   addPhoto,
   getPhotos,
@@ -27,6 +27,11 @@ const TEXT = {
     add: "Add picture",
     wallpaper: "Save as wallpaper",
     change: "Change dream",
+    hide: "Hide numbers",
+    show: "Show numbers",
+    share: "Share",
+    shareText: "My {y} manifest. Built with MyFinance.",
+    shared: "Picture saved. Attach it to your post.",
     remove: "Remove picture",
     empty: "Add a picture of your dream",
     emptyHint: "A home, a car, Hajj, a business. Your own picture, kept on this phone.",
@@ -42,6 +47,11 @@ const TEXT = {
     add: "ছবি যোগ করুন",
     wallpaper: "ওয়ালপেপার সেভ করুন",
     change: "স্বপ্ন বদলান",
+    hide: "সংখ্যা লুকান",
+    show: "সংখ্যা দেখান",
+    share: "শেয়ার করুন",
+    shareText: "আমার {y} ম্যানিফেস্ট। MyFinance দিয়ে তৈরি।",
+    shared: "ছবি সেভ হয়েছে। পোস্টে যুক্ত করুন।",
     remove: "ছবি সরান",
     empty: "আপনার স্বপ্নের একটি ছবি যোগ করুন",
     emptyHint: "বাড়ি, গাড়ি, হজ, ব্যবসা। আপনার নিজের ছবি, শুধু এই ফোনেই থাকবে।",
@@ -58,10 +68,11 @@ type Props = {
   dream: number;
   worth: number;
   identity: string;
+  hidden: boolean;
   onChange: () => void;
 };
 
-export default function ManifestBoard({ dream, worth, identity, onChange }: Props) {
+export default function ManifestBoard({ dream, worth, identity, hidden, onChange }: Props) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -109,7 +120,10 @@ export default function ManifestBoard({ dream, worth, identity, onChange }: Prop
     if (result === "ok") setIndex(photos.length);
   };
 
-  const saveWallpaper = () => {
+  const dreamText = hidden ? "৳ ••••••" : `৳ ${sayAmount(dream, lang)}`;
+
+  /* Draws the board as a phone-sized picture. Hidden numbers stay hidden. */
+  const render = (): Promise<Blob | null> => new Promise((resolve) => {
     const W = 1080;
     const H = 1920;
     const canvas = document.createElement("canvas");
@@ -119,7 +133,11 @@ export default function ManifestBoard({ dream, worth, identity, onChange }: Prop
 
     const ctx = canvas.getContext("2d");
 
-    if (!ctx) return;
+    if (!ctx) {
+      resolve(null);
+
+      return;
+    }
 
     const finish = (image?: HTMLImageElement) => {
       ctx.fillStyle = "#08261D";
@@ -152,7 +170,7 @@ export default function ManifestBoard({ dream, worth, identity, onChange }: Prop
       ctx.letterSpacing = "0px";
 
       ctx.font = `600 120px ${SERIF.replace(/var\(--font-tiro\), /, "")}`;
-      ctx.fillText(`৳ ${sayAmount(dream, lang)}`, 90, H - 300);
+      ctx.fillText(dreamText, 90, H - 300);
 
       if (identity) {
         ctx.fillStyle = "rgba(255,255,255,0.9)";
@@ -177,11 +195,7 @@ export default function ManifestBoard({ dream, worth, identity, onChange }: Prop
         ctx.fillText(line, 90, y);
       }
 
-      const link = document.createElement("a");
-
-      link.download = `myfinance-manifest-${year}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      canvas.toBlob((blob) => resolve(blob), "image/png");
     };
 
     if (!current) {
@@ -195,6 +209,43 @@ export default function ManifestBoard({ dream, worth, identity, onChange }: Prop
     image.onload = () => finish(image);
     image.onerror = () => finish();
     image.src = current.src;
+  });
+
+  const download = (blob: Blob) => {
+    const link = document.createElement("a");
+
+    link.download = `myfinance-manifest-${year}.png`;
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+  };
+
+  const saveWallpaper = async () => {
+    const blob = await render();
+
+    if (blob) download(blob);
+  };
+
+  const shareBoard = async () => {
+    const blob = await render();
+
+    if (!blob) return;
+
+    const file = new File([blob], `myfinance-manifest-${year}.png`, { type: "image/png" });
+    const text = x.shareText.replace("{y}", year);
+
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], text });
+
+        return;
+      }
+    } catch {
+      return; // the person closed the share sheet
+    }
+
+    download(blob);
+    setMessage(x.shared);
   };
 
   const pill =
@@ -294,7 +345,7 @@ export default function ManifestBoard({ dream, worth, identity, onChange }: Prop
             className="text-4xl font-semibold leading-tight"
             style={{ color: GOLD, fontFamily: SERIF }}
           >
-            ৳ {sayAmount(dream, lang)}
+            {dreamText}
           </p>
 
           <div className="mt-2 h-px w-full bg-white/20">
@@ -304,9 +355,11 @@ export default function ManifestBoard({ dream, worth, identity, onChange }: Prop
             />
           </div>
 
-          <p className="mt-2 text-xs text-white/70">
-            {x.youAreAt} ৳ {worth.toLocaleString(loc)}
-          </p>
+          {!hidden && (
+            <p className="mt-2 text-xs text-white/70">
+              {x.youAreAt} ৳ {worth.toLocaleString(loc)}
+            </p>
+          )}
 
           {identity && (
             <p
@@ -350,6 +403,21 @@ export default function ManifestBoard({ dream, worth, identity, onChange }: Prop
         <button type="button" onClick={() => fileRef.current?.click()} className={pill}>
           <ImagePlus size={14} aria-hidden="true" />
           {x.add}
+        </button>
+
+        <button type="button" onClick={shareBoard} className={pill}>
+          <Share2 size={14} aria-hidden="true" />
+          {x.share}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => saveVision({ hideNumbers: !hidden })}
+          aria-pressed={hidden}
+          className={pill}
+        >
+          {hidden ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
+          {hidden ? x.show : x.hide}
         </button>
 
         <button type="button" onClick={saveWallpaper} className={pill}>

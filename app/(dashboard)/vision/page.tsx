@@ -205,6 +205,7 @@ export default function VisionPage() {
           dream={dream}
           worth={worth}
           identity={vision.identity}
+          hidden={vision.hideNumbers}
           onChange={() => setChanging(true)}
         />
       )}

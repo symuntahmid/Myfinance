@@ -107,12 +107,14 @@ export default function VisionCard() {
             </span>
 
             <span className="mt-1 block text-2xl font-semibold leading-tight" style={{ color: gold, fontFamily: serif }}>
-              ৳ {sayAmount(vision.dream, lang)}
+              {vision.hideNumbers ? "৳ ••••••" : `৳ ${sayAmount(vision.dream, lang)}`}
             </span>
 
-            <span className="block text-xs text-white/70">
-              {x.toward.replace("{a}", sayAmount(worth, lang))}
-            </span>
+            {!vision.hideNumbers && (
+              <span className="block text-xs text-white/70">
+                {x.toward.replace("{a}", sayAmount(worth, lang))}
+              </span>
+            )}
 
             {vision.identity && (
               <span className="mt-1.5 block truncate text-sm italic text-white/90" style={{ fontFamily: serif }}>
