@@ -1,5 +1,6 @@
 "use client";
 
+import AppLogo from "@/app/components/AppLogo";
 import CustomRemindersEditor from "@/app/components/CustomRemindersEditor";
 import {
   useEffect,
@@ -1033,6 +1034,12 @@ const [passcodeConfirm, setPasscodeConfirm] =
 
         </div>
       </Modal>
+
+      <div className="flex flex-col items-center gap-2 pt-4 text-center">
+        <AppLogo size={56} className="shadow-md" />
+        <p className="text-sm font-bold">MyFinance</p>
+        {CONTACT_EMAIL && <p className="text-xs text-[var(--muted)]">{CONTACT_EMAIL}</p>}
+      </div>
 
     </div>
 

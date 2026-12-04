@@ -1,6 +1,7 @@
 "use client";
 
 
+import AppLogo from "@/app/components/AppLogo";
 import {
   useEffect,
   useState,
@@ -146,16 +147,20 @@ setRefresh(
       <div className="mb-8">
 
 
-        <h1
-          className="
-            text-3xl
-            font-extrabold
-            tracking-tight
-            text-[var(--primary-dark)]
-          "
-        >
-          MyFinance
-        </h1>
+        <div className="flex items-center gap-3">
+          <AppLogo size={44} />
+
+          <h1
+            className="
+              text-3xl
+              font-extrabold
+              tracking-tight
+              text-[var(--primary-dark)]
+            "
+          >
+            MyFinance
+          </h1>
+        </div>
 
 
 

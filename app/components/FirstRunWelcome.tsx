@@ -1,5 +1,6 @@
 "use client";
 
+import AppLogo from "@/app/components/AppLogo";
 import { useEffect, useState } from "react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -230,6 +231,8 @@ export default function FirstRunWelcome() {
         <div className="paper rounded-3xl p-6">
           {step === 0 && (
             <>
+              <AppLogo size={72} className="mb-4 shadow-lg" />
+
               <h1 className="font-hand text-3xl leading-tight">
                 <span className="hl">{x.hello}</span>
               </h1>
