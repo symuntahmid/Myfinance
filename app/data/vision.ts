@@ -150,7 +150,7 @@ export function stepOfDay(lang: "en" | "bn", now: Date = new Date()): string {
   return list[dayNumber % list.length];
 }
 
-/* "1 crore", "10 lakh", "৳5,000": short and the way people say it in Bangladesh. */
+/* "1 crore", "10 lakh", "5,000": short and the way people say it in Bangladesh. */
 export function sayAmount(value: number, lang: "en" | "bn"): string {
   const loc = lang === "bn" ? "bn-BD" : "en-US";
   const fmt = (n: number) =>
@@ -159,5 +159,5 @@ export function sayAmount(value: number, lang: "en" | "bn"): string {
   if (value >= 10_000_000) return `${fmt(value / 10_000_000)} ${lang === "bn" ? "কোটি" : "crore"}`;
   if (value >= 100_000) return `${fmt(value / 100_000)} ${lang === "bn" ? "লাখ" : "lakh"}`;
 
-  return `৳${fmt(value)}`;
+  return fmt(value);
 }
