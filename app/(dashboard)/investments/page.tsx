@@ -5,11 +5,10 @@ import { Plus } from "lucide-react";
 
 import PortfolioTab from "@/app/components/invest/PortfolioTab";
 import GrowTab from "@/app/components/invest/GrowTab";
-import RetireTab from "@/app/components/invest/RetireTab";
 import LearnTab from "@/app/components/invest/LearnTab";
 import { useLanguage } from "@/app/context/LanguageContext";
 
-type Tab = "portfolio" | "grow" | "retire" | "learn";
+type Tab = "portfolio" | "grow" | "learn";
 
 export default function InvestmentsPage() {
   const { t } = useLanguage();
@@ -19,7 +18,6 @@ export default function InvestmentsPage() {
   const tabs: [Tab, string][] = [
     ["portfolio", t("ivTabPortfolio")],
     ["grow", t("ivTabGrow")],
-    ["retire", t("ivTabRetire")],
     ["learn", t("ivTabLearn")],
   ];
 
@@ -43,7 +41,7 @@ export default function InvestmentsPage() {
         )}
       </header>
 
-      <div className="grid grid-cols-4 gap-1 rounded-full bg-[var(--border)]/60 p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-full bg-[var(--border)]/60 p-1">
         {tabs.map(([id, label]) => (
           <button
             key={id}
@@ -61,7 +59,6 @@ export default function InvestmentsPage() {
 
       {tab === "portfolio" && <PortfolioTab onGrow={() => setTab("grow")} />}
       {tab === "grow" && <GrowTab />}
-      {tab === "retire" && <RetireTab />}
       {tab === "learn" && <LearnTab />}
     </div>
   );

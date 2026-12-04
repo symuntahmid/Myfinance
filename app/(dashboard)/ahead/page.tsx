@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Home,
   Moon,
+  Sunset,
   Mountain,
   Target,
   Users,
@@ -24,6 +25,7 @@ const TEXT = {
       { href: "/home-plan", icon: Home, name: "Rent to own", about: "A short story, then your plan to own a home." },
       { href: "/debt-plan", icon: BadgeCheck, name: "Debt free", about: "Pay off what you owe, in the smartest order." },
       { href: "/somiti", icon: Users, name: "Somiti", about: "Track who paid and whose turn it is." },
+      { href: "/retire", icon: Sunset, name: "Retirement plan", about: "How much you need to live well after work." },
     ],
   },
   bn: {
@@ -36,6 +38,7 @@ const TEXT = {
       { href: "/home-plan", icon: Home, name: "ভাড়া থেকে নিজের বাড়ি", about: "ছোট একটি গল্প, তারপর নিজের বাড়ির পরিকল্পনা।" },
       { href: "/debt-plan", icon: BadgeCheck, name: "দেনামুক্ত", about: "যা ধার আছে, সবচেয়ে বুদ্ধিমানের ক্রমে শোধ করুন।" },
       { href: "/somiti", icon: Users, name: "সমিতি", about: "কে দিল আর কার পালা, হিসাব রাখুন।" },
+      { href: "/retire", icon: Sunset, name: "অবসরের পরিকল্পনা", about: "কাজ ছাড়ার পরও ভালো থাকতে কত লাগবে।" },
     ],
   },
 } as const;
