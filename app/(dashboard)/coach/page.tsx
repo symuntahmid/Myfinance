@@ -20,6 +20,8 @@ const TEXT = {
     check: "Check",
     notes: "Coach notes",
     clear: "All clear. Nothing needs you right now.",
+    more: "See {n} more",
+    less: "Show fewer",
     note: "A simple guide from your own numbers, not financial advice.",
   },
   bn: {
@@ -33,6 +35,8 @@ const TEXT = {
     check: "দেখুন",
     notes: "কোচের পরামর্শ",
     clear: "সব ঠিক আছে। এখন কিছু করার নেই।",
+    more: "আরও {n}টি দেখুন",
+    less: "কম দেখান",
     note: "আপনার নিজের হিসাব থেকে সহজ দিকনির্দেশ, আর্থিক পরামর্শ নয়।",
   },
 } as const;
@@ -45,6 +49,7 @@ export default function CoachPage() {
   const [state, setState] = useState<CoachState | null>(null);
   const [amount, setAmount] = useState("");
   const [asked, setAsked] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     const load = () => setState(buildCoach(lang));
@@ -135,6 +140,9 @@ export default function CoachPage() {
             className={`mt-3 rounded-xl px-3 py-3 text-sm font-semibold ${verdictStyle[answer.verdict]}`}
           >
             {answer.text}
+            {answer.dream && (
+              <span className="mt-1 block text-xs font-medium opacity-80">{answer.dream}</span>
+            )}
           </p>
         )}
       </section>
@@ -148,7 +156,7 @@ export default function CoachPage() {
           </p>
         ) : (
           <ul className="space-y-2">
-            {state.tips.map((tip) => (
+            {(showAll ? state.tips : state.tips.slice(0, 3)).map((tip) => (
               <li
                 key={tip.id}
                 className={`rounded-2xl border border-l-4 border-[var(--border)] bg-[var(--card)] p-4 ${toneBar[tip.tone]}`}
@@ -165,6 +173,16 @@ export default function CoachPage() {
               </li>
             ))}
           </ul>
+        )}
+
+        {state.tips.length > 3 && (
+          <button
+            type="button"
+            onClick={() => setShowAll((value) => !value)}
+            className="mt-3 w-full rounded-full border border-[var(--border)] bg-[var(--card)] py-2.5 text-sm font-semibold"
+          >
+            {showAll ? x.less : x.more.replace("{n}", String(state.tips.length - 3))}
+          </button>
         )}
       </section>
 
