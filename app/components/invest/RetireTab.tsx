@@ -34,6 +34,7 @@ const TEXT = {
     costHint: "Filled from your records. Change it if it looks wrong.",
     save: "What can you save each month?",
     stop: "I want to stop working at",
+    own: "Or type your own age",
     need: "At {age} you will need about ৳ {nest} to live the way you do today.",
     have: "Saving ৳ {m} a month, you could have about ৳ {proj}.",
     short: "To close the gap, save ৳ {x} more each month.",
@@ -56,6 +57,7 @@ const TEXT = {
     costHint: "আপনার হিসাব থেকে ভরা হয়েছে। ঠিক না হলে বদলান।",
     save: "প্রতি মাসে কত জমাতে পারেন?",
     stop: "কত বছর বয়সে কাজ থামাতে চান",
+    own: "অথবা নিজের বয়স লিখুন",
     need: "{age} বছর বয়সে আজকের মতো চলতে আপনার প্রায় ৳ {nest} লাগবে।",
     have: "মাসে ৳ {m} জমালে প্রায় ৳ {proj} হতে পারে।",
     short: "ঘাটতি পূরণে মাসে আরও ৳ {x} জমান।",
@@ -173,6 +175,10 @@ export default function RetireTab() {
                 {choice.toLocaleString(loc)}
               </button>
             ))}
+          </div>
+
+          <div className="mt-3">
+            <NumField label={x.own} value={v.retireAge} onChange={(value) => set({ retireAge: value })} />
           </div>
         </div>
       </section>
