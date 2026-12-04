@@ -2,23 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
-  ArrowUpRight,
   Camera,
   BadgeCheck,
   Flame,
-  Lock,
-  PiggyBank,
   Snowflake,
-  TrendingUp,
   User,
 } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
-import { formatCurrency } from "@/app/utils/currency";
 import { getLevel, getPlayer } from "@/app/data/player";
-import { levelTitle } from "@/app/data/levels";
 import { getProfile, updateProfile } from "@/app/data/profile";
 import { fileToAvatar } from "@/app/utils/imageResize";
 import { getFreezeData, MAX_FREEZES } from "@/app/data/streakFreeze";
@@ -130,7 +123,6 @@ export default function ProfileOverview() {
     return <div className="h-64 animate-pulse rounded-3xl bg-[var(--card)]" />;
   }
 
-  const { level } = state;
   const today = dateKey(new Date());
   const days = weekDays(language);
 
@@ -197,9 +189,6 @@ export default function ProfileOverview() {
               <BadgeCheck size={16} className="shrink-0 text-[var(--gold)]" />
             </div>
 
-            <p className="truncate text-xs opacity-75">
-              {level.icon} {t("level")} {level.level} · {levelTitle(level.title, language)}
-            </p>
           </div>
 
           <div className="flex shrink-0 flex-col items-end gap-1">
@@ -212,28 +201,6 @@ export default function ProfileOverview() {
               <Snowflake size={11} />
               {state.freezes}/{MAX_FREEZES}
             </span>
-          </div>
-        </div>
-
-        {/* XP */}
-        <div className="relative mt-4">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] opacity-80">
-            <span>
-              {level.isMaxLevel
-                ? t("pfMaxLevel")
-                : t("xpUntilLevel", {
-                    xp: level.xpToNextLevel,
-                    level: level.level + 1,
-                  })}
-            </span>
-            <span>{t("pfXpTotal", { xp: level.totalXP })}</span>
-          </div>
-
-          <div className="h-2 overflow-hidden rounded-full bg-black/30">
-            <div
-              className="h-full rounded-full bg-[var(--gold)] transition-all"
-              style={{ width: `${Math.min(Math.max(level.percent, 3), 100)}%` }}
-            />
           </div>
         </div>
       </section>
@@ -279,60 +246,6 @@ export default function ProfileOverview() {
           })}
         </div>
       </section>
-
-      {/* SAVINGS + BADGES */}
-      <div className="grid grid-cols-2 gap-3">
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5">
-          <div className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
-            <PiggyBank size={14} className="text-[var(--primary)]" />
-            {t("pfSavedMonth")}
-          </div>
-
-          <p
-            className={`mt-1 text-xl font-bold ${
-              state.saved < 0 ? "text-[var(--sun)]" : ""
-            }`}
-          >
-            {formatCurrency(state.saved)}
-          </p>
-
-          <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--muted)]">
-            <TrendingUp size={11} />
-            {t("pfSavingRate")} {Math.round(state.rate)}%
-          </p>
-        </section>
-
-        <Link
-          href="/profile/badges"
-          className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5"
-        >
-          <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-            <span>{t("pfBadges")}</span>
-            <ArrowUpRight size={14} />
-          </div>
-
-          {state.unlocked.length > 0 ? (
-            <div className="mt-1 flex items-center gap-1 text-xl">
-              {state.unlocked.slice(0, 4).map((item) => (
-                <span key={item.badge.id}>{item.badge.icon}</span>
-              ))}
-            </div>
-          ) : (
-            <div className="mt-1 flex items-center gap-1.5 text-[var(--muted)]">
-              <Lock size={16} />
-              <span className="text-xl font-bold text-[var(--foreground)]">
-                0
-              </span>
-            </div>
-          )}
-
-          <p className="mt-0.5 truncate text-[11px] text-[var(--muted)]">
-            {state.next
-              ? `${t("pfNextBadge")}: ${state.next.badge.icon} ${Math.round(state.next.progress)}%`
-              : t("pfNoBadges")}
-          </p>
-        </Link>
-      </div>
     </div>
   );
 }

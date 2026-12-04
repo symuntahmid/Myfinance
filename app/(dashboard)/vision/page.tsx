@@ -9,6 +9,9 @@ import MonthFocus from "@/app/components/vision/MonthFocus";
 import TrackTab from "@/app/components/vision/TrackTab";
 import ManifestBoard from "@/app/components/vision/ManifestBoard";
 import { useLanguage } from "@/app/context/LanguageContext";
+import { getPhotos, manifestYear } from "@/app/data/visionPhotos";
+import { milestoneCard, shareOrSave } from "@/app/utils/shareCard";
+import { recordJourney } from "@/app/data/journey";
 import { highestReached } from "@/app/data/dreamRoad";
 import { getNetWorthNow } from "@/app/data/overview";
 import {
@@ -40,6 +43,10 @@ const TEXT = {
     reachedTitle: "You reached ৳ {a}",
     reachedBody: "A real step toward your dream. Be proud of it.",
     thanks: "Thank you",
+    share: "Share",
+    shareLine: "One step at a time.",
+    reachedHidden: "A new milestone",
+    shareText: "A milestone on my MyFinance journey.",
     note:
       "Dreaming gives you direction. The small steps do the work. Nobody can promise you wealth, so this page keeps both together.",
   },
@@ -61,6 +68,10 @@ const TEXT = {
     reachedTitle: "আপনি ৳ {a} ছুঁয়েছেন",
     reachedBody: "স্বপ্নের দিকে একটি সত্যিকারের পদক্ষেপ। নিজেকে নিয়ে গর্ব করুন।",
     thanks: "ধন্যবাদ",
+    share: "শেয়ার করুন",
+    shareLine: "এক ধাপ করে এগিয়ে যাচ্ছি।",
+    reachedHidden: "নতুন একটি ধাপ",
+    shareText: "MyFinance যাত্রায় আমার একটি ধাপ।",
     note:
       "স্বপ্ন দেয় দিক, ছোট ছোট ধাপ করে কাজ। ধনী হওয়ার নিশ্চয়তা কেউ দিতে পারে না, তাই এই পাতায় দুটো একসাথে রাখা হয়েছে।",
   },
@@ -124,6 +135,7 @@ export default function VisionPage() {
 
   const choose = (value: number) => {
     saveVision({ dream: value });
+    recordJourney("dream", value, value);
     setChanging(false);
     setCustom("");
   };
@@ -237,10 +249,32 @@ export default function VisionPage() {
 
                   <button
                     type="button"
-                    onClick={() => saveVision({ celebrated: celebrate })}
+                    onClick={() => {
+                      recordJourney("rung", celebrate, celebrate);
+                      saveVision({ celebrated: celebrate });
+                    }}
                     className="mt-3 rounded-full bg-[#D9B76A] px-5 py-2 text-sm font-bold text-[#08261D]"
                   >
                     {x.thanks}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const blob = await milestoneCard({
+                        title: vision.hideNumbers
+                          ? x.reachedHidden
+                          : x.reachedTitle.replace("{a}", sayAmount(celebrate, lang)),
+                        line: x.shareLine,
+                        year: manifestYear().toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { useGrouping: false }),
+                        photo: getPhotos()[0]?.src,
+                      });
+
+                      if (blob) await shareOrSave(blob, "myfinance-milestone.png", x.shareText);
+                    }}
+                    className="ml-2 mt-3 rounded-full border border-[#D9B76A] px-5 py-2 text-sm font-bold text-[#D9B76A]"
+                  >
+                    {x.share}
                   </button>
                 </section>
               )}

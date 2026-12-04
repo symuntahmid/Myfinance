@@ -12,6 +12,7 @@ import {
   YEAR_CHOICES,
   type Money,
 } from "@/app/data/dreamRoad";
+import { recordJourney } from "@/app/data/journey";
 import { isoDay, sayAmount, saveVision, type Vision } from "@/app/data/vision";
 import { RATES } from "@/app/data/timeMachine";
 
@@ -144,6 +145,7 @@ export default function DreamRoad({ dream, vision, onStarted }: Props) {
     saveVision({
       road: { years, startDay: isoDay(), startWorth: money.worth, monthly: needed },
     });
+    recordJourney("plan", years, needed);
     setReplanning(false);
     onStarted?.();
   };

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 
 import ProfileOverview from "@/app/components/profile/ProfileOverview";
+import JourneyCard from "@/app/components/profile/JourneyCard";
 import LifeGoalsCard from "@/app/components/profile/LifeGoalsCard";
 import { useLanguage } from "@/app/context/LanguageContext";
 
@@ -32,6 +33,8 @@ export default function ProfilePage() {
       </div>
 
       <ProfileOverview />
+
+      <JourneyCard />
 
       <LifeGoalsCard />
 

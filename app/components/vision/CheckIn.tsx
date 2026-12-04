@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { requiredMonthly, trackMonths } from "@/app/data/dreamRoad";
 import { getNetWorthNow } from "@/app/data/overview";
+import { recordJourney } from "@/app/data/journey";
 import { isoDay, saveVision, type Vision } from "@/app/data/vision";
 
 /* The month-end check-in: a calm look at last month, and an easy way to
@@ -82,7 +83,10 @@ export default function CheckIn({ vision }: { vision: Vision }) {
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => saveVision({ checkedMonth: key })}
+          onClick={() => {
+            if (last.hit) recordJourney("month", key, last.kept);
+            saveVision({ checkedMonth: key });
+          }}
           className="rounded-full bg-[var(--primary)] px-4 py-2 text-xs font-bold text-white"
         >
           {x.keep}
