@@ -6,7 +6,7 @@
    - Pages: network first (so updates show up), fall back to the last copy.
    Bump VERSION to clear old copies. */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC = `myfinance-static-${VERSION}`;
 const PAGES = `myfinance-pages-${VERSION}`;
 
