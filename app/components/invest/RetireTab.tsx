@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 import NumField from "./NumField";
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -48,6 +49,8 @@ const TEXT = {
     after: "Growth after retiring (%)",
     bad: "Retirement age must be above your age, and the plan age above that.",
     note: "These are estimates, not promises. Prices rise, so the amount needed is more than today's cost.",
+    houseTip: "A tip: owning your home means no rent, so your monthly cost falls and you can stop working earlier.",
+    houseLink: "See Rent to own",
   },
   bn: {
     title: "অবসর, সহজ ভাষায়",
@@ -71,6 +74,8 @@ const TEXT = {
     after: "অবসরের পরে বৃদ্ধি (%)",
     bad: "অবসরের বয়স আপনার বয়সের চেয়ে বেশি হতে হবে, আর পরিকল্পনার বয়স তার চেয়েও বেশি।",
     note: "এগুলো আন্দাজ, প্রতিশ্রুতি নয়। দাম বাড়ে, তাই লাগবে আজকের খরচের চেয়ে বেশি।",
+    houseTip: "একটি পরামর্শ: নিজের বাড়ি থাকলে ভাড়া লাগে না, মাসিক খরচ কমে যায়, তাই আপনি আরও আগে কাজ থামাতে পারেন।",
+    houseLink: "ভাড়া থেকে নিজের বাড়ি দেখুন",
   },
 } as const;
 
@@ -224,6 +229,14 @@ export default function RetireTab() {
       </details>
 
       <p className="px-1 text-xs text-[var(--muted)]">{x.note}</p>
+
+      <div className="rounded-2xl bg-[var(--gold-soft)] p-4">
+        <p className="text-sm">{x.houseTip}</p>
+
+        <Link href="/home-plan" className="mt-2 inline-block text-sm font-bold text-[var(--primary)]">
+          {x.houseLink}
+        </Link>
+      </div>
     </div>
   );
 }
