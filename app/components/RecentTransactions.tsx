@@ -34,7 +34,7 @@ export default function RecentTransactions() {
               new Date(b.date).getTime() - new Date(a.date).getTime() ||
               b.id - a.id
           )
-          .slice(0, 5)
+          .slice(0, 3)
       );
     };
 
