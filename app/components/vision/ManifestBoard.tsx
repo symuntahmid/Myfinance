@@ -76,7 +76,7 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
 
   const [photos, setPhotos] = useState<VisionPhoto[]>([]);
   const [index, setIndex] = useState(0);

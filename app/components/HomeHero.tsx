@@ -135,7 +135,7 @@ export default function HomeHero() {
 
   if (!state) return null;
 
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
   const num = (value: number) => value.toLocaleString(loc);
 
   const { coach, income, expense } = state;

@@ -59,7 +59,7 @@ export default function ReportsPage() {
     return { key, kept: r.kept, has: r.hasData };
   });
 
-  const locale = language === "bn" ? "bn-BD" : "en-GB";
+  const locale = language === "bn" ? "bn-BD-u-nu-latn" : "en-GB";
   const num = (value: number) => value.toLocaleString(locale);
 
   const [y, m] = month.split("-").map(Number);

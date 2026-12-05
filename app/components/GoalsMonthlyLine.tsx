@@ -63,7 +63,7 @@ export default function GoalsMonthlyLine() {
 
   if (!info) return null;
 
-  const num = (v: number) => v.toLocaleString(language === "bn" ? "bn-BD" : "en-US");
+  const num = (v: number) => v.toLocaleString("en-US");
 
   return (
     <Link

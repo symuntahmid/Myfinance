@@ -398,7 +398,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
           <span className="block truncate text-base font-bold">{me.name}</span>
 
           <span className="block text-xs opacity-75">
-            {t("stLevel", { n: me.level.toLocaleString(languageCode === "bn" ? "bn-BD" : "en-US") })}
+            {t("stLevel", { n: me.level.toLocaleString("en-US") })}
             {" · "}
             {t("stViewProfile")}
           </span>

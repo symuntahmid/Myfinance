@@ -112,7 +112,7 @@ function monthTitle(month: string, language: "en" | "bn"): string {
   const [year, m] = month.split("-").map(Number);
 
   return new Date(year, m - 1, 1).toLocaleDateString(
-    language === "bn" ? "bn-BD" : "en-US",
+    "en-US",
     { month: "long", year: "numeric" }
   );
 }
@@ -127,7 +127,7 @@ export default function BudgetPlan() {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
   const num = (v: number) => v.toLocaleString(loc);
   const money = (v: number) => formatCurrency(Math.round(v));
 

@@ -43,7 +43,7 @@ export default function HomeToday() {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
   const num = (n: number) => n.toLocaleString(loc);
 
   const [ready, setReady] = useState(false);

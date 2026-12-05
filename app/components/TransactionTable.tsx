@@ -77,7 +77,7 @@ export default function TransactionTable() {
     };
   }, []);
 
-  const locale = language === "bn" ? "bn-BD" : "en-GB";
+  const locale = language === "bn" ? "bn-BD-u-nu-latn" : "en-GB";
 
   const labelOf = (item: Transaction) => {
     if (item.type === "Transfer") {

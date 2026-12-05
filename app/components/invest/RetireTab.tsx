@@ -138,7 +138,7 @@ export default function RetireTab() {
     returnAfter: n(v.returnAfter),
   });
 
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
   const fill = (template: string, vars: Record<string, string>) =>
     template.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? "");
   const say = (value: number) => sayAmount(Math.round(value), lang);

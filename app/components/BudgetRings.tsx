@@ -124,7 +124,7 @@ export default function BudgetRings() {
   const worst = overs[0];
 
   const pctText = (pct: number) =>
-    `${Math.round(pct).toLocaleString(lang === "bn" ? "bn-BD" : "en-US")}%`;
+    `${Math.round(pct).toLocaleString("en-US")}%`;
 
   return (
     <section aria-label="Budgets" className="space-y-1.5">
@@ -192,7 +192,7 @@ export default function BudgetRings() {
           {overs.length === 1
             ? x.over.replace("{name}", worst.name).replace("{x}", formatCurrency(worst.over))
             : x.overMany
-                .replace("{n}", overs.length.toLocaleString(lang === "bn" ? "bn-BD" : "en-US"))
+                .replace("{n}", overs.length.toLocaleString("en-US"))
                 .replace("{name}", worst.name)}
         </p>
       )}

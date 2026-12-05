@@ -71,7 +71,7 @@ export default function FreedomPage() {
   }, []);
 
   const num = (value: number) =>
-    value.toLocaleString(language === "bn" ? "bn-BD" : "en-US", {
+    value.toLocaleString("en-US", {
       maximumFractionDigits: 1,
     });
 

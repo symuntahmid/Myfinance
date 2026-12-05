@@ -115,7 +115,7 @@ export default function SomitiPage() {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
-  const loc = lang === "bn" ? "bn-BD" : "en-GB";
+  const loc = lang === "bn" ? "bn-BD-u-nu-latn" : "en-GB";
 
   const [ready, setReady] = useState(false);
   const [list, setList] = useState<Somiti[]>([]);

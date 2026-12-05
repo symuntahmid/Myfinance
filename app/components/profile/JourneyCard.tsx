@@ -54,7 +54,7 @@ export default function JourneyCard() {
               <div className="min-w-0">
                 <p className="text-sm font-semibold leading-snug">{item.title}</p>
                 <p className="text-xs text-[var(--muted)]">
-                  {new Date(`${item.day}T12:00:00`).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", {
+                  {new Date(`${item.day}T12:00:00`).toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : "en-GB", {
                     day: "numeric",
                     month: "long",
                     year: "numeric",

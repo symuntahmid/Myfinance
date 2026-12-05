@@ -49,7 +49,7 @@ function look(category: string, lang: "en" | "bn") {
 export default function SpendingMindMap() {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
 
   const [data, setData] = useState<{ nodes: Node[]; total: number; last: number } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);

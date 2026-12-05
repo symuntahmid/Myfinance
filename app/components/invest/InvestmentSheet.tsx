@@ -374,7 +374,7 @@ export default function InvestmentSheet({ investment, onClose }: Props) {
                   {putIn > 0 && (
                     <span className="block text-[11px] font-semibold">
                       {Math.abs(Math.round(gainPct * 10) / 10).toLocaleString(
-                        language === "bn" ? "bn-BD" : "en-US"
+                        "en-US"
                       )}
                       %
                     </span>

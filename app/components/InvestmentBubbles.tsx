@@ -17,7 +17,7 @@ export default function InvestmentBubbles({
   items: Investment[];
   lang: "en" | "bn";
 }) {
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
 
   const invested = items.reduce((s, i) => s + (Number(i.investedAmount) || 0), 0);
   const current = items.reduce((s, i) => s + (Number(i.currentValue) || 0), 0);

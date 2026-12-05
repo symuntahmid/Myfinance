@@ -307,7 +307,7 @@ function QuickAddPanel({
     setVoiceMsg("");
     setHeard("");
 
-    r.lang = language === "bn" ? "bn-BD" : "en-US";
+    r.lang = "en-US";
     r.interimResults = true;
     r.continuous = false;
 

@@ -101,7 +101,7 @@ export default function VoiceButton() {
   const [open, setOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [speechLang, setSpeechLang] = useState<"bn-BD" | "en-US">(
-    lang === "bn" ? "bn-BD" : "en-US"
+    "en-US"
   );
   const [text, setText] = useState("");
   const [entries, setEntries] = useState<VoiceEntry[]>([]);

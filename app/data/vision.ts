@@ -152,7 +152,7 @@ export function stepOfDay(lang: "en" | "bn", now: Date = new Date()): string {
 
 /* "1 crore", "10 lakh", "5,000": short and the way people say it in Bangladesh. */
 export function sayAmount(value: number, lang: "en" | "bn"): string {
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
   const fmt = (n: number) =>
     n.toLocaleString(loc, { maximumFractionDigits: 2 });
 

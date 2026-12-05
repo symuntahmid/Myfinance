@@ -55,7 +55,7 @@ export default function TrackTab({ road, onPlan }: Props) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
   const num = (n: number) => Math.round(n).toLocaleString(loc);
 
   const [worth, setWorth] = useState(0);

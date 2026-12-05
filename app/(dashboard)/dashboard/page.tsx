@@ -43,7 +43,7 @@ export default function Dashboard() {
 
           <p className="hidden text-right text-sm leading-5 text-[var(--muted)] sm:block">
             {new Date().toLocaleDateString(
-              language === "bn" ? "bn-BD" : "en-GB",
+              language === "bn" ? "bn-BD-u-nu-latn" : "en-GB",
               {
                 weekday: "long",
                 day: "numeric",

@@ -9,7 +9,7 @@ const PAD = 14; // room for the label above each line
 function compact(value: number, bn: boolean): string {
   const a = Math.abs(value);
   const digits = (n: number) =>
-    n.toLocaleString(bn ? "bn-BD" : "en-US", { maximumFractionDigits: 1 });
+    n.toLocaleString("en-US", { maximumFractionDigits: 1 });
 
   let text: string;
 
@@ -59,7 +59,7 @@ export default function HeroChart({
   const day = (iso: string) => {
     const [yy, m, d] = iso.split("-").map(Number);
 
-    return new Date(yy, m - 1, d).toLocaleDateString(bn ? "bn-BD" : "en-GB", {
+    return new Date(yy, m - 1, d).toLocaleDateString(bn ? "bn-BD-u-nu-latn" : "en-GB", {
       day: "numeric",
       month: "short",
     });

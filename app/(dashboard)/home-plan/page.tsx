@@ -170,7 +170,7 @@ export default function HomePlanPage() {
 
   const money = (value: number) => formatCurrency(Math.round(value));
   const fmt = (value: number) =>
-    value.toLocaleString(language === "bn" ? "bn-BD" : "en-US");
+    value.toLocaleString("en-US");
 
   const price = num(plan.price) || 6_000_000;
   const priceMax = Math.max(30_000_000, price);

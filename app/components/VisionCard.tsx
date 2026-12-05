@@ -103,7 +103,7 @@ export default function VisionCard() {
         <Link href="/vision" className="flex items-start justify-between gap-3">
           <span className="min-w-0">
             <span className="block text-xs font-medium tracking-[0.28em]" style={{ color: gold, fontFamily: serif }}>
-              {manifestYear().toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { useGrouping: false })} MANIFEST
+              {manifestYear().toLocaleString("en-US", { useGrouping: false })} MANIFEST
             </span>
 
             <span className="mt-1 block text-2xl font-semibold leading-tight" style={{ color: gold, fontFamily: serif }}>

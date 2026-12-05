@@ -90,7 +90,7 @@ export default function BackupNudge() {
           <h2 className="text-sm font-semibold">{x.title}</h2>
 
           <p className="mt-1 text-sm text-[var(--muted)]">
-            {days < 0 ? x.first : x.again.replace("{n}", days.toLocaleString(language === "bn" ? "bn-BD" : "en-US"))}
+            {days < 0 ? x.first : x.again.replace("{n}", days.toLocaleString("en-US"))}
           </p>
 
           <div className="mt-3 flex items-center gap-4">

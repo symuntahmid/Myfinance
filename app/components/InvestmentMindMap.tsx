@@ -26,7 +26,7 @@ type Node = {
 export default function InvestmentMindMap() {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
 
   const [items, setItems] = useState<Investment[] | null>(null);
   const [picked, setPicked] = useState<InvestmentType | null>(null);

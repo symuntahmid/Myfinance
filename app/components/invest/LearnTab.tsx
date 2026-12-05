@@ -28,7 +28,7 @@ export default function LearnTab() {
           {rules.map((rule, index) => (
             <li key={rule} className="flex gap-3 text-sm">
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--gold)] text-xs font-bold text-[var(--forest)]">
-                {(index + 1).toLocaleString(language === "bn" ? "bn-BD" : "en-US")}
+                {(index + 1).toLocaleString("en-US")}
               </span>
 
               {rule}

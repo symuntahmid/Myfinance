@@ -94,7 +94,7 @@ export default function DreamRoad({ dream, vision, onStarted }: Props) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
-  const loc = lang === "bn" ? "bn-BD" : "en-US";
+  const loc = "en-US";
   const num = (n: number) => Math.round(n).toLocaleString(loc);
   const fill = (text: string, vars: Record<string, string>) =>
     text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? "");

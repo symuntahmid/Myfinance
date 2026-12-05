@@ -513,7 +513,7 @@ export default function DebtPlanPage() {
 
   const money = (value: number) => formatCurrency(Math.round(value));
   const fmt = (value: number) =>
-    value.toLocaleString(language === "bn" ? "bn-BD" : "en-US");
+    value.toLocaleString("en-US");
 
   const alloc = allocation(debts, extra, strategy);
 
@@ -554,7 +554,7 @@ export default function DebtPlanPage() {
 
     date.setMonth(date.getMonth() + months);
 
-    return date.toLocaleDateString(language === "bn" ? "bn-BD" : "en-GB", {
+    return date.toLocaleDateString(language === "bn" ? "bn-BD-u-nu-latn" : "en-GB", {
       month: "long",
       year: "numeric",
     });

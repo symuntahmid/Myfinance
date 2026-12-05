@@ -384,7 +384,7 @@ export default function InsightsPage() {
 
   const number = useCallback(
     (value: number) =>
-      value.toLocaleString(language === "bn" ? "bn-BD" : "en-US"),
+      value.toLocaleString("en-US"),
     [language]
   );
 
@@ -398,7 +398,7 @@ export default function InsightsPage() {
     return <div className="h-72 animate-pulse rounded-2xl bg-[var(--card)]" />;
   }
 
-  const locale = language === "bn" ? "bn-BD" : "en-US";
+  const locale = "en-US";
   const first = p.months[0];
   const last = p.months[p.months.length - 1];
 

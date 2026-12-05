@@ -107,7 +107,7 @@ export default function GoalsPage() {
   }, []);
 
   const num = (value: number) =>
-    value.toLocaleString(language === "bn" ? "bn-BD" : "en-US");
+    value.toLocaleString("en-US");
 
   const byTerm = useMemo(() => {
     const map: Record<GoalTerm, Goal[]> = { short: [], medium: [], long: [] };
@@ -383,7 +383,7 @@ export default function GoalsPage() {
                   <p className="mt-1 text-xs text-[var(--muted)]">
                     {gx.finish.replace(
                       "{d}",
-                      plan.finish.toLocaleDateString(language === "bn" ? "bn-BD" : "en-US", {
+                      plan.finish.toLocaleDateString("en-US", {
                         month: "short",
                         year: "numeric",
                       })

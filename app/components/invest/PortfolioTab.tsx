@@ -51,7 +51,7 @@ export default function PortfolioTab({ onGrow }: { onGrow: () => void }) {
     };
   }, []);
 
-  const locale = language === "bn" ? "bn-BD" : "en-US";
+  const locale = "en-US";
   const typeName = (type: Investment["type"]) =>
     TYPE_INFO[type]?.[language] ?? type;
 

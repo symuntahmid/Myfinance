@@ -69,7 +69,7 @@ export default function GrowTab() {
 
   const doubles = doublingYears(rate);
   const money = (x: number) => formatCurrency(Math.round(x));
-  const locale = language === "bn" ? "bn-BD" : "en-US";
+  const locale = "en-US";
 
   const max = Math.max(...series.map((p) => p.value), 1);
   const W = series.length * 12;

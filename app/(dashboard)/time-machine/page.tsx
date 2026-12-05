@@ -175,7 +175,7 @@ export default function TimeMachinePage() {
       : 4 + Math.sqrt(Math.min(months, horizon) / horizon) * 91;
 
   const dateText = (months: number) =>
-    addMonths(months).toLocaleDateString(lang === "bn" ? "bn-BD" : "en-US", {
+    addMonths(months).toLocaleDateString("en-US", {
       month: "short",
       year: "numeric",
     });
@@ -183,7 +183,7 @@ export default function TimeMachinePage() {
   const spanText = (months: number) => {
     const years = Math.floor(months / 12);
     const rest = months % 12;
-    const n = (v: number) => v.toLocaleString(lang === "bn" ? "bn-BD" : "en-US");
+    const n = (v: number) => v.toLocaleString("en-US");
 
     return [years > 0 ? `${n(years)} ${x.y}` : "", rest > 0 ? `${n(rest)} ${x.m}` : ""]
       .filter(Boolean)

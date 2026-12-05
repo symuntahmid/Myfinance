@@ -130,14 +130,14 @@ export default function OccasionsPage() {
   };
 
   const dateText = (item: Occasion) =>
-    item.date.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", {
+    item.date.toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : "en-GB", {
       day: "numeric",
       month: "long",
       year: "numeric",
     });
 
   const num = (value: number) =>
-    value.toLocaleString(lang === "bn" ? "bn-BD" : "en-US");
+    value.toLocaleString("en-US");
 
   return (
     <div className="space-y-4 pb-24">

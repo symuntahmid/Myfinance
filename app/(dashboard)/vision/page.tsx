@@ -266,7 +266,7 @@ export default function VisionPage() {
                           ? x.reachedHidden
                           : x.reachedTitle.replace("{a}", sayAmount(celebrate, lang)),
                         line: x.shareLine,
-                        year: manifestYear().toLocaleString(lang === "bn" ? "bn-BD" : "en-US", { useGrouping: false }),
+                        year: manifestYear().toLocaleString("en-US", { useGrouping: false }),
                         photo: getPhotos()[0]?.src,
                       });
 
