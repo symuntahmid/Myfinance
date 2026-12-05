@@ -28,7 +28,17 @@ import {
   Compass, 
   Settings,
   X,
+  TrendingUp,
+  ArrowLeftRight,
+  Target,
+  CreditCard,
+  Users,
+  Mountain,
+  Sunrise,
+  LayoutGrid,
 } from "lucide-react";
+
+import { getSettings } from "@/app/data/settings";
 
 
 import { t } from "@/app/data/i18n";
@@ -49,6 +59,9 @@ export default function BottomNavigation() {
     useState(0);
 
   const [moreOpen, setMoreOpen] =
+    useState(false);
+
+  const [showAll, setShowAll] =
     useState(false);
 
 
@@ -98,28 +111,25 @@ export default function BottomNavigation() {
 
 
 
-  const moreGroups = [
-    {
-      title: t("moreGroupMoney"),
-      items: [
-        { href: "/reports", name: t("reports"), icon: FileText },
-        { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
-        { href: "/reminders", name: t("billsTitle"), icon: Bell },
-      ],
-    },
-    {
-      title: t("moreGroupInsights"),
-      items: [
-        { href: "/coach", name: t("coachMenu"), icon: Sparkles },
-      ],
-    },
-    {
-      title: t("moreGroupYou"),
-      items: [
-        { href: "/profile", name: t("profile"), icon: User },
-        { href: "/settings", name: t("settings"), icon: Settings },
-      ],
-    },
+  const bn = getSettings().language === "bn";
+
+  const mainTiles = [
+    { href: "/reports", name: t("reports"), icon: FileText },
+    { href: "/cash-flow", name: t("cashFlow"), icon: ArrowLeftRight },
+    { href: "/goals", name: t("goalsTitle"), icon: Target },
+    { href: "/debt-plan", name: bn ? "ধার" : "Debts", icon: CreditCard },
+    { href: "/somiti", name: t("somMenu"), icon: Users },
+    { href: "/vision", name: bn ? "আমার স্বপ্ন" : "My Vision", icon: Mountain },
+    { href: "/retire", name: bn ? "অবসর" : "Retirement", icon: Sunrise },
+  ];
+
+  const moreTiles = [
+    { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
+    { href: "/reminders", name: t("billsTitle"), icon: Bell },
+    { href: "/coach", name: t("coachMenu"), icon: Sparkles },
+    { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
+    { href: "/profile", name: t("profile"), icon: User },
+    { href: "/settings", name: t("settings"), icon: Settings },
   ];
 
   const items = [
@@ -381,38 +391,45 @@ export default function BottomNavigation() {
                 </button>
               </div>
 
-              <div className="space-y-4">
-                {moreGroups.map((group) => (
-                  <div key={group.title}>
-                    <p className="mb-2 text-xs font-semibold text-[var(--muted)]">
-                      {group.title}
-                    </p>
+              <div className="grid grid-cols-4 gap-x-1 gap-y-4">
+                {[...mainTiles, ...(showAll ? moreTiles : [])].map((entry) => {
+                  const EntryIcon = entry.icon;
 
-                    <div className="grid grid-cols-3 gap-3">
-                      {group.items.map((entry) => {
-                        const EntryIcon = entry.icon;
+                  return (
+                    <Link
+                      key={entry.href}
+                      href={entry.href}
+                      onClick={() => {
+                        setMoreOpen(false);
+                        setShowAll(false);
+                      }}
+                      className="flex min-w-0 flex-col items-center gap-1.5 text-center"
+                    >
+                      <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary)]/10 text-[var(--primary)]">
+                        <EntryIcon size={24} />
+                      </span>
 
-                        return (
-                          <Link
-                            key={entry.href}
-                            href={entry.href}
-                            onClick={() => setMoreOpen(false)}
-                            className="flex flex-col items-center gap-2 rounded-2xl bg-black/5 p-3 text-center"
-                          >
-                            <EntryIcon
-                              size={22}
-                              className="text-[var(--primary)]"
-                            />
+                      <span className="max-w-full break-words text-[11.5px] font-medium leading-tight text-[var(--foreground)]">
+                        {entry.name}
+                      </span>
+                    </Link>
+                  );
+                })}
 
-                            <span className="text-[11px] font-medium leading-tight text-[var(--foreground)]">
-                              {entry.name}
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
+                <button
+                  type="button"
+                  onClick={() => setShowAll((v) => !v)}
+                  aria-expanded={showAll}
+                  className="flex min-w-0 flex-col items-center gap-1.5 text-center"
+                >
+                  <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary)]/10 text-[var(--primary)]">
+                    <LayoutGrid size={24} />
+                  </span>
+
+                  <span className="text-[11.5px] font-medium leading-tight text-[var(--foreground)]">
+                    {bn ? (showAll ? "কম" : "সব") : showAll ? "Less" : "All"}
+                  </span>
+                </button>
               </div>
             </div>
           </div>,
