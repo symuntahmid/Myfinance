@@ -2,17 +2,14 @@
 
 import { useState } from "react";
 
-import NotificationBell from "@/app/components/NotificationBell";
-import HeaderActions from "@/app/components/HeaderActions";
+import HomeHeader from "@/app/components/HomeHeader";
+import QuickActions from "@/app/components/QuickActions";
 import HomeHero from "@/app/components/HomeHero";
-import FloatingActionButton from "../../components/FloatingActionButton";
 import QuickAddSheet from "@/app/components/QuickAddSheet";
 
 
-import VoiceButton from "@/app/components/VoiceButton";
 import BudgetRings from "@/app/components/BudgetRings";
 
-import WelcomeBanner from "../../components/WelcomeBanner";
 import BackupNudge from "@/app/components/BackupNudge";
 import InstallPrompt from "@/app/components/InstallPrompt";
 import FirstRunWelcome from "@/app/components/FirstRunWelcome";
@@ -21,64 +18,35 @@ import VisionCard from "@/app/components/VisionCard";
 import RecentTransactions from "../../components/RecentTransactions";
 
 
-import { useLanguage } from "@/app/context/LanguageContext";
-
 export default function Dashboard() {
-  const { language } = useLanguage();
-
-  const [quickOpen, setQuickOpen] = useState(false);
+  const [quick, setQuick] = useState<"expense" | "income" | "transfer" | null>(null);
 
   return (
     <>
-      {/* Header */}
+      <HomeHeader />
 
-      <div className="mb-2.5 flex items-center justify-between gap-3">
-        <WelcomeBanner />
+      <div className="space-y-3">
+        <QuickActions onPick={setQuick} />
 
-        <div className="flex shrink-0 items-center gap-2">
-          <HeaderActions />
+        <HomeHero />
 
-          <NotificationBell />
+        <BudgetRings />
 
-          <p className="hidden text-right text-sm leading-5 text-[var(--muted)] sm:block">
-            {new Date().toLocaleDateString(
-              language === "bn" ? "bn-BD-u-nu-latn" : "en-GB",
-              {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              }
-            )}
-          </p>
-        </div>
+        <RecentTransactions />
+
+        <VisionCard />
+
+        <BackupNudge />
+
+        <InstallPrompt />
       </div>
-
-      {/* Main */}
-
-<div className="space-y-3">
-
-  <HomeHero />
-
-  <BudgetRings />
-
-  <VoiceButton />
-
-  <RecentTransactions />
-
-  <VisionCard />
-
-  <BackupNudge />
-
-  <InstallPrompt />
-</div>
 
       <FirstRunWelcome />
 
-      <FloatingActionButton onClick={() => setQuickOpen(true)} />
-
       <QuickAddSheet
-        open={quickOpen}
-        onClose={() => setQuickOpen(false)}
+        open={quick !== null}
+        initialKind={quick ?? undefined}
+        onClose={() => setQuick(null)}
       />
     </>
   );

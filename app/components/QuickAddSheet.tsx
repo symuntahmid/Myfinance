@@ -42,6 +42,8 @@ interface Props {
   initialSms?: string;
   // Open on Transfer with the money going to this account (used by goals).
   initialTransferTo?: string;
+  // Which tab to open on (expense by default).
+  initialKind?: Kind;
 }
 
 type Kind = "expense" | "income" | "transfer";
@@ -160,6 +162,7 @@ export default function QuickAddSheet({
   onClose,
   initialSms,
   initialTransferTo,
+  initialKind,
 }: Props) {
   if (!open || typeof document === "undefined") return null;
 
@@ -168,6 +171,7 @@ export default function QuickAddSheet({
       onClose={onClose}
       initialSms={initialSms}
       initialTransferTo={initialTransferTo}
+      initialKind={initialKind}
     />
   );
 }
@@ -176,10 +180,12 @@ function QuickAddPanel({
   onClose,
   initialSms,
   initialTransferTo,
+  initialKind,
 }: {
   onClose: () => void;
   initialSms?: string;
   initialTransferTo?: string;
+  initialKind?: Kind;
 }) {
   const { language, t } = useLanguage();
   const text = quickText[language];
@@ -199,7 +205,7 @@ function QuickAddPanel({
     initial ? "sms" : "quick"
   );
 
-  const [kind, setKind] = useState<Kind>(initialTransferTo ? "transfer" : "expense");
+  const [kind, setKind] = useState<Kind>(initialTransferTo ? "transfer" : initialKind ?? "expense");
   const [showAll, setShowAll] = useState(false);
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(() => readLast().expense ?? "");

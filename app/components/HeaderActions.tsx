@@ -24,7 +24,7 @@ const EVENTS = [
   "languageUpdated",
 ];
 
-export default function HeaderActions() {
+export default function HeaderActions({ onDark = false, coachOnly = false }: { onDark?: boolean; coachOnly?: boolean } = {}) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -47,8 +47,9 @@ export default function HeaderActions() {
     return () => EVENTS.forEach((name) => window.removeEventListener(name, load));
   }, [lang]);
 
-  const button =
-    "relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] transition active:scale-95";
+  const button = onDark
+    ? "relative flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition active:scale-95"
+    : "relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] transition active:scale-95";
 
   return (
     <div className="flex items-center gap-2">
@@ -68,13 +69,17 @@ export default function HeaderActions() {
         )}
       </Link>
 
-      <Link href="/cash-flow" aria-label={x.flow} title={x.flow} className={button}>
-        <ArrowLeftRight size={18} aria-hidden="true" />
-      </Link>
+      {!coachOnly && (
+        <>
+          <Link href="/cash-flow" aria-label={x.flow} title={x.flow} className={button}>
+            <ArrowLeftRight size={18} aria-hidden="true" />
+          </Link>
 
-      <Link href="/accounts" aria-label={x.accounts} title={x.accounts} className={button}>
-        <Wallet size={18} aria-hidden="true" />
-      </Link>
+          <Link href="/accounts" aria-label={x.accounts} title={x.accounts} className={button}>
+            <Wallet size={18} aria-hidden="true" />
+          </Link>
+        </>
+      )}
     </div>
   );
 }

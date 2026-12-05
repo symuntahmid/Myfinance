@@ -50,6 +50,7 @@ export function createRecognition(): Recognition | null {
 const TEXT = {
   en: {
     button: "Say what you spent",
+    headerButton: "Say or type, like “tea 20”",
     hint: "For example: “rickshaw 30 taka, tea 10 taka”",
     title: "Talk to your money",
     tap: "Tap and speak",
@@ -70,6 +71,7 @@ const TEXT = {
   },
   bn: {
     button: "বলুন কী খরচ করলেন",
+    headerButton: "বলুন বা লিখুন, যেমন “চা ২০”",
     hint: "যেমন: “রিকশা ৩০ টাকা, চা ১০ টাকা”",
     title: "টাকার সাথে কথা বলুন",
     tap: "চাপ দিয়ে বলুন",
@@ -93,7 +95,7 @@ const TEXT = {
 const field =
   "rounded-xl border border-[var(--border)] bg-[var(--background)] px-2 py-2 text-sm font-semibold outline-none focus:border-[var(--primary)]";
 
-export default function VoiceButton() {
+export default function VoiceButton({ variant = "bar" }: { variant?: "bar" | "header" } = {}) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -202,17 +204,31 @@ export default function VoiceButton() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex h-11 w-full items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] pl-2 pr-4 text-left"
-      >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-white">
-          <Mic size={16} />
-        </span>
+      {variant === "header" ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex h-[56px] w-full items-center gap-3 rounded-2xl bg-white py-1.5 pl-4 pr-1.5 text-left text-[#62726A]"
+        >
+          <span className="min-w-0 flex-1 truncate text-sm">{x.headerButton}</span>
 
-        <span className="min-w-0 truncate text-sm text-[var(--muted)]">{x.button}</span>
-      </button>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)] text-white">
+            <Mic size={22} />
+          </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex h-11 w-full items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] pl-2 pr-4 text-left"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-white">
+            <Mic size={16} />
+          </span>
+
+          <span className="min-w-0 truncate text-sm text-[var(--muted)]">{x.button}</span>
+        </button>
+      )}
 
       {open && (
         <div className="fixed inset-0 z-[950] flex items-end justify-center sm:items-center">

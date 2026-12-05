@@ -6,7 +6,7 @@ import Link from "next/link";
 import { getProfile, type UserProfile } from "@/app/data/profile";
 import { t } from "@/app/data/i18n";
 
-export default function WelcomeBanner() {
+export default function WelcomeBanner({ onDark = false }: { onDark?: boolean } = {}) {
   const [profile, setProfile] = useState<UserProfile>(getProfile());
   const [, redraw] = useState(0);
 
@@ -49,7 +49,7 @@ export default function WelcomeBanner() {
       <Link
         href="/profile"
         aria-label={displayName}
-        className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--primary)] text-sm font-bold text-white"
+        className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--primary)] text-sm font-bold text-white"
       >
         {profile.avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -60,8 +60,8 @@ export default function WelcomeBanner() {
       </Link>
 
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-xs text-[var(--muted)]">{greeting}</p>
-        <h2 className="truncate text-base font-semibold text-[var(--foreground)]">
+        <p className={`truncate text-xs ${onDark ? "text-white/70" : "text-[var(--muted)]"}`}>{greeting}</p>
+        <h2 className={`truncate text-base font-semibold ${onDark ? "text-white" : "text-[var(--foreground)]"}`}>
           {displayName}
         </h2>
       </div>

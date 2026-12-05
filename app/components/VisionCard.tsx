@@ -91,15 +91,15 @@ export default function VisionCard() {
   return (
     <div className="space-y-3">
     <CheckIn vision={vision} />
-    <section className="relative overflow-hidden rounded-2xl bg-[#08261D] text-white">
+    <section className={`relative flex overflow-hidden rounded-2xl bg-[#08261D] text-white ${photo ? "min-h-[200px] items-end" : ""}`}>
       {photo && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+        <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#04140F]/60 to-[#04140F]/90" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#04140F]/10 via-[#04140F]/20 to-[#04140F]/90" />
 
-      <div className="relative p-4">
+      <div className="relative w-full p-4">
         <Link href="/vision" className="flex items-start justify-between gap-3">
           <span className="min-w-0">
             <span className="block text-xs font-medium tracking-[0.28em]" style={{ color: gold, fontFamily: serif }}>
