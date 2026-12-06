@@ -1,5 +1,6 @@
 "use client";
 
+import CoverImage from "@/app/components/CoverImage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Copy, MinusCircle, Plus, PlusCircle, Trash2, X } from "lucide-react";
@@ -272,7 +273,9 @@ export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void
   return (
     <div className="space-y-4">
       {/* Green top: title, month and the one number that matters */}
-      <header className="-mx-4 -mt-5 rounded-b-[32px] bg-[var(--forest)] px-4 pb-16 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+      <header className="relative isolate overflow-hidden -mx-4 -mt-5 rounded-b-[32px] bg-[var(--forest)] px-4 pb-16 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+      <CoverImage />
+
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-[26px] font-bold tracking-tight text-white">{x.title}</h1>
 

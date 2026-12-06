@@ -1,5 +1,6 @@
 "use client";
 
+import CoverImage from "@/app/components/CoverImage";
 import HeaderActions from "@/app/components/HeaderActions";
 import NotificationBell from "@/app/components/NotificationBell";
 import VoiceButton from "@/app/components/VoiceButton";
@@ -19,7 +20,9 @@ export default function HomeHeader() {
   const lang = language === "bn" ? "bn" : "en";
 
   return (
-    <header className="-mx-4 -mt-5 rounded-b-[32px] bg-[var(--forest)] px-4 pb-16 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+    <header className="relative isolate overflow-hidden -mx-4 -mt-5 rounded-b-[32px] bg-[var(--forest)] px-4 pb-16 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+      <CoverImage />
+
       <div className="flex items-center justify-between gap-3">
         <WelcomeBanner onDark />
 
