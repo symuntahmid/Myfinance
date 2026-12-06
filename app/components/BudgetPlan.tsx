@@ -1,5 +1,6 @@
 "use client";
 
+import BudgetBanner from "@/app/components/BudgetBanner";
 import CoverImage from "@/app/components/CoverImage";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -408,6 +409,8 @@ export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void
           </div>
         </section>
       )}
+
+      <BudgetBanner />
 
       {/* Cash and how it fits the plan */}
       {totalBalance < 0 ? (

@@ -18,7 +18,7 @@ export type SpecialCover = {
 };
 
 // Shown on every normal day. Use null for plain green.
-export const DEFAULT_COVER: string | null = "/covers/bangladesh-paddy.jpg";
+export const DEFAULT_COVER: string | null = null;
 
 // Examples (remove the // and add the picture to public/covers to use one):
 export const SPECIAL_COVERS: SpecialCover[] = [
@@ -40,4 +40,21 @@ export function activeCover(date = new Date()): string | null {
   const special = SPECIAL_COVERS.find((c) => today >= c.from && today <= c.to);
 
   return special?.image ?? DEFAULT_COVER;
+}
+
+/* The banner picture on the Budget page. Unlike the cover, it keeps its own
+   text and logo, so it sits in its own card and not behind the title.
+   It works the same way: a normal picture, and special pictures for special days. */
+
+export const DEFAULT_BANNER: string | null = "/covers/budget-banner.jpg";
+
+export const SPECIAL_BANNERS: SpecialCover[] = [
+  // { from: "2026-12-16", to: "2026-12-16", image: "/covers/victory-day-banner.jpg", note: "Victory Day" },
+];
+
+export function activeBanner(date = new Date()): string | null {
+  const today = localDay(date);
+  const special = SPECIAL_BANNERS.find((c) => today >= c.from && today <= c.to);
+
+  return special?.image ?? DEFAULT_BANNER;
 }
