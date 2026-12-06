@@ -10,6 +10,7 @@ import { accountName, getAccounts } from "@/app/data/accounts";
 import AddGoalModal from "@/app/components/AddGoalModal";
 import EditGoalModal from "@/app/components/EditGoalModal";
 import AddMoneyModal from "@/app/components/AddMoneyModal";
+import CoverImage from "@/app/components/CoverImage";
 import QuickAddSheet from "@/app/components/QuickAddSheet";
 import {
   GOAL_TERMS,
@@ -158,25 +159,53 @@ export default function GoalsPage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">{t("goalsTitle")}</h1>
-          <p className="text-sm text-[var(--muted)]">{t("goalsSubtitle")}</p>
+      {/* Green top: the title and how far this part is */}
+      <header className="relative isolate -mx-4 -mt-5 overflow-hidden rounded-b-[32px] bg-[var(--forest)] px-4 pb-16 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+        <CoverImage />
+
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-[26px] font-bold tracking-tight text-white">{t("goalsTitle")}</h1>
+
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white active:scale-95"
+          >
+            <Plus size={16} />
+            {t("addGoal")}
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setAddOpen(true)}
-          className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white"
-        >
-          <Plus size={16} />
-          {t("addGoal")}
-        </button>
+        {list.length > 0 ? (
+          <div className="mt-5">
+            <p className="text-sm text-white/75">{t(TEXT[active][0])}</p>
+
+            <p className="mt-1 flex items-baseline gap-2 text-[40px] font-bold leading-none tracking-tight text-white [font-variant-numeric:tabular-nums]">
+              {formatCurrency(saved)}
+              <span className="text-base font-medium text-white/75">
+                / {formatCurrency(target)}
+              </span>
+            </p>
+
+            <div className="mt-4 h-1.5 rounded-full bg-white/20">
+              <div
+                className="h-1.5 rounded-full bg-[var(--gold)]"
+                style={{ width: `${percent(saved, target)}%` }}
+              />
+            </div>
+
+            <p className="mt-2 text-xs text-white/75">
+              {num(percent(saved, target))}% · {t("gtGoalsCount", { n: num(list.length) })}
+            </p>
+          </div>
+        ) : (
+          <p className="mb-2 mt-3 text-sm text-white/75">{t("goalsSubtitle")}</p>
+        )}
       </header>
 
       {/* The three parts */}
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="relative -mt-9 grid grid-cols-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_6px_18px_rgba(14,59,43,.14)]">
         {GOAL_TERMS.map((term) => {
           const items = byTerm[term];
           const on = term === active;
@@ -187,57 +216,23 @@ export default function GoalsPage() {
               type="button"
               onClick={() => setTab(term)}
               aria-pressed={on}
-              className={`rounded-2xl border px-2 py-3 text-left transition ${
-                on
-                  ? "border-[var(--forest)] bg-[var(--forest)] text-[var(--on-forest)]"
-                  : "border-[var(--border)] bg-[var(--card)]"
+              className={`rounded-xl px-2 py-2.5 text-center transition ${
+                on ? "bg-[var(--forest)] text-[var(--on-forest)]" : ""
               }`}
             >
-              <span className="block text-sm font-bold">
-                {t(TEXT[term][0])}
-              </span>
+              <span className="block text-sm font-bold">{t(TEXT[term][0])}</span>
 
-              <span
-                className={`block text-[11px] ${
-                  on ? "opacity-80" : "text-[var(--muted)]"
-                }`}
-              >
+              <span className={`block text-[11px] ${on ? "opacity-80" : "text-[var(--muted)]"}`}>
                 {t(TEXT[term][1])}
               </span>
 
-              <span className="mt-2 block text-xs font-semibold">
+              <span className={`mt-1 block text-xs font-semibold ${on ? "" : "text-[var(--primary)]"}`}>
                 {t("gtGoalsCount", { n: num(items.length) })}
               </span>
             </button>
           );
         })}
       </div>
-
-      {/* Totals for this part */}
-
-      {list.length > 0 && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <p className="text-sm font-semibold">
-              {t("gtTotalSaved", {
-                saved: formatCurrency(saved),
-                target: formatCurrency(target),
-              })}
-            </p>
-
-            <p className="text-sm font-bold text-[var(--primary)]">
-              {num(percent(saved, target))}%
-            </p>
-          </div>
-
-          <div className="mt-2 h-2 rounded-full bg-[var(--border)]">
-            <div
-              className="h-2 rounded-full bg-[var(--primary)]"
-              style={{ width: `${percent(saved, target)}%` }}
-            />
-          </div>
-        </div>
-      )}
 
       {/* Goals */}
 
@@ -271,7 +266,7 @@ export default function GoalsPage() {
                 className="relative rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
               >
                 <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-2xl">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tile,var(--background))] text-2xl">
                     {goal.emoji}
                   </span>
 
@@ -284,7 +279,7 @@ export default function GoalsPage() {
                   </div>
 
                   <div className="text-right">
-                    <p className="text-sm font-bold text-[var(--primary)]">
+                    <p className="text-base font-bold text-[var(--primary)]">
                       {done ? "✓" : `${num(pct)}%`}
                     </p>
 
@@ -349,8 +344,14 @@ export default function GoalsPage() {
 
                 <div className="mt-3 h-2 rounded-full bg-[var(--border)]">
                   <div
-                    className="h-2 rounded-full bg-[var(--primary)]"
-                    style={{ width: `${pct}%` }}
+                    className="h-2 rounded-full"
+                    style={{
+                      width: `${pct}%`,
+                      background:
+                        !done && (plan.status === "risk" || plan.status === "late")
+                          ? "var(--gold)"
+                          : "var(--primary)",
+                    }}
                   />
                 </div>
 
