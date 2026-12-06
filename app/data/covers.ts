@@ -18,7 +18,7 @@ export type SpecialCover = {
 };
 
 // Shown on every normal day. Use null for plain green.
-export const DEFAULT_COVER: string | null = null;
+export const DEFAULT_COVER: string | null = "/covers/bangladesh-paddy.jpg";
 
 // Examples (remove the // and add the picture to public/covers to use one):
 export const SPECIAL_COVERS: SpecialCover[] = [
