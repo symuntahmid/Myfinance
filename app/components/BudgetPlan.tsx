@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Plus, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, MinusCircle, Plus, PlusCircle, Trash2, X } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
@@ -27,6 +27,8 @@ const TEXT = {
   en: {
     title: "Budget",
     add: "Add budget",
+    addExpense: "Add expense",
+    copyShort: "Copy last month",
     left: "Left in your budget",
     overBy: "Over your budget by",
     spent: "Spent {x}",
@@ -64,7 +66,9 @@ const TEXT = {
   },
   bn: {
     title: "বাজেট",
-    add: "বাজেট যোগ করুন",
+    add: "বাজেট যোগ",
+    addExpense: "খরচ যোগ",
+    copyShort: "গত মাস কপি",
     left: "বাজেটে বাকি আছে",
     overBy: "বাজেটের চেয়ে বেশি",
     spent: "খরচ {x}",
@@ -123,7 +127,7 @@ type Sheet =
   | { kind: "new" }
   | null;
 
-export default function BudgetPlan() {
+export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void } = {}) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -214,7 +218,6 @@ export default function BudgetPlan() {
   const overCount = budgeted.filter((row) => row.available < 0).length;
   const rta = result.readyToAssign;
 
-  const barColor = usedPct > 1 ? "#ef4444" : usedPct >= 0.8 ? "var(--gold)" : "var(--primary)";
 
   // Rows to show: anything with a budget or spending, biggest budget first.
   const shown = rows
@@ -268,88 +271,110 @@ export default function BudgetPlan() {
 
   return (
     <div className="space-y-4">
-      {/* Title, month and the main action */}
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">{x.title}</h1>
+      {/* Green top: title, month and the one number that matters */}
+      <header className="-mx-4 -mt-5 rounded-b-[32px] bg-[var(--forest)] px-4 pb-16 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-[26px] font-bold tracking-tight text-white">{x.title}</h1>
 
-        <button
-          type="button"
-          onClick={() => setSheet({ kind: "pick" })}
-          className="flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white"
-        >
-          <Plus size={16} />
-          {x.add}
-        </button>
+          <div className="flex items-center gap-1 rounded-full bg-white/15 px-1 py-1">
+            <button
+              type="button"
+              aria-label={x.prev}
+              onClick={() => setMonth(shiftMonth(month, -1))}
+              className="rounded-full p-1.5 text-white"
+            >
+              <ChevronLeft size={18} />
+            </button>
+
+            <p className="min-w-28 text-center text-sm font-semibold text-white">{monthTitle(month, lang)}</p>
+
+            <button
+              type="button"
+              aria-label={x.next}
+              onClick={() => setMonth(shiftMonth(month, 1))}
+              className="rounded-full p-1.5 text-white"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+
+        {planned > 0 ? (
+          <div className="mt-5">
+            <p className="text-sm text-white/75">{left >= 0 ? x.left : x.overBy}</p>
+
+            <p
+              className={`mt-1 text-[40px] font-bold leading-none tracking-tight text-white [font-variant-numeric:tabular-nums] ${
+                left < 0 ? "!text-[#FF8A80]" : ""
+              }`}
+            >
+              {money(Math.abs(left))}
+            </p>
+
+            <div className="mt-4 h-1.5 rounded-full bg-white/20">
+              <div
+                className="h-1.5 rounded-full"
+                style={{
+                  width: `${Math.round(Math.min(usedPct, 1) * 100)}%`,
+                  background: usedPct > 1 ? "#FF8A80" : "var(--gold)",
+                }}
+              />
+            </div>
+
+            <div className="mt-2 flex justify-between text-xs text-white/75">
+              <span>{x.spent.replace("{x}", money(spentIn))}</span>
+              <span>{x.planned.replace("{x}", money(planned))}</span>
+            </div>
+
+            {(overCount > 0 || unbudgetedSpent > 0) && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {overCount > 0 && (
+                  <span className="rounded-full bg-[#FF8A80]/20 px-2.5 py-1 text-xs font-semibold text-[#FFB4AB]">
+                    {x.over.replace("{n}", num(overCount))}
+                  </span>
+                )}
+
+                {unbudgetedSpent > 0 && (
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white/85">
+                    {x.unbudgeted.replace("{x}", money(unbudgetedSpent))}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="mb-2 mt-3 text-sm text-white/75">{x.emptyBody}</p>
+        )}
       </header>
 
-      <div className="flex items-center justify-center gap-1">
-        <button
-          type="button"
-          aria-label={x.prev}
-          onClick={() => setMonth(shiftMonth(month, -1))}
-          className="rounded-full p-2 text-[var(--muted)]"
-        >
-          <ChevronLeft size={18} />
-        </button>
-
-        <p className="min-w-36 text-center text-sm font-semibold">{monthTitle(month, lang)}</p>
-
-        <button
-          type="button"
-          aria-label={x.next}
-          onClick={() => setMonth(shiftMonth(month, 1))}
-          className="rounded-full p-2 text-[var(--muted)]"
-        >
-          <ChevronRight size={18} />
-        </button>
-      </div>
-
-      {/* The one number that matters */}
       {planned > 0 ? (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-          <p className="text-sm font-medium text-[var(--muted)]">{left >= 0 ? x.left : x.overBy}</p>
+        <div className="relative -mt-9 grid grid-cols-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] py-3 shadow-[0_6px_18px_rgba(14,59,43,.14)]">
+          {[
+            { key: "add", label: x.add, icon: PlusCircle, run: () => setSheet({ kind: "pick" }) },
+            { key: "exp", label: x.addExpense, icon: MinusCircle, run: () => onAddExpense?.() },
+            { key: "copy", label: x.copyShort, icon: Copy, run: () => copyFromPreviousMonth(month) },
+          ].map((item, index) => {
+            const Icon = item.icon;
 
-          <p
-            className={`mt-1 text-[34px] font-semibold leading-none tracking-tight [font-variant-numeric:tabular-nums] ${
-              left < 0 ? "text-red-600" : ""
-            }`}
-          >
-            {money(Math.abs(left))}
-          </p>
-
-          <div className="mt-4 h-2 rounded-full bg-[var(--border)]">
-            <div
-              className="h-2 rounded-full"
-              style={{ width: `${Math.round(Math.min(usedPct, 1) * 100)}%`, background: barColor }}
-            />
-          </div>
-
-          <div className="mt-2 flex justify-between text-xs text-[var(--muted)]">
-            <span>{x.spent.replace("{x}", money(spentIn))}</span>
-            <span>{x.planned.replace("{x}", money(planned))}</span>
-          </div>
-
-          {(overCount > 0 || unbudgetedSpent > 0) && (
-            <div className="mt-3 flex flex-wrap gap-2">
-              {overCount > 0 && (
-                <span className="rounded-full bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-600">
-                  {x.over.replace("{n}", num(overCount))}
-                </span>
-              )}
-
-              {unbudgetedSpent > 0 && (
-                <span className="rounded-full bg-[var(--background)] px-2.5 py-1 text-xs font-semibold text-[var(--muted)]">
-                  {x.unbudgeted.replace("{x}", money(unbudgetedSpent))}
-                </span>
-              )}
-            </div>
-          )}
-        </section>
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={item.run}
+                className={`flex flex-col items-center gap-1.5 px-1 text-center text-xs font-semibold active:scale-95 ${
+                  index > 0 ? "border-l border-[var(--border)]" : ""
+                }`}
+              >
+                <Icon size={26} strokeWidth={1.8} className="text-[var(--primary)]" aria-hidden="true" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       ) : (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 text-center">
+        <section className="relative -mt-9 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 text-center shadow-[0_6px_18px_rgba(14,59,43,.14)]">
           <p className="text-3xl">🎯</p>
           <h2 className="mt-2 text-base font-semibold">{x.emptyTitle}</h2>
-          <p className="mx-auto mt-1 max-w-xs text-sm text-[var(--muted)]">{x.emptyBody}</p>
 
           <div className="mt-4 flex flex-col gap-2">
             {hasSpendToSuggest && (
@@ -417,7 +442,7 @@ export default function BudgetPlan() {
 
       {/* Categories */}
       {shown.length > 0 && (
-        <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+        <ul className="space-y-2">
           {shown.map((row) => {
             const had = row.spent + Math.max(row.available, 0);
             const pct = had > 0 ? row.spent / had : 0;
@@ -425,13 +450,13 @@ export default function BudgetPlan() {
             const color = row.available < 0 ? "#ef4444" : pct >= 0.8 ? "var(--gold)" : "var(--primary)";
 
             return (
-              <li key={row.category}>
+              <li key={row.category} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
                 <button
                   type="button"
                   onClick={() => openEdit(row.category)}
-                  className="flex w-full items-center gap-3 px-3.5 py-3 text-left"
+                  className="flex w-full items-center gap-3 px-3.5 py-3.5 text-left"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-lg">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-xl">
                     {emojiOf(row.category)}
                   </span>
 
@@ -476,15 +501,7 @@ export default function BudgetPlan() {
 
       {planned > 0 && (
         <div className="flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => copyFromPreviousMonth(month)}
-            className="text-xs font-semibold text-[var(--muted)]"
-          >
-            {x.copy}
-          </button>
-
-          <p className="text-right text-[11px] text-[var(--muted)]">{x.hint}</p>
+          <p className="text-[11px] text-[var(--muted)]">{x.hint}</p>
         </div>
       )}
 
