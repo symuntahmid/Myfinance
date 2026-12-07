@@ -10,7 +10,6 @@ import { accountName, getAccounts } from "@/app/data/accounts";
 import AddGoalModal from "@/app/components/AddGoalModal";
 import EditGoalModal from "@/app/components/EditGoalModal";
 import AddMoneyModal from "@/app/components/AddMoneyModal";
-import CoverImage from "@/app/components/CoverImage";
 import QuickAddSheet from "@/app/components/QuickAddSheet";
 import {
   GOAL_TERMS,
@@ -48,6 +47,8 @@ const GOAL_TEXT = {
     update: "Update saved amount",
     kept: "Kept in {a}",
     manual: "You update this one yourself",
+    closest: "Closest to done",
+    toGo: "{x} to go",
   },
   bn: {
     ahead: "এগিয়ে",
@@ -62,6 +63,8 @@ const GOAL_TEXT = {
     update: "জমার অঙ্ক আপডেট",
     kept: "{a}-এ জমা আছে",
     manual: "এটি আপনি নিজে আপডেট করেন",
+    closest: "সবচেয়ে কাছাকাছি",
+    toGo: "আর {x} বাকি",
   },
 } as const;
 
@@ -83,6 +86,7 @@ export default function GoalsPage() {
   const [adding, setAdding] = useState<Goal | null>(null);
   const [transferTo, setTransferTo] = useState<string | null>(null);
   const [menuId, setMenuId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const [, bump] = useState(0);
 
@@ -157,87 +161,121 @@ export default function GoalsPage() {
       : t("gtMonthsLeft", { n: num(Math.max(months, 1)) });
   };
 
+  const ring = (pct: number, size: number, color: string, track: string, children: React.ReactNode) => (
+    <span className="relative block shrink-0" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
+        <circle cx="60" cy="60" r="50" fill="none" stroke={track} strokeWidth="12" />
+        <circle
+          cx="60"
+          cy="60"
+          r="50"
+          fill="none"
+          stroke={color}
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray="314"
+          strokeDashoffset={314 * (1 - pct / 100)}
+        />
+      </svg>
+
+      <span className="absolute inset-0 grid place-items-center" style={{ fontSize: size * 0.4 }}>
+        {children}
+      </span>
+    </span>
+  );
+
+  const act = (goal: Goal) => {
+    const account = isLinked(goal) ? getAccounts().find((item) => item.id === goal.accountId) : undefined;
+
+    if (account) setTransferTo(account.source);
+    else setAdding(goal);
+  };
+
+  // The goal closest to done, across all three parts.
+  const featured = goals
+    .filter((g) => g.targetAmount > 0 && g.savedAmount < g.targetAmount)
+    .sort((a, b) => b.savedAmount / b.targetAmount - a.savedAmount / a.targetAmount)[0];
+
   return (
-    <div className="space-y-4 pb-24">
-      {/* Green top: the title and how far this part is */}
-      <header className="relative isolate -mx-4 -mt-5 overflow-hidden rounded-b-[32px] bg-[var(--forest)] px-4 pb-16 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
-        <CoverImage />
+    <div className="space-y-5 pb-24">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight">{t("goalsTitle")}</h1>
 
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-[26px] font-bold tracking-tight text-white">{t("goalsTitle")}</h1>
+        <button
+          type="button"
+          onClick={() => setAddOpen(true)}
+          aria-label={t("addGoal")}
+          title={t("addGoal")}
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] active:scale-95"
+        >
+          <Plus size={22} />
+        </button>
+      </div>
 
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white active:scale-95"
-          >
-            <Plus size={16} />
-            {t("addGoal")}
-          </button>
-        </div>
+      {/* The goal closest to done */}
+      {featured && (
+        <section className="grid grid-cols-[96px_1fr] items-center gap-4 rounded-3xl bg-[var(--forest)] p-[18px] text-[var(--on-forest)]">
+          {ring(
+            percent(featured.savedAmount, featured.targetAmount),
+            96,
+            "var(--gold)",
+            "rgba(255,255,255,.18)",
+            featured.emoji
+          )}
 
-        {list.length > 0 ? (
-          <div className="mt-5">
-            <p className="text-sm text-white/75">{t(TEXT[active][0])}</p>
+          <div className="min-w-0">
+            <p className="text-xs text-white/75">{gx.closest}</p>
 
-            <p className="mt-1 flex items-baseline gap-2 text-[40px] font-bold leading-none tracking-tight text-white [font-variant-numeric:tabular-nums]">
-              {formatCurrency(saved)}
-              <span className="text-base font-medium text-white/75">
-                / {formatCurrency(target)}
-              </span>
+            <h2 className="truncate text-lg font-bold text-white">{featured.title}</h2>
+
+            <p className="mb-3 mt-0.5 text-[13px] text-white/85">
+              {gx.toGo.replace("{x}", formatCurrency(featured.targetAmount - featured.savedAmount))} · {timeText(featured)}
             </p>
 
-            <div className="mt-4 h-1.5 rounded-full bg-white/20">
-              <div
-                className="h-1.5 rounded-full bg-[var(--gold)]"
-                style={{ width: `${percent(saved, target)}%` }}
-              />
-            </div>
-
-            <p className="mt-2 text-xs text-white/75">
-              {num(percent(saved, target))}% · {t("gtGoalsCount", { n: num(list.length) })}
-            </p>
+            <button
+              type="button"
+              onClick={() => act(featured)}
+              className="rounded-full bg-[var(--gold)] px-4 py-2 text-[13px] font-bold text-[#14211B] active:scale-95"
+            >
+              {isLinked(featured) ? gx.saveMore : gx.update}
+            </button>
           </div>
-        ) : (
-          <p className="mb-2 mt-3 text-sm text-white/75">{t("goalsSubtitle")}</p>
-        )}
-      </header>
+        </section>
+      )}
 
       {/* The three parts */}
-
-      <div className="relative -mt-9 grid grid-cols-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-[0_6px_18px_rgba(14,59,43,.14)]">
+      <div role="tablist" className="flex gap-5 border-b border-[var(--border)] text-sm">
         {GOAL_TERMS.map((term) => {
-          const items = byTerm[term];
           const on = term === active;
 
           return (
             <button
               key={term}
               type="button"
+              role="tab"
+              aria-selected={on}
               onClick={() => setTab(term)}
-              aria-pressed={on}
-              className={`rounded-xl px-2 py-2.5 text-center transition ${
-                on ? "bg-[var(--forest)] text-[var(--on-forest)]" : ""
+              className={`-mb-px border-b-2 py-2 ${
+                on ? "border-[var(--primary)] font-bold" : "border-transparent text-[var(--muted)]"
               }`}
             >
-              <span className="block text-sm font-bold">{t(TEXT[term][0])}</span>
-
-              <span className={`block text-[11px] ${on ? "opacity-80" : "text-[var(--muted)]"}`}>
-                {t(TEXT[term][1])}
-              </span>
-
-              <span className={`mt-1 block text-xs font-semibold ${on ? "" : "text-[var(--primary)]"}`}>
-                {t("gtGoalsCount", { n: num(items.length) })}
-              </span>
+              {t(TEXT[term][0])}
+              <span className="ml-1.5 text-xs text-[var(--muted)]">{num(byTerm[term].length)}</span>
             </button>
           );
         })}
       </div>
 
+      {list.length > 0 && (
+        <p className="-mt-2 text-xs text-[var(--muted)]">
+          {t(TEXT[active][1])} · {t("gtTotalSaved", { saved: formatCurrency(saved), target: formatCurrency(target) })} ({num(percent(saved, target))}%)
+        </p>
+      )}
+
       {/* Goals */}
 
       {list.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-6 text-center">
+        <div className="rounded-3xl border border-dashed border-[var(--border)] bg-[var(--card)] p-6 text-center">
           <p className="text-sm text-[var(--muted)]">{t(TEXT[active][2])}</p>
 
           <button
@@ -249,55 +287,55 @@ export default function GoalsPage() {
           </button>
         </div>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4">
           {list.map((goal) => {
             const pct = percent(goal.savedAmount, goal.targetAmount);
             const done = goal.savedAmount >= goal.targetAmount;
             const plan = goalPlan(goal);
             const monthly = plan.perMonth;
             const showStatus = !done && STATUS_STYLE[plan.status];
+            const behind = !done && (plan.status === "risk" || plan.status === "late");
             const linkedAccount = isLinked(goal)
               ? getAccounts().find((item) => item.id === goal.accountId)
               : undefined;
+            const open = openId === goal.id;
 
             return (
-              <li
-                key={goal.id}
-                className="relative rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
-              >
-                <div className="flex items-start gap-3">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tile,var(--background))] text-2xl">
-                    {goal.emoji}
-                  </span>
+              <li key={goal.id} className="relative py-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setOpenId(open ? null : goal.id)}
+                    aria-expanded={open}
+                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  >
+                    {ring(pct, 52, behind ? "var(--gold)" : "var(--primary)", "var(--border)", goal.emoji)}
 
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold">{goal.title}</p>
+                    <span className="min-w-0 flex-1">
+                      <b className="block truncate text-sm font-semibold">{goal.title}</b>
 
-                    <p className="text-xs text-[var(--muted)]">
-                      {timeText(goal)}
-                    </p>
-                  </div>
-
-                  <div className="text-right">
-                    <p className="text-base font-bold text-[var(--primary)]">
-                      {done ? "✓" : `${num(pct)}%`}
-                    </p>
-
-                    {showStatus && (
-                      <span
-                        className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_STYLE[plan.status]}`}
-                      >
-                        {gx[plan.status as "ahead" | "onTrack" | "risk" | "late"]}
+                      <span className="block text-xs text-[var(--muted)]">
+                        {formatCurrency(goal.savedAmount)} / {formatCurrency(goal.targetAmount)} · {timeText(goal)}
                       </span>
-                    )}
-                  </div>
+                    </span>
+
+                    <span className="text-right">
+                      <span className="block text-[15px] font-bold text-[var(--primary)]">
+                        {done ? "✓" : `${num(pct)}%`}
+                      </span>
+
+                      {showStatus && (
+                        <span className={`block text-[11px] font-semibold ${behind ? "text-[var(--gold)]" : "text-[var(--success)]"}`}>
+                          {gx[plan.status as "ahead" | "onTrack" | "risk" | "late"]}
+                        </span>
+                      )}
+                    </span>
+                  </button>
 
                   <button
                     type="button"
                     aria-label={t("goalOptions")}
-                    onClick={() =>
-                      setMenuId(menuId === goal.id ? null : goal.id)
-                    }
+                    onClick={() => setMenuId(menuId === goal.id ? null : goal.id)}
                     className="-mr-1 rounded-full p-1 text-[var(--muted)]"
                   >
                     <MoreVertical size={18} />
@@ -306,12 +344,9 @@ export default function GoalsPage() {
 
                 {menuId === goal.id && (
                   <>
-                    <div
-                      className="fixed inset-0 z-10"
-                      onClick={() => setMenuId(null)}
-                    />
+                    <div className="fixed inset-0 z-10" onClick={() => setMenuId(null)} />
 
-                    <div className="absolute right-3 top-12 z-20 w-40 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-lg">
+                    <div className="absolute right-0 top-12 z-20 w-40 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-lg">
                       <button
                         type="button"
                         onClick={() => {
@@ -342,78 +377,45 @@ export default function GoalsPage() {
                   </>
                 )}
 
-                <div className="mt-3 h-2 rounded-full bg-[var(--border)]">
-                  <div
-                    className="h-2 rounded-full"
-                    style={{
-                      width: `${pct}%`,
-                      background:
-                        !done && (plan.status === "risk" || plan.status === "late")
-                          ? "var(--gold)"
-                          : "var(--primary)",
-                    }}
-                  />
-                </div>
+                {open && (
+                  <div className="mt-3 space-y-1 pl-[64px] text-xs text-[var(--muted)]">
+                    <p>
+                      {linkedAccount
+                        ? `${linkedAccount.emoji} ${gx.kept.replace("{a}", accountName(linkedAccount, language === "bn" ? "bn" : "en"))}`
+                        : `✍️ ${gx.manual}`}
+                    </p>
 
-                <p className="mt-2 text-xs text-[var(--muted)]">
-                  {t("savedOf", {
-                    saved: formatCurrency(goal.savedAmount),
-                    target: formatCurrency(goal.targetAmount),
-                  })}
-                </p>
-
-                <p className="mt-1 text-xs text-[var(--muted)]">
-                  {linkedAccount
-                    ? `${linkedAccount.emoji} ${gx.kept.replace("{a}", accountName(linkedAccount, language === "bn" ? "bn" : "en"))}`
-                    : `✍️ ${gx.manual}`}
-                </p>
-
-                {monthly > 0 && (
-                  <p className="mt-1 text-xs font-semibold text-[var(--foreground)]">
-                    {t("gtPerMonth", { amount: formatCurrency(monthly) })}
-                  </p>
-                )}
-
-                {!done && monthly === 0 && plan.dueTotal > 0 && (plan.daysLeft ?? -1) >= 0 && (
-                  <p className="mt-1 text-xs font-semibold text-[var(--foreground)]">
-                    {gx.byDue.replace("{x}", formatCurrency(plan.dueTotal))}
-                  </p>
-                )}
-
-                {!done && plan.finish && plan.status !== "late" && (
-                  <p className="mt-1 text-xs text-[var(--muted)]">
-                    {gx.finish.replace(
-                      "{d}",
-                      plan.finish.toLocaleDateString("en-US", {
-                        month: "short",
-                        year: "numeric",
-                      })
+                    {monthly > 0 && (
+                      <p className="font-semibold text-[var(--foreground)]">
+                        {t("gtPerMonth", { amount: formatCurrency(monthly) })}
+                      </p>
                     )}
-                    {plan.status === "risk" ? ` · ${gx.riskHint}` : ""}
-                  </p>
-                )}
 
-                {done ? (
-                  <p className="mt-3 text-xs font-semibold text-[var(--primary)]">
-                    ✨ {t("goalReached")}
-                  </p>
-                ) : (
-                  <div className="mt-3 flex gap-2">
-                    {linkedAccount ? (
-                      <button
-                        type="button"
-                        onClick={() => setTransferTo(linkedAccount.source)}
-                        className="flex-1 rounded-full bg-[var(--primary)] py-2 text-sm font-semibold text-white"
-                      >
-                        {gx.saveMore}
-                      </button>
+                    {!done && monthly === 0 && plan.dueTotal > 0 && (plan.daysLeft ?? -1) >= 0 && (
+                      <p className="font-semibold text-[var(--foreground)]">
+                        {gx.byDue.replace("{x}", formatCurrency(plan.dueTotal))}
+                      </p>
+                    )}
+
+                    {!done && plan.finish && plan.status !== "late" && (
+                      <p>
+                        {gx.finish.replace(
+                          "{d}",
+                          plan.finish.toLocaleDateString("en-US", { month: "short", year: "numeric" })
+                        )}
+                        {plan.status === "risk" ? ` · ${gx.riskHint}` : ""}
+                      </p>
+                    )}
+
+                    {done ? (
+                      <p className="pt-1 font-semibold text-[var(--primary)]">✨ {t("goalReached")}</p>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setAdding(goal)}
-                        className="flex-1 rounded-full bg-[var(--primary)] py-2 text-sm font-semibold text-white"
+                        onClick={() => act(goal)}
+                        className="mt-2 w-full rounded-full bg-[var(--primary)] py-2 text-sm font-semibold text-white"
                       >
-                        {gx.update}
+                        {linkedAccount ? gx.saveMore : gx.update}
                       </button>
                     )}
                   </div>
