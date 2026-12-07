@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Copy, MinusCircle, Plus, PlusCircle, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Plus, Trash2, X } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
@@ -135,7 +135,7 @@ type Sheet =
   | { kind: "new" }
   | null;
 
-export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void } = {}) {
+export default function BudgetPlan() {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -354,19 +354,20 @@ export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void
     <div className="space-y-4">
       {/* Title and month */}
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{x.title}</h1>
+        <h1 className="shrink-0 text-xl font-bold tracking-tight">{x.title}</h1>
 
-        <div className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] p-1 text-sm font-semibold">
+        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center rounded-full border border-[var(--border)] bg-[var(--card)] p-0.5 text-sm font-semibold">
           <button
             type="button"
             aria-label={x.prev}
             onClick={() => setMonth(shiftMonth(month, -1))}
-            className="rounded-full p-1.5 text-[var(--muted)]"
+            className="rounded-full p-1 text-[var(--muted)]"
           >
             <ChevronLeft size={16} />
           </button>
 
-          <p className="min-w-24 rounded-full bg-[var(--forest)] px-3 py-1.5 text-center text-white">
+          <p className="whitespace-nowrap rounded-full bg-[var(--forest)] px-2.5 py-1.5 text-center text-[13px] text-white">
             {monthTitle(month, lang)}
           </p>
 
@@ -374,10 +375,23 @@ export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void
             type="button"
             aria-label={x.next}
             onClick={() => setMonth(shiftMonth(month, 1))}
-            className="rounded-full p-1.5 text-[var(--muted)]"
+            className="rounded-full p-1 text-[var(--muted)]"
           >
             <ChevronRight size={16} />
           </button>
+        </div>
+
+        {planned > 0 && (
+          <button
+            type="button"
+            onClick={() => setSheet({ kind: "pick" })}
+            aria-label={x.add}
+            title={x.add}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-white active:scale-95"
+          >
+            <Plus size={22} />
+          </button>
+        )}
         </div>
       </div>
 
@@ -435,35 +449,6 @@ export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void
                 {x.unbudgeted.replace("{x}", money(unbudgetedSpent))}
               </span>
             )}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => setSheet({ kind: "pick" })}
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl bg-[var(--primary)] px-1 py-3 text-center text-xs font-semibold leading-tight text-white"
-            >
-              <PlusCircle size={20} />
-              {x.add}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onAddExpense?.()}
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-1 py-3 text-center text-xs font-semibold leading-tight"
-            >
-              <MinusCircle size={20} />
-              {x.addExpense}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => copyFromPreviousMonth(month)}
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-1 py-3 text-center text-xs font-semibold leading-tight"
-            >
-              <Copy size={20} />
-              {x.copyShort}
-            </button>
           </div>
         </>
       ) : (
@@ -561,7 +546,7 @@ export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void
                   : x.newCat}
               </h2>
 
-              <button type="button" aria-label={x.close} onClick={() => setSheet(null)} className="rounded-full p-1.5 text-[var(--muted)]">
+              <button type="button" aria-label={x.close} onClick={() => setSheet(null)} className="rounded-full p-1 text-[var(--muted)]">
                 <X size={20} />
               </button>
             </div>
