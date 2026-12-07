@@ -366,7 +366,7 @@ function DebtSheet({
   };
 
   const box =
-    "w-full rounded-xl border-2 border-[var(--ink)]/15 bg-white/80 px-3 py-2.5 text-base font-semibold outline-none focus:border-[var(--pen)]";
+    "w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-base font-semibold text-[var(--foreground)] outline-none focus:border-[var(--primary)]";
 
   return (
     <div className="fixed inset-0 z-[90]">
@@ -377,8 +377,8 @@ function DebtSheet({
         className="absolute inset-0 bg-black/40"
       />
 
-      <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[92dvh] max-w-md space-y-4 overflow-y-auto rounded-t-3xl bg-[var(--paper)] p-5 pb-8 text-[var(--ink)]">
-        <h2 className="font-hand text-3xl text-[var(--pen)]">
+      <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[92dvh] max-w-md space-y-4 overflow-y-auto rounded-t-3xl border border-[var(--border)] bg-[var(--card)] p-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-[var(--foreground)]">
+        <h2 className="text-xl font-bold">
           {debt ? L.editTitle : L.newTitle}
         </h2>
 
@@ -400,10 +400,10 @@ function DebtSheet({
                   }
                   if (!name.trim() || L.kinds.some(([, k]) => k === name)) setName(label);
                 }}
-                className={`rounded-full border-2 px-3 py-1.5 text-sm font-semibold ${
+                className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
                   emoji === icon
-                    ? "border-[var(--pen)] bg-[var(--pen)] text-white"
-                    : "border-[var(--ink)]/15 bg-white/70"
+                    ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] bg-[var(--background)]"
                 }`}
               >
                 {icon} {label}
@@ -440,7 +440,7 @@ function DebtSheet({
             type="button"
             aria-expanded={more}
             onClick={() => setMore(!more)}
-            className="text-sm font-bold text-[var(--pen)]"
+            className="text-sm font-bold text-[var(--primary)]"
           >
             {more ? "−" : "+"} {L.more}
           </button>
@@ -477,7 +477,7 @@ function DebtSheet({
           type="button"
           disabled={!ready}
           onClick={save}
-          className="w-full rounded-full bg-[var(--pen)] px-5 py-3 text-base font-bold text-white disabled:opacity-40"
+          className="w-full rounded-2xl bg-[var(--primary)] px-5 py-3.5 text-base font-bold text-white disabled:opacity-40"
         >
           {L.save}
         </button>
@@ -490,7 +490,7 @@ function DebtSheet({
               deleteDebt(debt.id);
               onClose();
             }}
-            className="block w-full text-center text-sm font-semibold text-red-600"
+            className="block w-full text-center text-sm font-semibold text-[var(--sun)]"
           >
             {sure ? L.removeSure : L.remove}
           </button>
@@ -643,16 +643,16 @@ export default function DebtPlanPage() {
   const back = (
     <Link
       href="/money"
-      className="mt-3 block text-center text-sm font-semibold text-[var(--pen)]"
+      className="mt-3 block text-center text-sm font-semibold text-[var(--primary)]"
     >
       {t("hpBack")}
     </Link>
   );
 
   const bigButton =
-    "w-full rounded-full bg-[var(--pen)] px-5 py-3 text-base font-bold text-white transition active:scale-[0.98]";
+    "w-full rounded-2xl bg-[var(--primary)] px-5 py-3.5 text-base font-bold text-white transition active:scale-[0.98]";
   const plainButton =
-    "w-full rounded-full border-2 border-[var(--ink)]/20 bg-white/70 px-5 py-3 text-base font-bold transition active:scale-[0.98]";
+    "w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] px-5 py-3.5 text-base font-bold transition active:scale-[0.98]";
 
   const pay = (d: Debt, amount: number) => {
     const paid = Math.min(amount, d.amount);
@@ -673,7 +673,7 @@ export default function DebtPlanPage() {
   const editing = sheet && sheet !== "new" ? debts.find((d) => d.id === sheet) : undefined;
 
   return (
-    <div className={state.answer === "owe" ? "pb-24" : "paper -mx-1 min-h-[80vh] rounded-3xl p-4 pb-28"}>
+    <div className="pb-24">
       {/* STORY */}
 
       {inStory && slide < slides.length && (
@@ -683,17 +683,15 @@ export default function DebtPlanPage() {
               <span
                 key={index}
                 className={`h-1.5 flex-1 rounded-full ${
-                  index <= slide ? "bg-[var(--pen)]" : "bg-[var(--ink)]/15"
+                  index <= slide ? "bg-[var(--primary)]" : "bg-[var(--border)]"
                 }`}
               />
             ))}
           </div>
 
-          <div className="mx-auto w-full max-w-xs">{slides[slide].art}</div>
+          <div className="mx-auto w-full max-w-xs overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] p-3">{slides[slide].art}</div>
 
-          <p className="font-hand text-3xl leading-snug text-[var(--pen)]">
-            <span className="hl">{slides[slide].text}</span>
-          </p>
+          <p className="text-2xl font-bold leading-snug">{slides[slide].text}</p>
 
           <button type="button" onClick={() => setSlide(slide + 1)} className={bigButton}>
             {t("hpNext")}
@@ -705,13 +703,11 @@ export default function DebtPlanPage() {
 
       {inStory && slide >= slides.length && (
         <div className="flex min-h-[70vh] flex-col justify-between gap-4">
-          <div className="mx-auto w-full max-w-xs">
+          <div className="mx-auto w-full max-w-xs overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] p-3">
             <RiceField stage={1} className="overflow-hidden rounded-2xl" />
           </div>
 
-          <p className="font-hand text-4xl leading-snug text-[var(--pen)]">
-            <span className="hl">{t("dpAsk")}</span>
-          </p>
+          <p className="text-3xl font-bold leading-snug">{t("dpAsk")}</p>
 
           <div className="space-y-3">
             <button type="button" onClick={() => update({ answer: "none" })} className={plainButton}>
@@ -729,13 +725,11 @@ export default function DebtPlanPage() {
 
       {state.answer === "none" && (
         <div className="flex min-h-[70vh] flex-col justify-center gap-6">
-          <div className="mx-auto w-full max-w-xs">
+          <div className="mx-auto w-full max-w-xs overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] p-3">
             <RiceField stage={4} className="overflow-hidden rounded-2xl" />
           </div>
 
-          <p className="font-hand text-4xl leading-snug text-[var(--pen)]">
-            <span className="hl">{t("dpNoReply")}</span>
-          </p>
+          <p className="text-3xl font-bold leading-snug">🎉 {t("dpNoReply")}</p>
 
           <button type="button" onClick={() => update({ answer: null })} className={bigButton}>
             {t("dpRedo")}
