@@ -1,6 +1,5 @@
 "use client";
 
-import BudgetBanner from "@/app/components/BudgetBanner";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Copy, MinusCircle, Plus, PlusCircle, Trash2, X } from "lucide-react";
@@ -502,8 +501,6 @@ export default function BudgetPlan({ onAddExpense }: { onAddExpense?: () => void
           </div>
         </section>
       )}
-
-      <BudgetBanner />
 
       {/* Cash and how it fits the plan */}
       {totalBalance < 0 ? (
