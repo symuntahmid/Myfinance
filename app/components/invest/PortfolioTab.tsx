@@ -95,37 +95,41 @@ export default function PortfolioTab() {
         </section>
       ) : (
         <>
-          <section className="pt-2 text-center">
-            <p className="text-sm text-[var(--muted)]">{t("ivValue")}</p>
+          <BalanceChart
+            history={history}
+            invested={summary.invested}
+            lang={language === "bn" ? "bn" : "en"}
+            onChange={setMove}
+            header={
+              <div className="text-center">
+                <p className="text-[40px] font-bold leading-none tracking-tight [font-variant-numeric:tabular-nums]">
+                  {formatCurrency(summary.current)}
+                </p>
 
-            <p className="mt-1 text-[44px] font-bold leading-none tracking-tight [font-variant-numeric:tabular-nums]">
-              {formatCurrency(summary.current)}
-            </p>
+                <div className="mt-2 flex items-center justify-center gap-2">
+                  <span
+                    className="rounded-lg px-2.5 py-0.5 text-xs font-bold"
+                    style={{
+                      background: (move ? move.pct >= 0 : gainUp) ? "var(--gold)" : "var(--sun)",
+                      color: "#2A1F05",
+                    }}
+                  >
+                    {move
+                      ? `${move.pct >= 0 ? "+" : "-"}${Math.abs(Math.round(move.pct * 100) / 100).toLocaleString(locale)}%`
+                      : `${gainUp ? "+" : "-"}${Math.abs(Math.round(summary.returnPercentage * 10) / 10).toLocaleString(locale)}%`}
+                  </span>
 
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-              <span
-                className="rounded-lg px-3 py-1 text-xs font-bold"
-                style={{
-                  background: (move ? move.pct >= 0 : gainUp) ? "var(--gold)" : "var(--sun)",
-                  color: "#2A1F05",
-                }}
-              >
-                {move
-                  ? `${move.pct >= 0 ? "+" : "-"}${Math.abs(Math.round(move.pct * 100) / 100).toLocaleString(locale)}%`
-                  : `${gainUp ? "+" : "-"}${Math.abs(Math.round(summary.returnPercentage * 10) / 10).toLocaleString(locale)}%`}
-              </span>
-            </div>
-
-            <p className="mt-2 text-xs text-[var(--muted)]">
-              {t("ivInvestedLbl")}: {formatCurrency(summary.invested)} · {t("ivGain")}:{" "}
-              <b style={{ color: gainUp ? "var(--success)" : "var(--sun)" }}>
-                {gainUp ? "+" : "-"}
-                {formatCurrency(Math.abs(summary.profit))}
-              </b>
-            </p>
-          </section>
-
-          <BalanceChart history={history} invested={summary.invested} lang={language === "bn" ? "bn" : "en"} onChange={setMove} />
+                  <span className="text-xs text-[var(--muted)]">
+                    {t("ivGain")}:{" "}
+                    <b style={{ color: gainUp ? "var(--success)" : "var(--sun)" }}>
+                      {gainUp ? "+" : "-"}
+                      {formatCurrency(Math.abs(summary.profit))}
+                    </b>
+                  </span>
+                </div>
+              </div>
+            }
+          />
 
           <div className="flex justify-center">
             <span className="glass rounded-full px-5 py-1.5 text-xs font-bold">{t("ivHoldings")}</span>
