@@ -4,11 +4,10 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 
 import PortfolioTab from "@/app/components/invest/PortfolioTab";
-import GrowTab from "@/app/components/invest/GrowTab";
 import LearnTab from "@/app/components/invest/LearnTab";
 import { useLanguage } from "@/app/context/LanguageContext";
 
-type Tab = "portfolio" | "grow" | "learn";
+type Tab = "portfolio" | "learn";
 
 export default function InvestmentsPage() {
   const { t } = useLanguage();
@@ -17,39 +16,37 @@ export default function InvestmentsPage() {
 
   const tabs: [Tab, string][] = [
     ["portfolio", t("ivTabPortfolio")],
-    ["grow", t("ivTabGrow")],
     ["learn", t("ivTabLearn")],
   ];
 
   return (
-    <div className="space-y-4 pb-24">
-      <header className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold">{t("ivTitle")}</h1>
-          <p className="text-sm text-[var(--muted)]">{t("ivSub")}</p>
-        </div>
+    <div className="space-y-5 pb-24">
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight">{t("ivTitle")}</h1>
 
         {tab === "portfolio" && (
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("openAddInvestment"))}
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white"
+            aria-label={t("ivAdd")}
+            title={t("ivAdd")}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-white active:scale-95"
           >
-            <Plus size={16} />
-            {t("ivAdd")}
+            <Plus size={22} />
           </button>
         )}
-      </header>
+      </div>
 
-      <div className="grid grid-cols-3 gap-1 rounded-full bg-[var(--border)]/60 p-1">
+      <div role="tablist" className="-mt-2 flex gap-5 border-b border-[var(--border)] text-sm">
         {tabs.map(([id, label]) => (
           <button
             key={id}
             type="button"
-            aria-pressed={tab === id}
+            role="tab"
+            aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`rounded-full py-2 text-xs font-bold ${
-              tab === id ? "bg-[var(--card)] text-[var(--primary)] shadow-sm" : "text-[var(--muted)]"
+            className={`-mb-px border-b-2 py-2 ${
+              tab === id ? "border-[var(--primary)] font-bold" : "border-transparent text-[var(--muted)]"
             }`}
           >
             {label}
@@ -57,8 +54,7 @@ export default function InvestmentsPage() {
         ))}
       </div>
 
-      {tab === "portfolio" && <PortfolioTab onGrow={() => setTab("grow")} />}
-      {tab === "grow" && <GrowTab />}
+      {tab === "portfolio" && <PortfolioTab />}
       {tab === "learn" && <LearnTab />}
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import InvestmentMindMap from "@/app/components/InvestmentMindMap";
+import { CompareBars, MixBar, ValueChart } from "@/app/components/invest/InvestCharts";
+import { getPortfolioHistory, type PortfolioSnapshot } from "@/app/data/portfolioHistory";
 import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 
@@ -16,7 +17,7 @@ import {
   type Investment,
 } from "@/app/data/investments";
 
-export default function PortfolioTab({ onGrow }: { onGrow: () => void }) {
+export default function PortfolioTab() {
   const { t, language } = useLanguage();
 
   const [items, setItems] = useState<Investment[]>([]);
@@ -25,12 +26,14 @@ export default function PortfolioTab({ onGrow }: { onGrow: () => void }) {
   const [editing, setEditing] = useState<Investment | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Investment | null>(null);
+  const [history, setHistory] = useState<PortfolioSnapshot[]>([]);
   const [, bump] = useState(0);
 
   useEffect(() => {
     const refresh = () => {
       setItems(getInvestments());
       setSummary(getPortfolioSummary());
+      setHistory(getPortfolioHistory());
     };
     const redraw = () => bump((v) => v + 1);
 
@@ -87,42 +90,41 @@ export default function PortfolioTab({ onGrow }: { onGrow: () => void }) {
               {t("ivAdd")}
             </button>
 
-            <button
-              type="button"
-              onClick={onGrow}
-              className="rounded-full border border-[var(--border)] py-3 text-sm font-semibold"
-            >
-              {t("ivTabGrow")}
-            </button>
           </div>
         </section>
       ) : (
         <>
-          <section className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
-            <p className="text-sm opacity-80">{t("ivValue")}</p>
+          <section className="px-1">
+            <p className="text-sm text-[var(--muted)]">{t("ivValue")}</p>
 
-            <p className="mt-1 text-4xl font-bold tracking-tight">
+            <p className="mt-1 text-[40px] font-bold leading-none tracking-tight [font-variant-numeric:tabular-nums]">
               {formatCurrency(summary.current)}
             </p>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/15 pt-3">
-              <div>
-                <p className="text-xs opacity-70">{t("ivInvestedLbl")}</p>
-                <p className="text-base font-semibold">{formatCurrency(summary.invested)}</p>
-              </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span
+                className="rounded-full px-3 py-1 text-xs font-bold"
+                style={{
+                  background: gainUp ? "color-mix(in srgb, var(--success) 15%, transparent)" : "color-mix(in srgb, var(--sun) 18%, transparent)",
+                  color: gainUp ? "var(--success)" : "var(--sun)",
+                }}
+              >
+                {gainUp ? "▲ +" : "▼ -"}
+                {formatCurrency(Math.abs(summary.profit))} ·{" "}
+                {Math.abs(Math.round(summary.returnPercentage * 10) / 10).toLocaleString(locale)}%
+              </span>
 
-              <div>
-                <p className="text-xs opacity-70">{t("ivGain")}</p>
-                <p className={`text-base font-semibold ${gainUp ? "text-[var(--gold)]" : "text-[var(--sun)]"}`}>
-                  {gainUp ? "+" : "-"}
-                  {formatCurrency(Math.abs(summary.profit))} ·{" "}
-                  {Math.abs(Math.round(summary.returnPercentage * 10) / 10).toLocaleString(locale)}%
-                </p>
-              </div>
+              <span className="text-xs text-[var(--muted)]">
+                {t("ivInvestedLbl")}: {formatCurrency(summary.invested)}
+              </span>
             </div>
           </section>
 
-          <InvestmentMindMap />
+          <ValueChart history={history} invested={summary.invested} lang={language === "bn" ? "bn" : "en"} />
+
+          <CompareBars items={items} lang={language === "bn" ? "bn" : "en"} />
+
+          <MixBar mix={mix} typeName={typeName} lang={language === "bn" ? "bn" : "en"} />
 
           {heavy && (
             <p className="rounded-xl bg-[var(--gold-soft)] px-3 py-2 text-xs font-semibold">
