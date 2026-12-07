@@ -37,6 +37,8 @@
 
 
   --card: #FFFFFF;
+  --aura-1: #BFD8EA;
+  --aura-2: #EBD9A0;
 
   --border: #DAE5D8;
 
@@ -97,6 +99,8 @@
 
 
   --card: #0D1D16;
+  --aura-1: #17394A;
+  --aura-2: #4A3F1C;
 
 
   --border: #1B3228;
@@ -420,4 +424,20 @@ h3 {
 .dp-float { animation: dp-float 3.4s ease-in infinite; }
 @media (prefers-reduced-motion: reduce) {
   .dp-sway, .dp-bob, .dp-wave, .dp-float { animation: none; }
+}
+
+
+/* Frosted glass cards and the soft colour behind them (used on Investments) */
+.glass {
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--card) 75%, transparent);
+  box-shadow: 0 8px 30px rgba(30, 60, 50, 0.08);
+}
+
+.aura {
+  background:
+    radial-gradient(60% 40% at 15% 5%, var(--aura-1) 0%, transparent 70%),
+    radial-gradient(55% 45% at 95% 30%, var(--aura-2) 0%, transparent 70%);
 }

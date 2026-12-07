@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { sayAmount } from "@/app/data/vision";
 import type { PortfolioSnapshot } from "@/app/data/portfolioHistory";
@@ -44,114 +44,198 @@ const LOSS = "var(--sun)";
 
 const short = (n: number, lang: Lang) => `৳ ${sayAmount(n, lang)}`;
 
-const dayLabel = (iso: string) =>
-  new Date(iso + "T00:00:00").toLocaleDateString("en-US", { day: "numeric", month: "short" });
+/* ---------- Balance chart: bars of daily movement, value line, invested line ---------- */
 
-/* ---------- Value over time ---------- */
+type Range = "1w" | "1m" | "3m" | "all";
 
-export function ValueChart({
+const RANGES: [Range, number, string, string][] = [
+  ["1w", 7, "1W", "১ সপ্তাহ"],
+  ["1m", 30, "1M", "১ মাস"],
+  ["3m", 90, "3M", "৩ মাস"],
+  ["all", 100000, "All", "সব"],
+];
+
+export function BalanceChart({
   history,
   invested,
   lang,
+  onChange,
 }: {
   history: PortfolioSnapshot[];
   invested: number;
   lang: Lang;
+  onChange?: (change: { pct: number; amount: number } | null) => void;
 }) {
   const x = TEXT[lang];
-  const points = history.slice(-60);
+  const [range, setRange] = useState<Range>("1m");
+  const [active, setActive] = useState<number | null>(null);
+
+  const days = RANGES.find((r) => r[0] === range)![1];
+  const cutoff = new Date();
+
+  cutoff.setDate(cutoff.getDate() - days);
+
+  const cut = cutoff.toISOString().slice(0, 10);
+  const points = history.filter((p) => p.date >= cut).slice(-90);
   const enough = points.length >= 2;
 
-  const W = 320;
-  const H = 150;
-  const padL = 8;
-  const padR = 8;
-  const padT = 12;
-  const padB = 22;
+  // Tell the page how much it moved over this range.
+  const first = points[0];
+  const lastPoint = points[points.length - 1];
+  const changeAmount = enough ? lastPoint.value - first.value : 0;
+  const changePct = enough && first.value > 0 ? (changeAmount / first.value) * 100 : 0;
+
+  useEffect(() => {
+    onChange?.(enough ? { pct: changePct, amount: changeAmount } : null);
+  }, [enough, changePct, changeAmount, onChange]);
+
+  const W = 340;
+  const H = 210;
+  const padX = 6;
+  const top = 44;
+  const bottom = 48; // room for the day labels
+  const plotH = H - top - bottom;
 
   const values = points.map((p) => p.value);
   const lo = Math.min(...values, invested);
   const hi = Math.max(...values, invested);
   const span = hi - lo || 1;
-  const yOf = (v: number) => padT + (1 - (v - lo) / span) * (H - padT - padB);
-  const xOf = (i: number) => padL + (i / Math.max(points.length - 1, 1)) * (W - padL - padR);
+  const yOf = (v: number) => top + (1 - (v - lo) / span) * (plotH - 40);
+  const xOf = (i: number) => padX + (i / Math.max(points.length - 1, 1)) * (W - padX * 2);
 
-  const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)} ${yOf(p.value).toFixed(1)}`).join(" ");
-  const area = enough ? `${line} L${xOf(points.length - 1)} ${H - padB} L${xOf(0)} ${H - padB} Z` : "";
-  const last = points[points.length - 1];
-  const up = !last || last.value >= invested;
-  const color = up ? GAIN : LOSS;
+  const moves = points.map((p, i) => (i === 0 ? 0 : Math.abs(p.value - points[i - 1].value)));
+  const maxMove = Math.max(...moves, 1);
+
+  const path = (get: (i: number) => number) =>
+    points.map((_, i) => `${i === 0 ? "M" : "L"}${xOf(i).toFixed(1)} ${get(i).toFixed(1)}`).join(" ");
+
+  const idx = active ?? points.length - 1;
+  const cur = points[idx];
+
+  const pick = (clientX: number, el: SVGSVGElement) => {
+    const rect = el.getBoundingClientRect();
+    const px = ((clientX - rect.left) / rect.width) * W;
+
+    setActive(Math.max(0, Math.min(points.length - 1, Math.round(((px - padX) / (W - padX * 2)) * (points.length - 1)))));
+  };
+
+  // About five day labels along the bottom.
+  const marks = enough
+    ? Array.from(new Set([0, 1, 2, 3, 4].map((k) => Math.round((k / 4) * (points.length - 1)))))
+    : [];
+
+  const labelOf = (iso: string) => {
+    const d = new Date(iso + "T00:00:00");
+
+    return {
+      top: String(d.getDate()),
+      bottom: d.toLocaleDateString("en-US", range === "1w" ? { weekday: "short" } : { month: "short" }),
+    };
+  };
+
+  const tipText = cur ? formatCurrency(cur.value) : "";
+  const tipW = Math.max(70, tipText.length * 7 + 18);
+  const tipX = cur ? Math.max(tipW / 2, Math.min(W - tipW / 2, xOf(idx))) : 0;
 
   return (
-    <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4">
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold">{x.overTime}</h2>
-
-        <span className="flex items-center gap-3 text-[11px] text-[var(--muted)]">
-          <span className="flex items-center gap-1">
-            <i className="inline-block h-0.5 w-3 rounded" style={{ background: color }} />
-            {x.value}
-          </span>
-
-          <span className="flex items-center gap-1">
-            <i className="inline-block w-3 border-t border-dashed border-[var(--muted)]" />
-            {x.invested}
-          </span>
-        </span>
+    <section>
+      <div className="mb-2 flex justify-center">
+        <div className="glass flex gap-1 rounded-full p-1">
+          {RANGES.map(([id, , en, bn]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={range === id}
+              onClick={() => {
+                setRange(id);
+                setActive(null);
+              }}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                range === id ? "bg-[var(--foreground)] text-[var(--background)]" : "text-[var(--muted)]"
+              }`}
+            >
+              {lang === "bn" ? bn : en}
+            </button>
+          ))}
+        </div>
       </div>
 
       {enough ? (
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label={x.overTime}>
-          <defs>
-            <linearGradient id="vfill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={color} stopOpacity=".28" />
-              <stop offset="1" stopColor={color} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-
-          {[0, 0.5, 1].map((t) => (
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="w-full select-none"
+          style={{ touchAction: "pan-y" }}
+          role="img"
+          aria-label={x.overTime}
+          onPointerDown={(e) => pick(e.clientX, e.currentTarget)}
+          onPointerMove={(e) => (e.buttons > 0 || e.pointerType === "mouse") && pick(e.clientX, e.currentTarget)}
+          onPointerLeave={() => setActive(null)}
+        >
+          {points.map((p, i) => (
             <line
-              key={t}
-              x1={padL}
-              x2={W - padR}
-              y1={padT + t * (H - padT - padB)}
-              y2={padT + t * (H - padT - padB)}
-              stroke="var(--border)"
-              strokeWidth="1"
+              key={p.id}
+              x1={xOf(i)}
+              x2={xOf(i)}
+              y1={H - bottom}
+              y2={H - bottom - Math.max(4, (moves[i] / maxMove) * 90)}
+              stroke="var(--card)"
+              strokeOpacity=".9"
+              strokeWidth="2.4"
+              strokeLinecap="round"
             />
           ))}
 
-          <line
-            x1={padL}
-            x2={W - padR}
-            y1={yOf(invested)}
-            y2={yOf(invested)}
-            stroke="var(--muted)"
-            strokeWidth="1.2"
-            strokeDasharray="4 4"
-          />
+          <path d={path(() => yOf(invested))} fill="none" stroke="#9FB4C7" strokeWidth="3" strokeLinecap="round" opacity=".9" />
+          <path d={path((i) => yOf(points[i].value))} fill="none" stroke="var(--gold)" strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round" />
 
-          <path d={area} fill="url(#vfill)" />
-          <path d={line} fill="none" stroke={color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
-          <circle cx={xOf(points.length - 1)} cy={yOf(last.value)} r="4.5" fill={color} stroke="var(--card)" strokeWidth="2" />
+          {cur && (
+            <>
+              <line x1={xOf(idx)} x2={xOf(idx)} y1={top - 6} y2={H - bottom} stroke="var(--foreground)" strokeWidth="2" />
+              <circle cx={xOf(idx)} cy={top - 6} r="4" fill="var(--foreground)" />
+              <circle cx={xOf(idx)} cy={yOf(cur.value)} r="4.5" fill="var(--gold)" stroke="var(--card)" strokeWidth="2" />
 
-          <text x={padL} y={H - 6} fontSize="10" fill="var(--muted)">
-            {dayLabel(points[0].date)}
-          </text>
+              <g transform={`translate(${tipX} 6)`}>
+                <rect x={-tipW / 2} width={tipW} height="26" rx="9" fill="var(--foreground)" />
+                <text y="17.5" textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--background)">
+                  {tipText}
+                </text>
+              </g>
+            </>
+          )}
 
-          <text x={W - padR} y={H - 6} fontSize="10" fill="var(--muted)" textAnchor="end">
-            {dayLabel(last.date)}
-          </text>
+          {marks.map((i) => {
+            const l = labelOf(points[i].date);
+            const on = i === idx;
+            const anchor = i === 0 ? "start" : i === points.length - 1 ? "end" : "middle";
+            const px = i === 0 ? padX : i === points.length - 1 ? W - padX : xOf(i);
 
-          <text x={W - padR} y={padT - 2} fontSize="10" fill="var(--muted)" textAnchor="end">
-            {short(hi, lang)}
-          </text>
+            return (
+              <text key={i} x={px} textAnchor={anchor} fill={on ? "var(--foreground)" : "var(--muted)"} fontWeight={on ? 700 : 500}>
+                <tspan x={px} y={H - 26} fontSize="15">
+                  {l.top}
+                </tspan>
+                <tspan x={px} y={H - 8} fontSize="12">
+                  {l.bottom}
+                </tspan>
+              </text>
+            );
+          })}
         </svg>
       ) : (
-        <div className="mt-3 rounded-2xl border border-dashed border-[var(--border)] p-5 text-center text-xs text-[var(--muted)]">
-          {x.noHistory}
-        </div>
+        <div className="glass mx-1 rounded-3xl p-6 text-center text-xs text-[var(--muted)]">{x.noHistory}</div>
       )}
+
+      <p className="mt-1 flex items-center justify-center gap-4 text-[11px] text-[var(--muted)]">
+        <span className="flex items-center gap-1.5">
+          <i className="inline-block h-1 w-4 rounded" style={{ background: "var(--gold)" }} />
+          {x.value}
+        </span>
+
+        <span className="flex items-center gap-1.5">
+          <i className="inline-block h-1 w-4 rounded" style={{ background: "#9FB4C7" }} />
+          {x.invested}
+        </span>
+      </p>
     </section>
   );
 }
@@ -200,7 +284,7 @@ export function CompareBars({ items, lang }: { items: Investment[]; lang: Lang }
   ];
 
   return (
-    <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4">
+    <section className="glass rounded-3xl p-4">
       <h2 className="text-sm font-semibold">{x.compare}</h2>
 
       <div className="mt-3 grid grid-cols-3 gap-1 rounded-full bg-[var(--border)]/60 p-1">
@@ -279,7 +363,7 @@ export function MixBar({
   if (mix.length === 0) return null;
 
   return (
-    <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4">
+    <section className="glass rounded-3xl p-4">
       <h2 className="text-sm font-semibold">{x.mix}</h2>
 
       <div className="mt-3 flex h-4 overflow-hidden rounded-full bg-[var(--border)]">

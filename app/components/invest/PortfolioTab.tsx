@@ -1,6 +1,6 @@
 "use client";
 
-import { CompareBars, MixBar, ValueChart } from "@/app/components/invest/InvestCharts";
+import { BalanceChart, CompareBars, MixBar } from "@/app/components/invest/InvestCharts";
 import { getPortfolioHistory, type PortfolioSnapshot } from "@/app/data/portfolioHistory";
 import { useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
@@ -27,6 +27,7 @@ export default function PortfolioTab() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Investment | null>(null);
   const [history, setHistory] = useState<PortfolioSnapshot[]>([]);
+  const [move, setMove] = useState<{ pct: number; amount: number } | null>(null);
   const [, bump] = useState(0);
 
   useEffect(() => {
@@ -94,33 +95,105 @@ export default function PortfolioTab() {
         </section>
       ) : (
         <>
-          <section className="px-1">
+          <section className="pt-2 text-center">
             <p className="text-sm text-[var(--muted)]">{t("ivValue")}</p>
 
-            <p className="mt-1 text-[40px] font-bold leading-none tracking-tight [font-variant-numeric:tabular-nums]">
+            <p className="mt-1 text-[44px] font-bold leading-none tracking-tight [font-variant-numeric:tabular-nums]">
               {formatCurrency(summary.current)}
             </p>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               <span
-                className="rounded-full px-3 py-1 text-xs font-bold"
+                className="rounded-lg px-3 py-1 text-xs font-bold"
                 style={{
-                  background: gainUp ? "color-mix(in srgb, var(--success) 15%, transparent)" : "color-mix(in srgb, var(--sun) 18%, transparent)",
-                  color: gainUp ? "var(--success)" : "var(--sun)",
+                  background: (move ? move.pct >= 0 : gainUp) ? "var(--gold)" : "var(--sun)",
+                  color: "#2A1F05",
                 }}
               >
-                {gainUp ? "▲ +" : "▼ -"}
-                {formatCurrency(Math.abs(summary.profit))} ·{" "}
-                {Math.abs(Math.round(summary.returnPercentage * 10) / 10).toLocaleString(locale)}%
-              </span>
-
-              <span className="text-xs text-[var(--muted)]">
-                {t("ivInvestedLbl")}: {formatCurrency(summary.invested)}
+                {move
+                  ? `${move.pct >= 0 ? "+" : "-"}${Math.abs(Math.round(move.pct * 100) / 100).toLocaleString(locale)}%`
+                  : `${gainUp ? "+" : "-"}${Math.abs(Math.round(summary.returnPercentage * 10) / 10).toLocaleString(locale)}%`}
               </span>
             </div>
+
+            <p className="mt-2 text-xs text-[var(--muted)]">
+              {t("ivInvestedLbl")}: {formatCurrency(summary.invested)} · {t("ivGain")}:{" "}
+              <b style={{ color: gainUp ? "var(--success)" : "var(--sun)" }}>
+                {gainUp ? "+" : "-"}
+                {formatCurrency(Math.abs(summary.profit))}
+              </b>
+            </p>
           </section>
 
-          <ValueChart history={history} invested={summary.invested} lang={language === "bn" ? "bn" : "en"} />
+          <BalanceChart history={history} invested={summary.invested} lang={language === "bn" ? "bn" : "en"} onChange={setMove} />
+
+          <div className="flex justify-center">
+            <span className="glass rounded-full px-5 py-1.5 text-xs font-bold">{t("ivHoldings")}</span>
+          </div>
+
+          <ul className="glass space-y-2 rounded-[28px] p-2.5">
+            {items.map((item) => {
+              const gain = (Number(item.currentValue) || 0) - (Number(item.investedAmount) || 0);
+              const pct = item.investedAmount > 0 ? (gain / item.investedAmount) * 100 : 0;
+              const open = openId === item.id;
+
+              return (
+                <li key={item.id} className="glass rounded-2xl">
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onClick={() => setOpenId(open ? null : item.id)}
+                    className="flex w-full items-center gap-3 px-3 py-3 text-left"
+                  >
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">
+                      {TYPE_INFO[item.type]?.emoji ?? "💼"}
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-semibold">{item.name}</span>
+                      <span className="block truncate text-xs text-[var(--muted)]">
+                        {formatCurrency(item.currentValue)}{" "}
+                        <span style={{ color: gain >= 0 ? "var(--success)" : "var(--sun)" }} className="font-semibold">
+                          {gain >= 0 ? "+" : "-"}
+                          {Math.abs(Math.round(pct * 10) / 10).toLocaleString(locale)}%
+                        </span>
+                      </span>
+                    </span>
+
+                    <span className="shrink-0 text-right text-base font-bold [font-variant-numeric:tabular-nums]">
+                      {gain >= 0 ? "+" : "-"}
+                      {formatCurrency(Math.abs(gain))}
+                    </span>
+                  </button>
+
+                  {open && (
+                    <div className="flex gap-2 px-3 pb-3">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(item)}
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] py-2 text-sm font-semibold"
+                      >
+                        <Pencil size={14} />
+                        {t("txEdit")}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRemoving(item);
+                          setOpenId(null);
+                        }}
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-red-200 py-2 text-sm font-semibold text-red-600"
+                      >
+                        <Trash2 size={14} />
+                        {t("txDelete")}
+                      </button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
 
           <CompareBars items={items} lang={language === "bn" ? "bn" : "en"} />
 
@@ -132,77 +205,6 @@ export default function PortfolioTab() {
             </p>
           )}
 
-          <section>
-            <div className="mb-2 flex items-center justify-between px-1">
-              <h2 className="text-xs font-semibold text-[var(--muted)]">{t("ivHoldings")}</h2>
-
-
-            </div>
-
-            <ul className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-              {items.map((item, index) => {
-                const gain = (Number(item.currentValue) || 0) - (Number(item.investedAmount) || 0);
-                const pct = item.investedAmount > 0 ? (gain / item.investedAmount) * 100 : 0;
-                const open = openId === item.id;
-
-                return (
-                  <li key={item.id} className={index > 0 ? "border-t border-[var(--border)]" : ""}>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenId(open ? null : item.id)}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left"
-                    >
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-lg">
-                        {TYPE_INFO[item.type]?.emoji ?? "💼"}
-                      </span>
-
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold">{item.name}</span>
-                        <span className="block truncate text-xs text-[var(--muted)]">{typeName(item.type)}</span>
-                      </span>
-
-                      <span className="shrink-0 text-right">
-                        <span className="block text-sm font-bold">{formatCurrency(item.currentValue)}</span>
-                        <span
-                          className={`block text-xs font-semibold ${
-                            gain >= 0 ? "text-[var(--success)]" : "text-[var(--sun)]"
-                          }`}
-                        >
-                          {gain >= 0 ? "▲" : "▼"} {Math.abs(Math.round(pct * 10) / 10).toLocaleString(locale)}%
-                        </span>
-                      </span>
-                    </button>
-
-                    {open && (
-                      <div className="flex gap-2 px-4 pb-3">
-                        <button
-                          type="button"
-                          onClick={() => setEditing(item)}
-                          className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border)] py-2 text-sm font-semibold"
-                        >
-                          <Pencil size={14} />
-                          {t("txEdit")}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRemoving(item);
-                            setOpenId(null);
-                          }}
-                          className="flex flex-1 items-center justify-center gap-1.5 rounded-full border border-red-200 py-2 text-sm font-semibold text-red-600"
-                        >
-                          <Trash2 size={14} />
-                          {t("txDelete")}
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
         </>
       )}
 
