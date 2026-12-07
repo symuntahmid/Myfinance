@@ -77,7 +77,7 @@ export default function AddGoalModal({ open, onClose }: Props) {
         aria-hidden
       />
 
-      <div className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[var(--card)] p-5 pb-8 sm:rounded-3xl">
+      <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[var(--card)] p-5 pb-8 sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">{t("createGoal")}</h2>

@@ -440,4 +440,6 @@ h3 {
   background:
     radial-gradient(60% 40% at 15% 5%, var(--aura-1) 0%, transparent 70%),
     radial-gradient(55% 45% at 95% 30%, var(--aura-2) 0%, transparent 70%);
+  background-repeat: no-repeat;
+  background-size: 100% 520px;
 }

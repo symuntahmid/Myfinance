@@ -414,7 +414,7 @@ function saveTransaction() {
       <div className="fixed inset-0 z-[1101] flex items-center justify-center p-5">
         <div className="
 flex
-max-h-[90vh]
+max-h-[90dvh]
 w-full
 max-w-sm
 flex-col

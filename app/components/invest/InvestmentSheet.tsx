@@ -222,7 +222,7 @@ export default function InvestmentSheet({ investment, onClose }: Props) {
       <div
         role="dialog"
         aria-modal="true"
-        className="flex max-h-[94vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-[var(--card)] shadow-2xl sm:rounded-3xl"
+        className="flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-[var(--card)] shadow-2xl sm:rounded-3xl"
       >
         <header className="flex items-center justify-between px-5 pb-2 pt-5">
           <h2 className="text-lg font-bold">
@@ -473,7 +473,7 @@ export default function InvestmentSheet({ investment, onClose }: Props) {
           </label>
         </div>
 
-        <footer className="border-t border-[var(--border)] px-5 py-3">
+        <footer className="border-t border-[var(--border)] px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
           <button
             type="button"
             disabled={!valid}

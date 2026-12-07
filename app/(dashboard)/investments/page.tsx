@@ -20,8 +20,7 @@ export default function InvestmentsPage() {
   ];
 
   return (
-    <div className="relative isolate space-y-4 pb-24">
-      <div className="aura pointer-events-none absolute -inset-x-4 -top-8 -z-10 sm:-inset-x-6 lg:inset-x-0 h-[520px]" aria-hidden="true" />
+    <div className="aura -mx-4 -mt-5 space-y-4 px-4 pb-24 pt-5 sm:-mx-6 sm:px-6 lg:mx-0 lg:mt-0 lg:px-0 lg:pt-0">
 
       <div className="grid grid-cols-[40px_1fr_40px] items-center">
         <span />

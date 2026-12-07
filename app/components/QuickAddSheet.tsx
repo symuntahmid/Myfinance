@@ -600,7 +600,7 @@ function QuickAddPanel({
       <div
         className="
           fixed inset-x-0 bottom-0 z-[1000]
-          mx-auto max-h-[92vh] max-w-xl overflow-y-auto
+          mx-auto max-h-[92dvh] max-w-xl overflow-y-auto
           rounded-t-[34px]
           bg-[var(--card)] text-[var(--foreground)]
           shadow-[0_-30px_80px_rgba(0,0,0,.18)]

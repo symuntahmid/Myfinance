@@ -316,7 +316,7 @@ function DebtSheet({
         className="absolute inset-0 bg-black/40"
       />
 
-      <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[92vh] max-w-md space-y-4 overflow-y-auto rounded-t-3xl bg-[var(--paper)] p-5 pb-8 text-[var(--ink)]">
+      <div className="absolute inset-x-0 bottom-0 mx-auto max-h-[92dvh] max-w-md space-y-4 overflow-y-auto rounded-t-3xl bg-[var(--paper)] p-5 pb-8 text-[var(--ink)]">
         <h2 className="font-hand text-3xl text-[var(--pen)]">
           {debt ? L.editTitle : L.newTitle}
         </h2>

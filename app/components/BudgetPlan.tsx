@@ -535,7 +535,7 @@ export default function BudgetPlan() {
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[88vh] w-full overflow-y-auto rounded-t-3xl bg-[var(--card)] p-5 pb-8"
+            className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl bg-[var(--card)] p-5 pb-8"
           >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-semibold">
