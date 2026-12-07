@@ -7,6 +7,7 @@ import { CalendarCheck, ListChecks, Plus, TrendingUp } from "lucide-react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { requestNotificationPermission } from "@/app/services/browserNotification";
 import { formatCurrency } from "@/app/utils/currency";
+import TrackTimeline from "@/app/components/debt/TrackTimeline";
 import {
   Employee,
   RiceField,
@@ -22,7 +23,6 @@ import {
 } from "@/app/data/netWorth";
 import {
   allocation,
-  daysToDue,
   getDebtPlan,
   payDebt,
   saveDebtPlan,
@@ -451,8 +451,6 @@ export default function DebtPlanPage() {
   const [slide, setSlide] = useState(0);
   const [tab, setTab] = useState<0 | 1 | 2 | null>(null);
   const [sheet, setSheet] = useState<"new" | string | null>(null);
-  const [openPay, setOpenPay] = useState<string | null>(null);
-  const [payInputs, setPayInputs] = useState<Record<string, string>>({});
   const [flash, setFlash] = useState<{ id: string; text: string } | null>(null);
   const [remindMsg, setRemindMsg] = useState<"on" | "needDay" | null>(null);
 
@@ -611,15 +609,6 @@ export default function DebtPlanPage() {
     if (paid <= 0) return;
 
     payDebt(d.id, paid);
-
-    setOpenPay(null);
-    setPayInputs((cur) => {
-      const next = { ...cur };
-
-      delete next[d.id];
-
-      return next;
-    });
 
     setFlash({
       id: d.id,
@@ -1042,137 +1031,40 @@ export default function DebtPlanPage() {
 
           {tabNow === 2 && (
             <section className="space-y-3">
-              {open.map((d) => {
-                const original = originalOf(d);
-                const pct = Math.round(((original - d.amount) / original) * 100);
-                const due = d.dueDay ? daysToDue(d.dueDay) : null;
-                const suggest = Math.round(alloc[d.id] ?? d.minPay ?? 0);
-                const custom = openPay === d.id || suggest <= 0;
-                const last = d.payments?.[0];
+              {debts.length === 0 ? (
+                <p className="text-sm opacity-70">{L.nothingYet}</p>
+              ) : (
+                <>
+                  <TrackTimeline
+                    debts={debts}
+                    extra={extra}
+                    strategy={strategy}
+                    lang={lang}
+                    money={money}
+                    onPay={pay}
+                    focusId={focusId}
+                  />
 
-                return (
-                  <div
-                    key={d.id}
-                    className={`space-y-3 rounded-3xl border-2 bg-white/60 p-4 ${
-                      d.id === focusId ? "border-[var(--pen)]" : "border-[var(--ink)]/10"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-base font-bold">
-                          {d.emoji} {d.name}
-                        </p>
+                  {flash && (
+                    <p role="status" className="rounded-xl bg-[var(--pen)]/15 px-3 py-2 text-sm font-semibold text-[var(--pen)]">
+                      🌾 {flash.text}
+                    </p>
+                  )}
 
-                        {d.id === focusId && (
-                          <span className="mt-1 inline-block rounded-full bg-[var(--mark)] px-2 py-0.5 text-[11px] font-bold">
-                            {L.focus}
-                          </span>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setSheet(d.id)}
-                        className="shrink-0 text-sm font-semibold text-[var(--pen)]"
-                      >
-                        {L.edit}
-                      </button>
-                    </div>
-
-                    <div>
-                      <p className="font-hand text-3xl leading-none">{money(d.amount)}</p>
-
-                      <div className="mt-2 h-2 rounded-full bg-[var(--ink)]/10">
-                        <div
-                          className="h-2 rounded-full bg-[var(--pen)] transition-all duration-700"
-                          style={{ width: `${Math.min(Math.max(pct, 0), 100)}%` }}
-                        />
-                      </div>
-
-                      <p className="mt-1.5 text-xs opacity-70">
-                        {due === null
-                          ? ""
-                          : due === 0
-                          ? L.dueToday
-                          : fill(L.dueIn, { n: fmt(due) })}
-                        {due !== null && last ? " · " : ""}
-                        {last ? fill(L.lastPaid, { d: last.date, a: money(last.amount) }) : ""}
+                  {done.map((d) => (
+                    <div
+                      key={d.id}
+                      className="flex items-center justify-between gap-3 rounded-2xl bg-white/40 px-4 py-3"
+                    >
+                      <p className="min-w-0 truncate text-sm font-semibold opacity-70">
+                        {d.emoji} {d.name}
                       </p>
+
+                      <span className="shrink-0 text-sm font-bold text-[var(--pen)]">🌾 {L.cleared}</span>
                     </div>
-
-                    {custom ? (
-                      <div className="flex items-end gap-2">
-                        <label className="block flex-1">
-                          <span className="mb-1 block text-xs font-semibold opacity-70">
-                            {L.amountLabel}
-                          </span>
-
-                          <input
-                            inputMode="decimal"
-                            value={payInputs[d.id] ?? ""}
-                            onChange={(e) =>
-                              setPayInputs((cur) => ({ ...cur, [d.id]: digits(e.target.value) }))
-                            }
-                            className="w-full rounded-xl border-2 border-[var(--ink)]/15 bg-white/80 px-3 py-2.5 text-base font-semibold outline-none focus:border-[var(--pen)]"
-                          />
-                        </label>
-
-                        <button
-                          type="button"
-                          disabled={toNum(payInputs[d.id] ?? "") <= 0}
-                          onClick={() => pay(d, toNum(payInputs[d.id] ?? ""))}
-                          className="shrink-0 rounded-full bg-[var(--pen)] px-5 py-3 text-sm font-bold text-white disabled:opacity-40"
-                        >
-                          {L.savePay}
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <button type="button" onClick={() => pay(d, suggest)} className={bigButton}>
-                          {fill(L.paidBtn, { a: money(suggest) })}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setOpenPay(d.id)}
-                          className="block w-full text-center text-sm font-semibold text-[var(--pen)]"
-                        >
-                          {L.otherAmt}
-                        </button>
-                      </div>
-                    )}
-
-                    {flash?.id === d.id && (
-                      <p role="status" className="rounded-xl bg-[var(--pen)]/15 px-3 py-2 text-sm font-semibold text-[var(--pen)]">
-                        🌾 {flash.text}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-
-              {done.map((d) => (
-                <div
-                  key={d.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl bg-white/40 px-4 py-3"
-                >
-                  <p className="min-w-0 truncate text-sm font-semibold opacity-70">
-                    {d.emoji} {d.name}
-                  </p>
-
-                  <span className="shrink-0 text-sm font-bold text-[var(--pen)]">
-                    🌾 {L.cleared}
-                  </span>
-                </div>
-              ))}
-
-              {flash && !debts.some((d) => d.id === flash.id && d.amount > 0) && (
-                <p role="status" className="rounded-xl bg-[var(--pen)]/15 px-3 py-2 text-sm font-semibold text-[var(--pen)]">
-                  🌾 {flash.text}
-                </p>
+                  ))}
+                </>
               )}
-
-              {debts.length === 0 && <p className="text-sm opacity-70">{L.nothingYet}</p>}
             </section>
           )}
 

@@ -296,3 +296,137 @@ export function payDebt(id: string, amount: number, now: Date = new Date()) {
     }
   }
 }
+
+
+/* ==========================================
+   PAYMENT SCHEDULE (the tracking timeline)
+
+   One row per payment: the minimum, and the extra on
+   the debt the strategy says comes first. This month's
+   rows already paid are left out.
+========================================== */
+
+export type DueRow = {
+  key: string;
+  debtId: string;
+  kind: "minimum" | "extra";
+  date: string; // YYYY-MM-DD
+  amount: number;
+  late: boolean;
+};
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+export function paidInMonth(debt: Pick<Debt, "payments">, now: Date = new Date()): number {
+  const prefix = monthKeyOf(now);
+
+  return (debt.payments ?? [])
+    .filter((p) => p.date.startsWith(prefix))
+    .reduce((sum, p) => sum + p.amount, 0);
+}
+
+export function schedule(
+  debts: Debt[],
+  extra: number,
+  strategy: Strategy,
+  months = 12,
+  now: Date = new Date()
+): DueRow[] {
+  // Balance as it stood at the start of this month.
+  const live = debts
+    .filter((d) => d.amount > 0)
+    .map((d) => ({
+      id: d.id,
+      balance: d.amount + paidInMonth(d, now),
+      rate: Math.max(d.rate ?? 0, 0) / 100 / 12,
+      yearly: Math.max(d.rate ?? 0, 0),
+      min: Math.max(d.minPay ?? 0, 0),
+      day: d.dueDay ?? 1,
+      covered: paidInMonth(d, now),
+    }));
+
+  const budget = live.reduce((s, d) => s + d.min, 0) + Math.max(extra, 0);
+
+  if (live.length === 0 || budget <= 0) return [];
+
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const rows: DueRow[] = [];
+
+  for (let m = 0; m < months && live.some((d) => d.balance > 0.005); m += 1) {
+    const base = new Date(now.getFullYear(), now.getMonth() + m, 1);
+    const last = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
+    const paidNow = new Map<string, { min: number; extra: number }>();
+
+    live.forEach((d) => {
+      if (d.balance > 0) d.balance += d.balance * d.rate;
+    });
+
+    let left = budget;
+
+    live.forEach((d) => {
+      if (d.balance <= 0) return;
+
+      const pay = Math.min(d.min, d.balance, left);
+
+      d.balance -= pay;
+      left -= pay;
+      paidNow.set(d.id, { min: pay, extra: 0 });
+    });
+
+    [...live]
+      .filter((d) => d.balance > 0.005)
+      .sort((a, b) =>
+        strategy === "avalanche"
+          ? b.yearly - a.yearly || a.balance - b.balance
+          : a.balance - b.balance
+      )
+      .forEach((d) => {
+        if (left <= 0) return;
+
+        const pay = Math.min(left, d.balance);
+
+        d.balance -= pay;
+        left -= pay;
+
+        const row = paidNow.get(d.id) ?? { min: 0, extra: 0 };
+
+        paidNow.set(d.id, { min: row.min, extra: row.extra + pay });
+      });
+
+    live.forEach((d) => {
+      const row = paidNow.get(d.id);
+
+      if (!row) return;
+
+      const day = Math.min(d.day, last);
+      const date = `${base.getFullYear()}-${pad2(base.getMonth() + 1)}-${pad2(day)}`;
+      const due = new Date(base.getFullYear(), base.getMonth(), day);
+
+      (["min", "extra"] as const).forEach((part) => {
+        let amount = row[part];
+
+        if (amount <= 0.5) return;
+
+        if (m === 0 && d.covered > 0) {
+          const used = Math.min(d.covered, amount);
+
+          d.covered -= used;
+          amount -= used;
+        }
+
+        if (amount <= 0.5) return;
+
+        rows.push({
+          key: `${d.id}-${m}-${part}`,
+          debtId: d.id,
+          kind: part === "min" ? "minimum" : "extra",
+          date,
+          amount: Math.round(amount),
+          late: due < today,
+        });
+      });
+    });
+  }
+
+  return rows.sort((a, b) => a.date.localeCompare(b.date));
+}
