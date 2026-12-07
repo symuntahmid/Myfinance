@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Check, ChevronDown, ListChecks, Plus, SlidersHorizontal, Wallet } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Plus } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { requestNotificationPermission } from "@/app/services/browserNotification";
@@ -12,7 +12,6 @@ import {
   Employee,
   RiceField,
   Shopkeeper,
-  stageOf,
 } from "@/app/components/debt/DebtArt";
 import {
   addDebt,
@@ -246,8 +245,6 @@ const TEXT_LATE = { en: "Past due", bn: "মেয়াদ পেরিয়�
 
 const daysUntil = (day: number) => daysToDue(day);
 
-const TAB_ICONS = [Wallet, CalendarDays, ListChecks];
-
 const NEW = {
   en: {
     tabs: ["This month", "Schedule", "Debts"],
@@ -260,6 +257,21 @@ const NEW = {
     noRows: "Add a monthly payment in your plan to see what to pay.",
     freeBy: "Free by",
     owed: "left",
+    youOwe: "You owe",
+    pct: "{p}% paid",
+    monthsTo: "months to go",
+    freeOn: "Free by {d}",
+    extraTitle: "Pay a little extra?",
+    extraNudge: "Even {a} extra each month gets you free sooner.",
+    extraWin: "{n} months sooner and {s} less interest.",
+    extraGoes: "Extra goes to",
+    hi: "Highest interest",
+    hiHint: "saves the most",
+    lo: "Smallest debt",
+    loHint: "quick win",
+    firstHere: "Extra goes here",
+    allPay: "All payments and calendar",
+    addOne: "Add a debt",
   },
   bn: {
     tabs: ["এই মাস", "সূচি", "ঋণ"],
@@ -272,6 +284,21 @@ const NEW = {
     noRows: "কী দিতে হবে দেখতে পরিকল্পনায় মাসিক অংক দিন।",
     freeBy: "মুক্ত হবেন",
     owed: "বাকি",
+    youOwe: "আপনার ঋণ",
+    pct: "{p}% শোধ",
+    monthsTo: "মাস বাকি",
+    freeOn: "মুক্ত {d}",
+    extraTitle: "একটু বাড়তি দেবেন?",
+    extraNudge: "মাসে মাত্র {a} বাড়তি দিলেও আগে মুক্ত হবেন।",
+    extraWin: "{n} মাস আগে, আর {s} কম সুদ।",
+    extraGoes: "বাড়তি যাবে",
+    hi: "বেশি সুদ আগে",
+    hiHint: "সবচেয়ে সাশ্রয়",
+    lo: "ছোট ঋণ আগে",
+    loHint: "দ্রুত জয়",
+    firstHere: "বাড়তি এখানে",
+    allPay: "সব কিস্তি ও ক্যালেন্ডার",
+    addOne: "ঋণ যোগ করুন",
   },
 } as const;
 
@@ -484,11 +511,9 @@ export default function DebtPlanPage() {
   const [state, setState] = useState<DebtPlanState | null>(null);
   const [debts, setDebts] = useState<Debt[]>([]);
   const [slide, setSlide] = useState(0);
-  const [tab, setTab] = useState<0 | 1 | 2 | null>(null);
   const [sheet, setSheet] = useState<"new" | string | null>(null);
   const [flash, setFlash] = useState<{ id: string; text: string } | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
-  const [openDebt, setOpenDebt] = useState<string | null>(null);
   const [remindMsg, setRemindMsg] = useState<"on" | "needDay" | null>(null);
 
   useEffect(() => {
@@ -535,15 +560,6 @@ export default function DebtPlanPage() {
     };
   }, [debts, extra, strategy]);
 
-  const both = useMemo(() => {
-    if (debts.length === 0) return null;
-
-    return {
-      avalanche: simulate(debts, extra, "avalanche"),
-      snowball: simulate(debts, extra, "snowball"),
-    };
-  }, [debts, extra]);
-
   if (!state) return null;
 
   const money = (value: number) => formatCurrency(Math.round(value));
@@ -567,10 +583,8 @@ export default function DebtPlanPage() {
       : 0;
 
   const allDone = debts.length > 0 && totalOwed <= 0;
-  const stage = stageOf(totalPct, allDone);
 
   const open = debts.filter((d) => d.amount > 0);
-  const tabNow: 0 | 1 | 2 = tab ?? (open.length > 0 ? 0 : 2);
 
   const focusId =
     open.length > 1
@@ -580,8 +594,6 @@ export default function DebtPlanPage() {
             : a.amount - b.amount
         )[0].id
       : null;
-
-  const hasMins = debts.some((d) => (d.minPay ?? 0) > 0);
 
   const freeBy = (months: number) => {
     const date = new Date();
@@ -661,7 +673,7 @@ export default function DebtPlanPage() {
   const editing = sheet && sheet !== "new" ? debts.find((d) => d.id === sheet) : undefined;
 
   return (
-    <div className="paper -mx-1 min-h-[80vh] rounded-3xl p-4 pb-28">
+    <div className={state.answer === "owe" ? "pb-24" : "paper -mx-1 min-h-[80vh] rounded-3xl p-4 pb-28"}>
       {/* STORY */}
 
       {inStory && slide < slides.length && (
@@ -733,431 +745,352 @@ export default function DebtPlanPage() {
         </div>
       )}
 
-      {/* THE PLANNER: one calm page, three views */}
+      {/* THE PLANNER: one simple page, top to bottom */}
 
       {state.answer === "owe" && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h1 className="font-hand text-3xl text-[var(--pen)]">
-              <span className="hl">{L.title}</span>
-            </h1>
+            <h1 className="text-xl font-bold">{L.title}</h1>
 
             <button
               type="button"
               onClick={() => setSheet("new")}
               aria-label={L.addDebt}
               title={L.addDebt}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--pen)] text-white active:scale-95"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] active:scale-95"
             >
               <Plus size={20} aria-hidden="true" />
             </button>
           </div>
 
-          {/* the answer to the one big question: when am I free? */}
+          {/* 1. where you stand */}
 
-          <section className="overflow-hidden rounded-3xl border-2 border-[var(--ink)]/10 bg-white/50">
-            <div className="h-14 overflow-hidden">
-              <RiceField stage={stage} compact />
-            </div>
+          <section className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
+            {debts.length === 0 ? (
+              <div className="space-y-3">
+                <p className="text-base font-semibold">{L.empty}</p>
 
-            <div className="space-y-2 px-4 pb-3 pt-2">
-              {debts.length === 0 ? (
-                <p className="text-sm font-semibold">{L.empty}</p>
-              ) : (
-                <>
-                  <div className="flex items-end justify-between gap-3">
-                    <div className="min-w-0">
-                      {allDone ? (
-                        <p className="font-hand text-2xl leading-none text-[var(--pen)]">{L.stages[4]}</p>
-                      ) : result && !result.plan.never && result.plan.months > 0 ? (
-                        <>
-                          <p className="text-[11px] font-semibold opacity-70">{N.freeBy}</p>
-                          <p className="whitespace-nowrap font-hand text-[26px] leading-none text-[var(--pen)]">
-                            {freeBy(result.plan.months)}
-                          </p>
-                        </>
-                      ) : (
-                        <p className="text-sm font-semibold text-[var(--pen)]">{L.needPay}</p>
-                      )}
+                <button
+                  type="button"
+                  onClick={() => setSheet("new")}
+                  className="rounded-full bg-[var(--gold)] px-5 py-2.5 text-sm font-bold text-[#14211B]"
+                >
+                  {L.addDebt}
+                </button>
+              </div>
+            ) : allDone ? (
+              <p className="text-2xl font-bold">🎉 {L.stages[4]}</p>
+            ) : (
+              <>
+                <p className="text-sm opacity-75">{N.youOwe}</p>
+
+                <p className="text-[40px] font-bold leading-tight tracking-tight [font-variant-numeric:tabular-nums]">
+                  {money(totalOwed)}
+                </p>
+
+                <div className="mt-3 h-2 rounded-full bg-white/20">
+                  <div
+                    className="h-2 rounded-full bg-[var(--gold)] transition-all duration-700"
+                    style={{ width: `${Math.min(Math.max(totalPct, 2), 100)}%` }}
+                  />
+                </div>
+
+                <p className="mt-1.5 flex justify-between gap-3 text-xs opacity-85">
+                  <span>{fill(N.pct, { p: fmt(totalPct) })}</span>
+                  <span>{fill(L.paidSoFar, { a: money(totalOriginal - totalOwed) })}</span>
+                </p>
+
+                {result && !result.plan.never && result.plan.months > 0 ? (
+                  <div className="mt-4 grid grid-cols-2 gap-2 text-center">
+                    <div className="rounded-2xl bg-white/10 px-2 py-2.5">
+                      <p className="text-lg font-bold leading-tight">{fmt(result.plan.months)}</p>
+                      <p className="text-[11px] opacity-75">{N.monthsTo}</p>
                     </div>
 
-                    <div className="shrink-0 text-right">
-                      <p className="font-hand text-2xl leading-none">{money(totalOwed)}</p>
-                      <p className="text-[11px] font-semibold opacity-70">{N.owed}</p>
+                    <div className="rounded-2xl bg-white/10 px-2 py-2.5">
+                      <p className="text-lg font-bold leading-tight">{freeBy(result.plan.months)}</p>
+                      <p className="text-[11px] opacity-75">{N.freeBy}</p>
                     </div>
                   </div>
-
-                  <div className="h-2 rounded-full bg-[var(--ink)]/10">
-                    <div
-                      className="h-2 rounded-full bg-[var(--pen)] transition-all duration-700"
-                      style={{ width: `${Math.min(totalPct, 100)}%` }}
-                    />
-                  </div>
-
-                  <p className="text-xs font-semibold text-[var(--pen)]">
-                    {totalOriginal - totalOwed > 0
-                      ? fill(L.paidSoFar, { a: money(totalOriginal - totalOwed) })
-                      : L.dayOne}
-                  </p>
-                </>
-              )}
-            </div>
+                ) : (
+                  <p className="mt-3 rounded-2xl bg-white/10 px-3 py-2 text-sm">{L.needPay}</p>
+                )}
+              </>
+            )}
           </section>
 
-          {/* views */}
+          {/* 2. what to do now */}
 
-          <nav aria-label={L.title} className="grid grid-cols-3 gap-1 rounded-full bg-[var(--ink)]/10 p-1">
-            {TAB_ICONS.map((Icon, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-pressed={tabNow === i}
-                onClick={() => setTab(i as 0 | 1 | 2)}
-                className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold ${
-                  tabNow === i ? "bg-[var(--pen)] text-white" : ""
-                }`}
-              >
-                <Icon size={15} aria-hidden="true" />
-                {N.tabs[i]}
-              </button>
-            ))}
-          </nav>
+          {open.length > 0 && (
+            <section>
+              <div className="mb-2 flex items-baseline justify-between gap-3">
+                <h2 className="text-base font-bold">{N.toPay}</h2>
 
-          {/* 1 THIS MONTH */}
+                <p className="text-base font-bold text-[var(--primary)] [font-variant-numeric:tabular-nums]">
+                  {money(monthRows.reduce((sum, r) => sum + r.amount, 0))}
+                </p>
+              </div>
 
-          {tabNow === 0 && (
-            <section className="space-y-3">
-              {open.length === 0 ? (
-                <p className="text-sm opacity-70">{debts.length === 0 ? L.nothingYet : N.allPaid}</p>
-              ) : (
-                <>
-                  <div className="rounded-3xl border-2 border-[var(--ink)]/10 bg-white/60 px-4 py-3">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <p className="text-sm font-bold">{N.toPay}</p>
+              <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4">
+                {monthRows.length === 0 && !open.some((d) => paidInMonth(d) > 0) ? (
+                  <p className="py-4 text-sm text-[var(--muted)]">{N.noRows}</p>
+                ) : (
+                  <ul className="divide-y divide-[var(--border)]">
+                    {open.map((d) => {
+                      const rows = monthRows.filter((r) => r.debtId === d.id);
+                      const need = rows.reduce((sum, r) => sum + r.amount, 0);
+                      const got = paidInMonth(d);
+                      const clear = need <= 0 && got > 0;
+                      const late = rows.some((r) => r.late);
+                      const due = d.dueDay ? daysUntil(d.dueDay) : null;
 
-                      <p className="font-hand text-2xl text-[var(--pen)]">
-                        {money(monthRows.reduce((sum, r) => sum + r.amount, 0))}
-                      </p>
-                    </div>
+                      if (need <= 0 && !clear) return null;
 
-                    {monthRows.length === 0 && !open.some((d) => paidInMonth(d) > 0) ? (
-                      <p className="py-3 text-sm opacity-70">{N.noRows}</p>
-                    ) : (
-                      <ul className="mt-1 divide-y divide-[var(--ink)]/10">
-                        {open.map((d) => {
-                          const rows = monthRows.filter((r) => r.debtId === d.id);
-                          const need = rows.reduce((sum, r) => sum + r.amount, 0);
-                          const got = paidInMonth(d);
-                          const clear = need <= 0 && got > 0;
-                          const due = d.dueDay ? daysUntil(d.dueDay) : null;
-
-                          if (need <= 0 && !clear) return null;
-
-                          return (
-                            <li key={d.id} className="flex items-center gap-3 py-2.5">
-                              <button
-                                type="button"
-                                disabled={clear}
-                                aria-label={clear ? N.paid : fill(L.paidBtn, { a: money(need) })}
-                                onClick={() => pay(d, need)}
-                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 ${
-                                  clear
-                                    ? "border-[var(--pen)] bg-[var(--pen)] text-white"
-                                    : "border-[var(--ink)]/30 bg-white active:scale-90"
-                                }`}
-                              >
-                                {clear && <Check size={18} aria-hidden="true" />}
-                              </button>
-
-                              <span className="min-w-0 flex-1">
-                                <span className={`block truncate text-sm font-bold ${clear ? "opacity-50 line-through" : ""}`}>
-                                  {d.emoji} {d.name}
-                                  {d.id === focusId ? " ⭐" : ""}
-                                </span>
-
-                                <span
-                                  className={`block text-xs ${
-                                    !clear && rows.some((r) => r.late) ? "font-semibold text-[#B3261E]" : "opacity-70"
-                                  }`}
-                                >
-                                  {clear
-                                    ? `${N.paid} ${money(got)}`
-                                    : rows.some((r) => r.late)
-                                    ? TEXT_LATE[lang]
-                                    : due === null
-                                    ? ""
-                                    : due === 0
-                                    ? L.dueToday
-                                    : fill(L.dueIn, { n: fmt(due) })}
-                                </span>
-                              </span>
-
-                              <span className={`shrink-0 text-base font-bold [font-variant-numeric:tabular-nums] ${clear ? "opacity-50" : ""}`}>
-                                {money(clear ? got : need)}
-                              </span>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-
-                    {monthRows.length > 0 && (
-                      <p className="border-t border-[var(--ink)]/10 pt-2 text-[11px] opacity-60">{N.tapPaid}</p>
-                    )}
-                  </div>
-
-                  {flash && (
-                    <p role="status" className="rounded-xl bg-[var(--pen)]/15 px-3 py-2 text-sm font-semibold text-[var(--pen)]">
-                      🌾 {flash.text}
-                    </p>
-                  )}
-
-                  {/* the plan, folded away until you want it */}
-
-                  <div className="rounded-3xl border-2 border-[var(--ink)]/10 bg-white/50">
-                    <button
-                      type="button"
-                      aria-expanded={planOpen}
-                      onClick={() => setPlanOpen(!planOpen)}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                    >
-                      <span className="flex min-w-0 items-center gap-2 text-sm font-bold">
-                        <SlidersHorizontal size={16} aria-hidden="true" />
-                        <span className="truncate">
-                          {extra > 0 ? fill(N.planLine, { a: money(extra) }) : N.planNone}
-                        </span>
-                      </span>
-
-                      <ChevronDown size={18} aria-hidden="true" className={`shrink-0 transition ${planOpen ? "rotate-180" : ""}`} />
-                    </button>
-
-                    {planOpen && (
-                      <div className="space-y-4 border-t border-[var(--ink)]/10 px-4 py-4">
-                        <div className="space-y-2">
-                          <div className="flex items-baseline justify-between gap-3">
-                            <p className="text-sm font-semibold">{hasMins ? L.extraLabel : L.payLabel}</p>
-                            <p className="font-hand text-2xl text-[var(--pen)]">{money(extra)}</p>
-                          </div>
-
-                          <input
-                            type="range"
-                            min={0}
-                            max={Math.max(10000, extra)}
-                            step={100}
-                            value={extra}
-                            aria-label={hasMins ? L.extraLabel : L.payLabel}
-                            onChange={(e) => {
-                              const v = Number(e.target.value);
-
-                              update({ extra: v ? String(v) : "" });
-                            }}
-                            className="w-full accent-[var(--pen)]"
-                          />
-
-                          {result?.plan.never ? (
-                            <p className="rounded-xl bg-[var(--mark)]/60 px-3 py-2 text-sm font-semibold">
-                              {hasMins || extra > 0 ? L.never : L.needPay}
-                            </p>
-                          ) : (
-                            result &&
-                            extra > 0 &&
-                            hasMins &&
-                            !result.base.never && (
-                              <p className="rounded-xl bg-[var(--pen)]/15 px-3 py-2 text-sm font-semibold text-[var(--pen)]">
-                                {fill(L.saves, {
-                                  saved: money(result.base.interest - result.plan.interest),
-                                  months: fmt(result.base.months - result.plan.months),
-                                })}
-                              </p>
-                            )
-                          )}
-                        </div>
-
-                        {open.length > 1 && both && (
-                          <div className="space-y-2">
-                            <p className="text-sm font-semibold">{L.which}</p>
-
-                            <div className="grid grid-cols-2 gap-2">
-                              {(
-                                [
-                                  ["avalanche", L.avalanche, L.avalancheHint],
-                                  ["snowball", L.snowball, L.snowballHint],
-                                ] as [Strategy, string, string][]
-                              ).map(([id, label, hint]) => {
-                                const r = both[id];
-                                const picked = strategy === id;
-
-                                return (
-                                  <button
-                                    key={id}
-                                    type="button"
-                                    aria-pressed={picked}
-                                    onClick={() => update({ strategy: id })}
-                                    className={`rounded-2xl border-2 p-3 text-left ${
-                                      picked
-                                        ? "border-[var(--pen)] bg-[var(--pen)] text-white"
-                                        : "border-[var(--ink)]/15 bg-white/70"
-                                    }`}
-                                  >
-                                    <span className="block text-sm font-bold leading-tight">{label}</span>
-                                    <span className="mt-0.5 block text-[11px] opacity-80">{hint}</span>
-                                    <span className="mt-1.5 block text-xs font-semibold">
-                                      {r.never ? L.never : freeBy(r.months)}
-                                    </span>
-                                    {!r.never && (
-                                      <span className="block text-[11px] opacity-80">
-                                        {fill(L.intLine, { i: money(r.interest) })}
-                                      </span>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-
-                        {result && !result.plan.never && open.length > 1 && (
-                          <div>
-                            <p className="mb-1 text-sm font-bold">{L.order}</p>
-
-                            <ol className="space-y-1">
-                              {result.plan.cleared.map((item, index) => {
-                                const debt = debts.find((d) => d.id === item.id);
-
-                                return (
-                                  <li key={item.id} className="flex justify-between gap-3 text-sm">
-                                    <span className="min-w-0 truncate">
-                                      <span className="font-hand text-lg text-[var(--pen)]">{fmt(index + 1)}.</span>{" "}
-                                      {debt?.emoji} {debt?.name}
-                                    </span>
-
-                                    <span className="shrink-0 font-semibold">
-                                      {fill(L.inMonths, { n: fmt(item.month) })}
-                                    </span>
-                                  </li>
-                                );
-                              })}
-                            </ol>
-                          </div>
-                        )}
-
-                        <div>
+                      return (
+                        <li key={d.id} className="flex items-center gap-3 py-3">
                           <button
                             type="button"
-                            onClick={async () => {
-                              await requestNotificationPermission();
-
-                              const count = syncReminders(alloc);
-
-                              setRemindMsg(count > 0 ? "on" : "needDay");
-                            }}
-                            className={plainButton}
+                            disabled={clear}
+                            aria-label={clear ? N.paid : fill(L.paidBtn, { a: money(need) })}
+                            onClick={() => pay(d, need)}
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 ${
+                              clear
+                                ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                                : "border-[var(--border)] active:scale-90"
+                            }`}
                           >
-                            {L.remind}
+                            {clear && <Check size={20} aria-hidden="true" />}
                           </button>
 
-                          {remindMsg && (
-                            <p role="status" className="mt-2 text-sm font-semibold text-[var(--pen)]">
-                              {remindMsg === "on" ? L.remindOn : L.remindNeed}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
+                          <span className="min-w-0 flex-1">
+                            <span className={`block truncate text-sm font-semibold ${clear ? "text-[var(--muted)] line-through" : ""}`}>
+                              {d.emoji} {d.name}
+                            </span>
+
+                            <span className={`block text-xs ${!clear && late ? "font-semibold text-[var(--sun)]" : "text-[var(--muted)]"}`}>
+                              {clear
+                                ? `${N.paid} ${money(got)}`
+                                : late
+                                ? TEXT_LATE[lang]
+                                : due === null
+                                ? ""
+                                : due === 0
+                                ? L.dueToday
+                                : fill(L.dueIn, { n: fmt(due) })}
+                              {!clear && d.id === focusId ? ` · ${N.firstHere}` : ""}
+                            </span>
+                          </span>
+
+                          <span className={`shrink-0 text-base font-bold [font-variant-numeric:tabular-nums] ${clear ? "text-[var(--muted)]" : ""}`}>
+                            {money(clear ? got : need)}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              {flash && (
+                <p role="status" className="mt-2 rounded-2xl bg-[var(--tile,var(--gold-soft))] px-4 py-2.5 text-sm font-semibold text-[var(--primary)]">
+                  🌾 {flash.text}
+                </p>
+              )}
+            </section>
+          )}
+
+          {/* 3. pay a little extra */}
+
+          {open.length > 0 && (
+            <section className="space-y-3 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-bold">{N.extraTitle}</h2>
+
+                <div className="flex items-center gap-1 rounded-full border border-[var(--border)] p-1">
+                  <button
+                    type="button"
+                    aria-label="-"
+                    disabled={extra <= 0}
+                    onClick={() => update({ extra: String(Math.max(extra - 500, 0) || "") })}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-lg font-bold disabled:opacity-30"
+                  >
+                    −
+                  </button>
+
+                  <span className="min-w-[64px] text-center text-sm font-bold [font-variant-numeric:tabular-nums]">
+                    {money(extra)}
+                  </span>
+
+                  <button
+                    type="button"
+                    aria-label="+"
+                    onClick={() => update({ extra: String(extra + 500) })}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--primary)] text-lg font-bold text-white"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-sm text-[var(--muted)]">
+                {extra > 0 && result && !result.base.never && !result.plan.never
+                  ? fill(N.extraWin, {
+                      n: fmt(result.base.months - result.plan.months),
+                      s: money(result.base.interest - result.plan.interest),
+                    })
+                  : fill(N.extraNudge, { a: money(500) })}
+              </p>
+
+              {open.length > 1 && (
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold text-[var(--muted)]">{N.extraGoes}</p>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        ["avalanche", N.hi, N.hiHint],
+                        ["snowball", N.lo, N.loHint],
+                      ] as [Strategy, string, string][]
+                    ).map(([id, label, hint]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={strategy === id}
+                        onClick={() => update({ strategy: id })}
+                        className={`rounded-2xl border px-3 py-2 text-left ${
+                          strategy === id
+                            ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                            : "border-[var(--border)]"
+                        }`}
+                      >
+                        <span className="block text-sm font-bold leading-tight">{label}</span>
+                        <span className="block text-[11px] opacity-80">{hint}</span>
+                      </button>
+                    ))}
                   </div>
-                </>
+                </div>
               )}
+
+              <div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await requestNotificationPermission();
+
+                    const count = syncReminders(alloc);
+
+                    setRemindMsg(count > 0 ? "on" : "needDay");
+                  }}
+                  className="text-sm font-semibold text-[var(--primary)]"
+                >
+                  🔔 {L.remind}
+                </button>
+
+                {remindMsg && (
+                  <p role="status" className="mt-1 text-xs font-semibold text-[var(--muted)]">
+                    {remindMsg === "on" ? L.remindOn : L.remindNeed}
+                  </p>
+                )}
+              </div>
             </section>
           )}
 
-          {/* 2 SCHEDULE */}
+          {/* 4. your debts */}
 
-          {tabNow === 1 && (
+          {debts.length > 0 && (
             <section>
-              {debts.length === 0 ? (
-                <p className="text-sm opacity-70">{L.nothingYet}</p>
-              ) : (
-                <TrackTimeline
-                  debts={debts}
-                  extra={extra}
-                  strategy={strategy}
-                  lang={lang}
-                  money={money}
-                  onPay={pay}
-                  focusId={focusId}
-                />
-              )}
-            </section>
-          )}
+              <h2 className="mb-2 text-base font-bold">{L.yourDebts}</h2>
 
-          {/* 3 DEBTS */}
+              <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4">
+                <ul className="divide-y divide-[var(--border)]">
+                  {debts.map((d) => {
+                    const original = originalOf(d);
+                    const pct = Math.round(((original - d.amount) / original) * 100);
 
-          {tabNow === 2 && (
-            <section className="space-y-2">
-              {debts.length === 0 && <p className="text-sm opacity-70">{L.nothingYet}</p>}
-
-              {debts.map((d) => {
-                const original = originalOf(d);
-                const pct = Math.round(((original - d.amount) / original) * 100);
-                const isOpen = openDebt === d.id;
-
-                return (
-                  <div key={d.id} className="rounded-2xl border-2 border-[var(--ink)]/10 bg-white/60">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenDebt(isOpen ? null : d.id)}
-                      className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
-                    >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--ink)]/15 bg-white text-lg">
-                        {d.emoji}
-                      </span>
-
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-2">
-                          <span className="truncate text-sm font-bold">
-                            {d.name}
-                            {d.id === focusId ? " ⭐" : ""}
-                          </span>
-
-                          <span className="shrink-0 text-base font-bold [font-variant-numeric:tabular-nums]">
-                            {d.amount > 0 ? money(d.amount) : `🌾 ${L.cleared}`}
-                          </span>
-                        </span>
-
-                        <span className="mt-1.5 block h-1.5 rounded-full bg-[var(--ink)]/10">
-                          <span
-                            className="block h-1.5 rounded-full bg-[var(--pen)]"
-                            style={{ width: `${Math.min(Math.max(pct, 0), 100)}%` }}
-                          />
-                        </span>
-                      </span>
-                    </button>
-
-                    {isOpen && (
-                      <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--ink)]/10 px-3 py-2.5 text-[11px] font-semibold">
-                        {d.rate ? <span className="rounded-full bg-white/80 px-2 py-0.5">{fill(L.ratePill, { r: fmt(d.rate) })}</span> : null}
-                        {d.minPay ? <span className="rounded-full bg-white/80 px-2 py-0.5">{fill(L.minPill, { a: money(d.minPay) })}</span> : null}
-                        {d.dueDay ? <span className="rounded-full bg-white/80 px-2 py-0.5">{fill(L.duePill, { n: fmt(d.dueDay) })}</span> : null}
-
+                    return (
+                      <li key={d.id}>
                         <button
                           type="button"
                           onClick={() => setSheet(d.id)}
-                          className="ml-auto rounded-full bg-[var(--pen)] px-4 py-1.5 text-xs font-bold text-white"
+                          aria-label={`${L.edit}: ${d.name}`}
+                          className="flex w-full items-center gap-3 py-3 text-left"
                         >
-                          {L.edit}
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-lg">
+                            {d.emoji}
+                          </span>
+
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-baseline justify-between gap-2">
+                              <span className="truncate text-sm font-semibold">{d.name}</span>
+
+                              <span className="shrink-0 text-sm font-bold [font-variant-numeric:tabular-nums]">
+                                {d.amount > 0 ? money(d.amount) : `🌾 ${L.cleared}`}
+                              </span>
+                            </span>
+
+                            <span className="mt-1.5 block h-1.5 rounded-full bg-[var(--border)]">
+                              <span
+                                className="block h-1.5 rounded-full bg-[var(--primary)]"
+                                style={{ width: `${Math.min(Math.max(pct, 0), 100)}%` }}
+                              />
+                            </span>
+
+                            <span className="mt-1 block text-[11px] text-[var(--muted)]">
+                              {[
+                                d.rate ? fill(L.ratePill, { r: fmt(d.rate) }) : "",
+                                d.minPay ? fill(L.minPill, { a: money(d.minPay) }) : "",
+                                d.dueDay ? fill(L.duePill, { n: fmt(d.dueDay) }) : "",
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
+                          </span>
                         </button>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </section>
           )}
 
-          <p className="pt-1 text-center text-[11px] opacity-60">{t("dpDisclaimer")}</p>
+          {/* 5. every payment, when you want to look */}
 
-          <div className="flex items-center justify-center gap-5 text-sm font-semibold text-[var(--pen)]">
+          {debts.length > 0 && (
+            <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)]">
+              <button
+                type="button"
+                aria-expanded={planOpen}
+                onClick={() => setPlanOpen(!planOpen)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+              >
+                <span className="flex items-center gap-2 text-sm font-bold">
+                  <CalendarDays size={17} aria-hidden="true" />
+                  {N.allPay}
+                </span>
+
+                <ChevronDown size={18} aria-hidden="true" className={`transition ${planOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              {planOpen && (
+                <div className="border-t border-[var(--border)] px-4 pb-3">
+                  <TrackTimeline
+                    debts={debts}
+                    extra={extra}
+                    strategy={strategy}
+                    lang={lang}
+                    money={money}
+                    onPay={pay}
+                    focusId={focusId}
+                  />
+                </div>
+              )}
+            </section>
+          )}
+
+          <p className="text-center text-[11px] text-[var(--muted)]">{t("dpDisclaimer")}</p>
+
+          <div className="flex items-center justify-center gap-5 text-sm font-semibold text-[var(--primary)]">
             <button
               type="button"
               onClick={() => {
