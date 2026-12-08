@@ -258,7 +258,12 @@ export function syncReminders(alloc: Record<string, number>): number {
 
 /* Log a payment: lowers the debt, saves a real expense, and ticks
    this month's reminder off. */
-export function payDebt(id: string, amount: number, now: Date = new Date()) {
+export function payDebt(
+  id: string,
+  amount: number,
+  now: Date = new Date(),
+  source?: string
+) {
   const debt = getDebts().find((d) => d.id === id);
   const pay = Math.min(Math.max(amount, 0), debt?.amount ?? 0);
 
@@ -270,7 +275,7 @@ export function payDebt(id: string, amount: number, now: Date = new Date()) {
   addTransaction({
     id: txId,
     type: "Expense",
-    source: getAccounts()[0]?.source ?? "",
+    source: source || (getAccounts()[0]?.source ?? ""),
     category: "💳 Debt payment",
     amount: pay,
     date,

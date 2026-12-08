@@ -7,6 +7,7 @@ import { CalendarDays, Check, ChevronDown, Plus } from "lucide-react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { requestNotificationPermission } from "@/app/services/browserNotification";
 import { formatCurrency } from "@/app/utils/currency";
+import { accountName, getAccounts, getBalances, type Account } from "@/app/data/accounts";
 import TrackTimeline from "@/app/components/debt/TrackTimeline";
 import {
   Employee,
@@ -270,6 +271,9 @@ const NEW = {
     lo: "Smallest debt",
     loHint: "quick win",
     firstHere: "Extra goes here",
+    payFrom: "Pay from",
+    notEnough: "Not enough in {a}. You can still log it.",
+    fromWord: "from {a}",
     allPay: "All payments and calendar",
     addOne: "Add a debt",
   },
@@ -297,6 +301,9 @@ const NEW = {
     lo: "ছোট ঋণ আগে",
     loHint: "দ্রুত জয়",
     firstHere: "বাড়তি এখানে",
+    payFrom: "কোথা থেকে দেবেন",
+    notEnough: "{a}-তে যথেষ্ট টাকা নেই। তবু লিখে রাখতে পারেন।",
+    fromWord: "{a} থেকে",
     allPay: "সব কিস্তি ও ক্যালেন্ডার",
     addOne: "ঋণ যোগ করুন",
   },
@@ -514,6 +521,9 @@ export default function DebtPlanPage() {
   const [sheet, setSheet] = useState<"new" | string | null>(null);
   const [flash, setFlash] = useState<{ id: string; text: string } | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [balances, setBalances] = useState<Record<string, number>>({});
+  const [fromId, setFromId] = useState<string>("");
   const [remindMsg, setRemindMsg] = useState<"on" | "needDay" | null>(null);
 
   useEffect(() => {
@@ -522,11 +532,35 @@ export default function DebtPlanPage() {
       setDebts(getDebts());
     };
 
+    const loadMoney = () => {
+      const list = getAccounts();
+
+      setAccounts(list);
+      setBalances(getBalances());
+
+      let saved = "";
+
+      try {
+        saved = localStorage.getItem("myfinance-debt-pay-from") ?? "";
+      } catch {
+        saved = "";
+      }
+
+      setFromId((now) => (list.some((a) => a.id === now) ? now : list.some((a) => a.id === saved) ? saved : list[0]?.id ?? ""));
+    };
+
     load();
+    loadMoney();
 
     window.addEventListener("debtsUpdated", load);
+    window.addEventListener("transactionsUpdated", loadMoney);
+    window.addEventListener("accountsUpdated", loadMoney);
 
-    return () => window.removeEventListener("debtsUpdated", load);
+    return () => {
+      window.removeEventListener("debtsUpdated", load);
+      window.removeEventListener("transactionsUpdated", loadMoney);
+      window.removeEventListener("accountsUpdated", loadMoney);
+    };
   }, []);
 
   useEffect(() => {
@@ -659,14 +693,17 @@ export default function DebtPlanPage() {
 
     if (paid <= 0) return;
 
-    payDebt(d.id, paid);
+    const from = accounts.find((a) => a.id === fromId);
+
+    payDebt(d.id, paid, new Date(), from?.source);
 
     setFlash({
       id: d.id,
       text:
         d.amount - paid <= 0.005
           ? fill(L.flashClear, { name: d.name })
-          : fill(L.flash, { a: money(paid), left: money(d.amount - paid) }),
+          : fill(L.flash, { a: money(paid), left: money(d.amount - paid) }) +
+            (from ? ` (${fill(N.fromWord, { a: accountName(from, lang === "bn" ? "bn" : "en") })})` : ""),
     });
   };
 
@@ -825,6 +862,43 @@ export default function DebtPlanPage() {
                 </p>
               </div>
 
+              {accounts.length > 0 && (
+                <div className="mb-2">
+                  <p className="mb-1.5 text-xs font-semibold text-[var(--muted)]">{N.payFrom}</p>
+
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {accounts.map((a) => (
+                      <button
+                        key={a.id}
+                        type="button"
+                        aria-pressed={fromId === a.id}
+                        onClick={() => {
+                          setFromId(a.id);
+
+                          try {
+                            localStorage.setItem("myfinance-debt-pay-from", a.id);
+                          } catch {
+                            /* private window: skip */
+                          }
+                        }}
+                        className={`shrink-0 rounded-2xl border px-3 py-2 text-left ${
+                          fromId === a.id
+                            ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                            : "border-[var(--border)] bg-[var(--card)]"
+                        }`}
+                      >
+                        <span className="block text-sm font-bold leading-tight">
+                          {a.emoji} {accountName(a, lang === "bn" ? "bn" : "en")}
+                        </span>
+                        <span className="block text-[11px] opacity-80 [font-variant-numeric:tabular-nums]">
+                          {money(balances[a.id] ?? 0)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4">
                 {monthRows.length === 0 && !open.some((d) => paidInMonth(d) > 0) ? (
                   <p className="py-4 text-sm text-[var(--muted)]">{N.noRows}</p>
@@ -884,6 +958,17 @@ export default function DebtPlanPage() {
                   </ul>
                 )}
               </div>
+
+              {(() => {
+                const from = accounts.find((a) => a.id === fromId);
+                const total = monthRows.reduce((sum, r) => sum + r.amount, 0);
+
+                return from && total > (balances[from.id] ?? 0) ? (
+                  <p className="mt-2 text-xs font-semibold text-[var(--sun)]">
+                    {fill(N.notEnough, { a: accountName(from, lang === "bn" ? "bn" : "en") })}
+                  </p>
+                ) : null;
+              })()}
 
               {flash && (
                 <p role="status" className="mt-2 rounded-2xl bg-[var(--tile,var(--gold-soft))] px-4 py-2.5 text-sm font-semibold text-[var(--primary)]">
