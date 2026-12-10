@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Eye, EyeOff, ImagePlus, Pencil, Share2, Trash2 } from "lucide-react";
+import { Download, Eye, EyeOff, ImagePlus, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { saveVision, sayAmount } from "@/app/data/vision";
@@ -73,6 +73,7 @@ type Props = {
 };
 
 export default function ManifestBoard({ dream, worth, identity, hidden, onChange }: Props) {
+  const [moreOpen, setMoreOpen] = useState(false);
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -413,6 +414,18 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
 
         <button
           type="button"
+          aria-expanded={moreOpen}
+          aria-label="More"
+          onClick={() => setMoreOpen(!moreOpen)}
+          className={pill}
+        >
+          <MoreHorizontal size={14} aria-hidden="true" />
+        </button>
+
+        {moreOpen && (
+          <>
+        <button
+          type="button"
           onClick={() => saveVision({ hideNumbers: !hidden })}
           aria-pressed={hidden}
           className={pill}
@@ -436,6 +449,8 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
             <Trash2 size={14} aria-hidden="true" />
             {x.remove}
           </button>
+        )}
+          </>
         )}
       </div>
 

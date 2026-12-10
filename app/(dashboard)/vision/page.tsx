@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Mountain, Route, TrendingUp } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 
 import DreamRoad from "@/app/components/vision/DreamRoad";
 import CheckIn from "@/app/components/vision/CheckIn";
@@ -37,7 +37,15 @@ const TEXT = {
     next: "Next stop: {a}",
     reached: "You have reached your dream. Dream bigger?",
     ladder: "The way up",
-    tabs: ["Dream", "Plan", "Track"],
+    hereTitle: "Where you are",
+    ofDream: "of ৳ {d}",
+    toGo: "৳ {a} to go",
+    stepTitle: "Your step this month",
+    planLine: "Save ৳ {m} a month and you arrive in {y}.",
+    changePlan: "Change plan",
+    arriveAsk: "When do you want to arrive?",
+    details: "See the details",
+    nextShort: "Next",
     noPlanYet: "Choose a plan to see what to save each month.",
     toPlan: "Choose a plan",
     reachedTitle: "You reached ৳ {a}",
@@ -62,7 +70,15 @@ const TEXT = {
     next: "পরের ধাপ: {a}",
     reached: "আপনি স্বপ্নে পৌঁছে গেছেন। আরও বড় স্বপ্ন দেখবেন?",
     ladder: "ওঠার সিঁড়ি",
-    tabs: ["স্বপ্ন", "পরিকল্পনা", "ট্র্যাক"],
+    hereTitle: "আপনি এখন কোথায়",
+    ofDream: "৳ {d}-এর মধ্যে",
+    toGo: "আরও ৳ {a} বাকি",
+    stepTitle: "এই মাসের ধাপ",
+    planLine: "প্রতি মাসে ৳ {m} জমান, {y} সালে পৌঁছে যাবেন।",
+    changePlan: "পরিকল্পনা বদলান",
+    arriveAsk: "কবে পৌঁছাতে চান?",
+    details: "বিস্তারিত দেখুন",
+    nextShort: "পরের",
     noPlanYet: "প্রতি মাসে কত জমাবেন দেখতে একটি পরিকল্পনা বেছে নিন।",
     toPlan: "পরিকল্পনা বেছে নিন",
     reachedTitle: "আপনি ৳ {a} ছুঁয়েছেন",
@@ -92,7 +108,8 @@ export default function VisionPage() {
   const [worth, setWorth] = useState(0);
   const [changing, setChanging] = useState(false);
   const [custom, setCustom] = useState("");
-  const [tab, setTab] = useState<0 | 1 | 2 | null>(null);
+  const [more, setMore] = useState(false);
+  const [replan, setReplan] = useState(false);
 
   useEffect(() => {
     const load = () => {
@@ -129,8 +146,6 @@ export default function VisionPage() {
 
   const dream = vision.dream;
   const picking = dream === null || changing;
-  const tabNow = tab ?? (vision.road ? 2 : 0);
-  const TAB_ICONS = [Mountain, Route, TrendingUp];
   const celebrate = celebratedNow !== null && topReached > celebratedNow ? topReached : 0;
 
   const choose = (value: number) => {
@@ -198,127 +213,168 @@ export default function VisionPage() {
         <>
           <CheckIn vision={vision} />
 
-          {/* The one thing to do (the Track tab already shows it) */}
+          {celebrate > 0 && (
+            <section className="rounded-2xl bg-[var(--forest)] p-4 text-center text-[var(--on-forest)]">
+              <p className="text-lg font-bold" style={{ color: "#D9B76A" }}>
+                {x.reachedTitle.replace("{a}", sayAmount(celebrate, lang))}
+              </p>
 
-          {!(tabNow === 2 && vision.road) && (
+              <p className="mt-1 text-sm opacity-90">{x.reachedBody}</p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  recordJourney("rung", celebrate, celebrate);
+                  saveVision({ celebrated: celebrate });
+                }}
+                className="mt-3 rounded-full bg-[#D9B76A] px-5 py-2 text-sm font-bold text-[#08261D]"
+              >
+                {x.thanks}
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  const blob = await milestoneCard({
+                    title: vision.hideNumbers
+                      ? x.reachedHidden
+                      : x.reachedTitle.replace("{a}", sayAmount(celebrate, lang)),
+                    line: x.shareLine,
+                    year: manifestYear().toLocaleString("en-US", { useGrouping: false }),
+                    photo: getPhotos()[0]?.src,
+                  });
+
+                  if (blob) await shareOrSave(blob, "myfinance-milestone.png", x.shareText);
+                }}
+                className="ml-2 mt-3 rounded-full border border-[#D9B76A] px-5 py-2 text-sm font-bold text-[#D9B76A]"
+              >
+                {x.share}
+              </button>
+            </section>
+          )}
+
+          {/* 1. the dream picture */}
+
+          <ManifestBoard
+            dream={dream}
+            worth={worth}
+            identity={vision.identity}
+            hidden={vision.hideNumbers}
+            onChange={() => setChanging(true)}
+          />
+
+          {/* 2. where you are, on one line */}
+
           <section className={card}>
-            {vision.road ? (
-              <MonthFocus road={vision.road} />
-            ) : (
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold">{x.noPlanYet}</p>
+            <h2 className="text-base font-bold">{x.hereTitle}</h2>
+
+            <div className="mt-2 flex items-baseline justify-between gap-3">
+              <p className="text-2xl font-bold [font-variant-numeric:tabular-nums]">
+                {vision.hideNumbers ? "৳ •••" : `৳ ${Math.round(worth).toLocaleString("en-US")}`}
+              </p>
+
+              <p className="text-sm text-[var(--muted)]">
+                {x.ofDream.replace("{d}", vision.hideNumbers ? "•••" : sayAmount(dream, lang))}
+              </p>
+            </div>
+
+            <div className="mt-3 flex items-start overflow-x-auto pb-1">
+              {milestones(dream).map((step, index, all) => {
+                const reached = worth >= step;
+                const isNext = !reached && step === nextMilestone(dream, worth);
+
+                return (
+                  <div key={step} className="flex min-w-[56px] flex-1 flex-col items-center">
+                    <div className="flex w-full items-center">
+                      <span className={`h-0.5 flex-1 ${index === 0 ? "bg-transparent" : reached || isNext ? "bg-[var(--primary)]" : "bg-[var(--border)]"}`} />
+
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white ${
+                          reached
+                            ? "bg-[var(--primary)]"
+                            : isNext
+                              ? "border-2 border-[var(--gold)] bg-[var(--card)]"
+                              : "border-2 border-[var(--border)] bg-[var(--card)]"
+                        }`}
+                      >
+                        {reached && <Check size={13} aria-hidden="true" />}
+                      </span>
+
+                      <span className={`h-0.5 flex-1 ${index === all.length - 1 ? "bg-transparent" : reached ? "bg-[var(--primary)]" : "bg-[var(--border)]"}`} />
+                    </div>
+
+                    <span className={`mt-1 text-[10px] font-semibold ${reached || isNext ? "" : "text-[var(--muted)]"}`}>
+                      {vision.hideNumbers ? "•••" : sayAmount(step, lang)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {!vision.hideNumbers && (
+              <p className="mt-2 text-sm font-semibold text-[var(--primary)]">
+                {x.next.replace("{a}", `৳ ${sayAmount(nextMilestone(dream, worth), lang)}`)} ·{" "}
+                {x.toGo.replace("{a}", Math.max(nextMilestone(dream, worth) - worth, 0).toLocaleString("en-US", { maximumFractionDigits: 0 }))}
+              </p>
+            )}
+          </section>
+
+          {/* 3. the one step for this month */}
+
+          <section className={card}>
+            <h2 className="text-base font-bold">{x.stepTitle}</h2>
+
+            {vision.road && !replan ? (
+              <div className="mt-3 space-y-3">
+                <MonthFocus road={vision.road} />
+
+                <p className="text-sm text-[var(--muted)]">
+                  {x.planLine
+                    .replace("{m}", Math.round(vision.road.monthly).toLocaleString("en-US"))
+                    .replace("{y}", (new Date(vision.road.startDay).getFullYear() + vision.road.years).toLocaleString("en-US", { useGrouping: false }))}
+                </p>
 
                 <button
                   type="button"
-                  onClick={() => setTab(1)}
-                  className="shrink-0 rounded-full bg-[var(--primary)] px-4 py-2 text-xs font-bold text-white"
+                  onClick={() => setReplan(true)}
+                  className="text-sm font-bold text-[var(--primary)]"
                 >
-                  {x.toPlan}
+                  {x.changePlan}
                 </button>
+              </div>
+            ) : (
+              <div className="mt-3">
+                <DreamRoad
+                  dream={dream}
+                  vision={{ ...vision, road: null }}
+                  mode="pick"
+                  onStarted={() => setReplan(false)}
+                />
               </div>
             )}
           </section>
-          )}
 
-          <nav className="grid grid-cols-3 gap-1 rounded-2xl bg-[var(--border)]/60 p-1">
-            {TAB_ICONS.map((Icon, index) => (
-              <button
-                key={index}
-                type="button"
-                aria-pressed={tabNow === index}
-                onClick={() => setTab(index as 0 | 1 | 2)}
-                className={`flex flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] font-bold ${
-                  tabNow === index ? "bg-[var(--card)] text-[var(--primary)] shadow-sm" : "text-[var(--muted)]"
-                }`}
-              >
-                <Icon size={18} aria-hidden="true" />
-                {x.tabs[index]}
-              </button>
-            ))}
-          </nav>
+          {/* 4. the numbers, when you want them */}
 
-          {tabNow === 0 && (
-            <div className="space-y-3">
-              {celebrate > 0 && (
-                <section className="rounded-2xl bg-[var(--forest)] p-4 text-center text-[var(--on-forest)]">
-                  <p className="text-lg font-bold" style={{ color: "#D9B76A" }}>
-                    {x.reachedTitle.replace("{a}", sayAmount(celebrate, lang))}
-                  </p>
+          <section className={card + " !p-0"}>
+            <button
+              type="button"
+              aria-expanded={more}
+              onClick={() => setMore(!more)}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-bold"
+            >
+              {x.details}
+              <ChevronDown size={18} aria-hidden="true" className={`transition ${more ? "rotate-180" : ""}`} />
+            </button>
 
-                  <p className="mt-1 text-sm opacity-90">{x.reachedBody}</p>
+            {more && (
+              <div className="space-y-4 border-t border-[var(--border)] p-4">
+                <DreamRoad dream={dream} vision={vision} mode="details" />
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      recordJourney("rung", celebrate, celebrate);
-                      saveVision({ celebrated: celebrate });
-                    }}
-                    className="mt-3 rounded-full bg-[#D9B76A] px-5 py-2 text-sm font-bold text-[#08261D]"
-                  >
-                    {x.thanks}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      const blob = await milestoneCard({
-                        title: vision.hideNumbers
-                          ? x.reachedHidden
-                          : x.reachedTitle.replace("{a}", sayAmount(celebrate, lang)),
-                        line: x.shareLine,
-                        year: manifestYear().toLocaleString("en-US", { useGrouping: false }),
-                        photo: getPhotos()[0]?.src,
-                      });
-
-                      if (blob) await shareOrSave(blob, "myfinance-milestone.png", x.shareText);
-                    }}
-                    className="ml-2 mt-3 rounded-full border border-[#D9B76A] px-5 py-2 text-sm font-bold text-[#D9B76A]"
-                  >
-                    {x.share}
-                  </button>
-                </section>
-              )}
-
-              <ManifestBoard
-                dream={dream}
-                worth={worth}
-                identity={vision.identity}
-                hidden={vision.hideNumbers}
-                onChange={() => setChanging(true)}
-              />
-
-              <section className={card}>
-                <h2 className="text-sm font-bold">{x.ladder}</h2>
-
-                <ol className="mt-3 flex flex-wrap gap-2">
-                  {milestones(dream).map((step) => {
-                    const reached = worth >= step;
-                    const isNext = !reached && step === nextMilestone(dream, worth);
-
-                    return (
-                      <li
-                        key={step}
-                        className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold ${
-                          reached
-                            ? "bg-[var(--primary)] text-white"
-                            : isNext
-                              ? "border-2 border-[var(--gold)] text-[var(--foreground)]"
-                              : "border border-[var(--border)] text-[var(--muted)]"
-                        }`}
-                      >
-                        {reached && <Check size={12} aria-hidden="true" />}
-                        ৳ {sayAmount(step, lang)}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
-            </div>
-          )}
-
-          {tabNow === 1 && <DreamRoad dream={dream} vision={vision} onStarted={() => setTab(2)} />}
-
-          {tabNow === 2 && <TrackTab road={vision.road} onPlan={() => setTab(1)} />}
+                {vision.road && <TrackTab road={vision.road} onPlan={() => setReplan(true)} hideFocus />}
+              </div>
+            )}
+          </section>
         </>
       )}
 

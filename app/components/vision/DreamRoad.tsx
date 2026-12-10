@@ -88,9 +88,9 @@ const TEXT = {
 
 const card = "rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4";
 
-type Props = { dream: number; vision: Vision; onStarted?: () => void };
+type Props = { dream: number; vision: Vision; onStarted?: () => void; mode?: "full" | "pick" | "details" };
 
-export default function DreamRoad({ dream, vision, onStarted }: Props) {
+export default function DreamRoad({ dream, vision, onStarted, mode = "full" }: Props) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -151,11 +151,12 @@ export default function DreamRoad({ dream, vision, onStarted }: Props) {
   };
 
   return (
-    <section className={`${card} space-y-4`}>
-      <h2 className="text-base font-bold">{x.title}</h2>
+    <section className={mode === "full" ? `${card} space-y-4` : "space-y-4"}>
+      {mode === "full" && <h2 className="text-base font-bold">{x.title}</h2>}
 
       {/* 1. Their own month */}
 
+      {mode !== "pick" && (
       <div>
         <p className="text-sm font-semibold">{x.nowTitle}</p>
 
@@ -176,10 +177,11 @@ export default function DreamRoad({ dream, vision, onStarted }: Props) {
           <p className="mt-1 text-sm text-[var(--muted)]">{x.noData}</p>
         )}
       </div>
+      )}
 
       {/* 2. How long at their own pace */}
 
-      {money.keep > 0 ? (
+      {mode !== "pick" && (money.keep > 0 ? (
         <div>
           <p className="text-sm font-semibold">{x.paceTitle}</p>
 
@@ -196,9 +198,9 @@ export default function DreamRoad({ dream, vision, onStarted }: Props) {
         </div>
       ) : (
         money.hasData && <p className="text-sm text-[var(--muted)]">{x.nothing}</p>
-      )}
+      ))}
 
-      {money.keep > 0 && (
+      {mode !== "pick" && money.keep > 0 && (
         <div className="rounded-xl bg-[var(--forest)] p-3 text-[var(--on-forest)]">
           <p className="text-sm font-bold" style={{ color: "#D9B76A" }}>{x.futureTitle}</p>
 
@@ -217,7 +219,7 @@ export default function DreamRoad({ dream, vision, onStarted }: Props) {
 
       {/* 3. Plan or choose */}
 
-      {showPlan && road ? (
+      {mode === "details" ? null : showPlan && road ? (
         <div className="rounded-xl bg-[var(--background)] p-3">
           <p className="text-sm font-bold">{x.planTitle}</p>
 
@@ -292,7 +294,7 @@ export default function DreamRoad({ dream, vision, onStarted }: Props) {
         </div>
       )}
 
-      <p className="text-xs leading-relaxed text-[var(--muted)]">{x.note}</p>
+      {mode !== "pick" && <p className="text-xs leading-relaxed text-[var(--muted)]">{x.note}</p>}
     </section>
   );
 }

@@ -49,9 +49,9 @@ const TEXT = {
 
 const card = "rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4";
 
-type Props = { road: Road | null; onPlan: () => void };
+type Props = { road: Road | null; onPlan: () => void; hideFocus?: boolean };
 
-export default function TrackTab({ road, onPlan }: Props) {
+export default function TrackTab({ road, onPlan, hideFocus = false }: Props) {
   const { language } = useLanguage();
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
@@ -104,6 +104,7 @@ export default function TrackTab({ road, onPlan }: Props) {
 
   return (
     <div className="space-y-3">
+      {!hideFocus && (
       <section className={card}>
         <MonthFocus road={road} />
 
@@ -115,6 +116,7 @@ export default function TrackTab({ road, onPlan }: Props) {
               : x.streak.replace("{n}", track.streak.toLocaleString(loc))}
         </p>
       </section>
+      )}
 
       {last && !last.hit && (
         <section className={card}>
