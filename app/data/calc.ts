@@ -39,3 +39,42 @@ export function monthlyForGoal(target: number, ratePct: number, years: number) {
 
   return { monthly: round(monthly), put: round(monthly * n), interest: round(target - monthly * n) };
 }
+
+
+/* A trip: what it costs, in total and for each person and day. */
+export function tripCost(i: {
+  people: number;
+  days: number;
+  rooms: number;
+  fare: number; // return ticket, each person
+  room: number; // one room, one night
+  food: number; // each person, each day
+  local: number; // the whole group, each day
+  fun: number; // tickets and activities, each person
+  other: number; // shopping, gifts, anything else
+  bufferPct: number;
+}) {
+  const people = Math.max(Math.round(i.people), 1);
+  const days = Math.max(Math.round(i.days), 1);
+  const nights = Math.max(days - 1, 0);
+
+  const parts = {
+    transport: i.fare * people,
+    stay: i.room * Math.max(Math.round(i.rooms), 1) * nights,
+    food: i.food * people * days,
+    local: i.local * days,
+    fun: i.fun * people + i.other,
+  };
+
+  const sub = Object.values(parts).reduce((a, b) => a + b, 0);
+  const buffer = sub * (Math.max(i.bufferPct, 0) / 100);
+  const total = sub + buffer;
+
+  return {
+    parts: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, round(v)])) as typeof parts,
+    buffer: round(buffer),
+    total: round(total),
+    perPerson: round(total / people),
+    perDay: round(total / days),
+  };
+}

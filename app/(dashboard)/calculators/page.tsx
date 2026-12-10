@@ -8,6 +8,7 @@ import {
   HandCoins,
   Landmark,
   PiggyBank,
+  Plane,
   Scale,
   Target,
   type LucideIcon,
@@ -17,9 +18,9 @@ import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
 import { addDebt } from "@/app/data/netWorth";
 import { addGoal } from "@/app/data/goals";
-import { fixedDeposit, loanEmi, monthlyForGoal, monthlySavings } from "@/app/data/calc";
+import { fixedDeposit, loanEmi, monthlyForGoal, monthlySavings, tripCost } from "@/app/data/calc";
 
-type Kind = "emi" | "compare" | "dps" | "fdr" | "goal";
+type Kind = "emi" | "compare" | "dps" | "fdr" | "goal" | "trip";
 
 const TEXT = {
   en: {
@@ -29,13 +30,44 @@ const TEXT = {
     featHint: "See your monthly payment in seconds",
     loans: "Loans",
     savings: "Savings and deposits",
+    travel: "Travel",
     tiles: {
       emi: "Loan payment",
       compare: "Compare two loans",
       dps: "Monthly savings (DPS)",
       fdr: "Fixed deposit (FDR)",
       goal: "Reach a goal",
+      trip: "Trip budget",
     },
+    where: "Where are you going? (optional)",
+    wherePh: "Cox's Bazar",
+    style: "Trip style",
+    styles: ["Budget", "Comfortable", "Premium"],
+    styleHint: "Rough starting numbers. Change every one to match your trip.",
+    people: "Travellers",
+    days: "Days",
+    rooms: "Rooms",
+    fare: "Return ticket, each person",
+    room: "One room, one night",
+    food: "Food, each person a day",
+    local: "Local travel, whole group a day",
+    fun: "Tickets and fun, each person",
+    other: "Shopping and other",
+    buffer: "Extra for surprises",
+    tripTotal: "Your trip will cost about",
+    perPerson: "Each person",
+    perDay: "Each day",
+    transport: "Tickets",
+    stay: "Hotel",
+    foodP: "Food",
+    localP: "Local travel",
+    funP: "Fun and other",
+    bufferP: "Extra for surprises",
+    leave: "When do you leave?",
+    saveMonthly: "Save each month until then",
+    toTrip: "Save as a trip goal",
+    tripGoal: "Trip to {x}",
+    tripGoalNone: "My trip",
     amount: "Loan amount",
     rate: "Interest a year",
     years: "Years",
@@ -75,13 +107,44 @@ const TEXT = {
     featHint: "মাসিক কিস্তি এক নিমিষে দেখুন",
     loans: "ঋণ",
     savings: "সঞ্চয় ও জমা",
+    travel: "ভ্রমণ",
     tiles: {
       emi: "ঋণের কিস্তি",
       compare: "দুই ঋণ তুলনা",
       dps: "মাসিক সঞ্চয় (ডিপিএস)",
       fdr: "এফডিআর",
       goal: "লক্ষ্যে পৌঁছান",
+      trip: "ভ্রমণের বাজেট",
     },
+    where: "কোথায় যাচ্ছেন? (ইচ্ছামতো)",
+    wherePh: "কক্সবাজার",
+    style: "ভ্রমণের ধরন",
+    styles: ["সাশ্রয়ী", "আরামদায়ক", "প্রিমিয়াম"],
+    styleHint: "মোটামুটি শুরুর সংখ্যা। নিজের ভ্রমণ অনুযায়ী প্রতিটি বদলান।",
+    people: "যাত্রী",
+    days: "দিন",
+    rooms: "রুম",
+    fare: "যাতায়াতের টিকিট, জনপ্রতি",
+    room: "একটি রুম, এক রাত",
+    food: "খাবার, জনপ্রতি প্রতিদিন",
+    local: "স্থানীয় যাতায়াত, পুরো দল প্রতিদিন",
+    fun: "টিকিট ও ঘোরাঘুরি, জনপ্রতি",
+    other: "কেনাকাটা ও অন্যান্য",
+    buffer: "হঠাৎ খরচের জন্য বাড়তি",
+    tripTotal: "আপনার ভ্রমণে খরচ হবে প্রায়",
+    perPerson: "জনপ্রতি",
+    perDay: "প্রতিদিন",
+    transport: "টিকিট",
+    stay: "হোটেল",
+    foodP: "খাবার",
+    localP: "স্থানীয় যাতায়াত",
+    funP: "ঘোরাঘুরি ও অন্যান্য",
+    bufferP: "হঠাৎ খরচের বাড়তি",
+    leave: "কবে রওনা দিচ্ছেন?",
+    saveMonthly: "তত দিন প্রতি মাসে জমান",
+    toTrip: "ভ্রমণের লক্ষ্য হিসেবে রাখুন",
+    tripGoal: "{x} ভ্রমণ",
+    tripGoalNone: "আমার ভ্রমণ",
     amount: "ঋণের অংক",
     rate: "বছরে সুদ",
     years: "বছর",
@@ -116,12 +179,13 @@ const TEXT = {
   },
 } as const;
 
-const TILES: { kind: Kind; icon: LucideIcon; color: string; section: "loans" | "savings" }[] = [
+const TILES: { kind: Kind; icon: LucideIcon; color: string; section: "loans" | "savings" | "travel" }[] = [
   { kind: "emi", icon: HandCoins, color: "#4C7DD9", section: "loans" },
   { kind: "compare", icon: Scale, color: "#8A5CD6", section: "loans" },
   { kind: "dps", icon: PiggyBank, color: "#D9A441", section: "savings" },
   { kind: "fdr", icon: Landmark, color: "#2FA67A", section: "savings" },
   { kind: "goal", icon: Target, color: "#E0676F", section: "savings" },
+  { kind: "trip", icon: Plane, color: "#2BA3C4", section: "travel" },
 ];
 
 const tint = (color: string) => `color-mix(in srgb, ${color} 16%, var(--card))`;
@@ -231,7 +295,7 @@ function Answer({
 }
 
 const act =
-  "mt-4 w-full rounded-2xl bg-[var(--gold)] px-5 py-3 text-sm font-bold text-[#14211B] active:scale-[0.98]";
+  "mt-4 w-full rounded-2xl bg-[var(--gold)] px-5 py-3 text-sm font-bold text-[#14211B] active:scale-[0.98] disabled:opacity-40";
 
 export default function CalculatorsPage() {
   const { language } = useLanguage();
@@ -258,6 +322,25 @@ export default function CalculatorsPage() {
   const [goalRate, setGoalRate] = useState(6);
   const [goalYears, setGoalYears] = useState(5);
 
+  const STYLES = [
+    { fare: 1500, room: 1500, food: 600, local: 300, fun: 500 },
+    { fare: 3500, room: 4000, food: 1200, local: 700, fun: 1500 },
+    { fare: 8000, room: 9000, food: 2500, local: 1500, fun: 3500 },
+  ];
+  const [place, setPlace] = useState("");
+  const [styleIx, setStyleIx] = useState(1);
+  const [people, setPeople] = useState(4);
+  const [tripDays, setTripDays] = useState(3);
+  const [roomsSet, setRoomsSet] = useState<number | null>(null);
+  const [fare, setFare] = useState(STYLES[1].fare);
+  const [room, setRoom] = useState(STYLES[1].room);
+  const [food, setFood] = useState(STYLES[1].food);
+  const [local, setLocal] = useState(STYLES[1].local);
+  const [fun, setFun] = useState(STYLES[1].fun);
+  const [other, setOther] = useState(3000);
+  const [buffer, setBuffer] = useState(10);
+  const [leave, setLeave] = useState("");
+
   const open = (kind: Kind | null) => {
     setView(kind);
     setSaid("");
@@ -268,6 +351,23 @@ export default function CalculatorsPage() {
   const dps = monthlySavings(deposit, dpsRate, dpsYears, tax);
   const fdr = fixedDeposit(lump, fdrRate, fdrYears, 4, tax);
   const goal = monthlyForGoal(target, goalRate, goalYears);
+  const rooms = roomsSet ?? Math.max(Math.ceil(people / 2), 1);
+  const trip = tripCost({ people, days: tripDays, rooms, fare, room, food, local, fun, other, bufferPct: buffer });
+  const monthsToTrip = leave
+    ? Math.max(
+        Math.round((new Date(leave + "T00:00:00").getTime() - Date.now()) / (30.44 * 86_400_000)),
+        0
+      )
+    : 0;
+
+  const pickStyle = (i: number) => {
+    setStyleIx(i);
+    setFare(STYLES[i].fare);
+    setRoom(STYLES[i].room);
+    setFood(STYLES[i].food);
+    setLocal(STYLES[i].local);
+    setFun(STYLES[i].fun);
+  };
 
   const GREEN = "#7BD6A8";
   const GOLD = "#D9B76A";
@@ -276,9 +376,9 @@ export default function CalculatorsPage() {
   /* ---------- the list ---------- */
 
   if (view === null) {
-    const section = (id: "loans" | "savings") => (
+    const section = (id: "loans" | "savings" | "travel") => (
       <section>
-        <h2 className="mb-2 text-base font-bold">{id === "loans" ? x.loans : x.savings}</h2>
+        <h2 className="mb-2 text-base font-bold">{id === "loans" ? x.loans : id === "savings" ? x.savings : x.travel}</h2>
 
         <div className="grid grid-cols-3 gap-3">
           {TILES.filter((t) => t.section === id).map((t) => (
@@ -327,6 +427,7 @@ export default function CalculatorsPage() {
 
         {section("loans")}
         {section("savings")}
+        {section("travel")}
 
         <p className="text-center text-[11px] text-[var(--muted)]">{x.note}</p>
       </div>
@@ -530,6 +631,130 @@ export default function CalculatorsPage() {
               }}
             >
               {x.toGoal}
+            </button>
+          </Answer>
+        </>
+      )}
+
+      {view === "trip" && (
+        <>
+          <div className="sticky top-0 z-20 -mx-1 flex items-center justify-between gap-3 rounded-2xl bg-[var(--forest)] px-4 py-2.5 text-[var(--on-forest)] shadow-lg">
+            <span className="text-xs opacity-80">{x.tripTotal}</span>
+
+            <span className="text-right">
+              <b className="block text-lg leading-tight [font-variant-numeric:tabular-nums]">{formatCurrency(trip.total)}</b>
+              <span className="text-[11px] opacity-80">
+                {formatCurrency(trip.perPerson)} {x.perPerson.toLowerCase()}
+              </span>
+            </span>
+          </div>
+
+          <label className="block rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
+            <span className="text-sm font-semibold text-[var(--muted)]">{x.where}</span>
+            <input
+              value={place}
+              onChange={(e) => setPlace(e.target.value)}
+              placeholder={x.wherePh}
+              maxLength={40}
+              className="mt-1 w-full rounded-xl bg-[var(--background)] px-3 py-2 text-base font-bold text-[var(--foreground)] outline-none"
+            />
+          </label>
+
+          <div>
+            <p className="mb-1.5 text-sm font-semibold text-[var(--muted)]">{x.style}</p>
+
+            <div className="grid grid-cols-3 gap-2">
+              {x.styles.map((label, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={styleIx === i}
+                  onClick={() => pickStyle(i)}
+                  className={`rounded-2xl border px-2 py-2.5 text-sm font-bold ${
+                    styleIx === i
+                      ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                      : "border-[var(--border)] bg-[var(--card)]"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <p className="mt-1.5 text-xs text-[var(--muted)]">{x.styleHint}</p>
+          </div>
+
+          <Field label={x.people} value={people} onChange={setPeople} min={1} max={20} step={1} />
+          <Field label={x.days} value={tripDays} onChange={setTripDays} min={1} max={30} step={1} />
+          <Field label={x.rooms} value={rooms} onChange={setRoomsSet} min={1} max={10} step={1} />
+          <Field label={x.fare} value={fare} onChange={setFare} min={0} max={50000} step={100} money />
+          <Field label={x.room} value={room} onChange={setRoom} min={0} max={30000} step={100} money />
+          <Field label={x.food} value={food} onChange={setFood} min={0} max={6000} step={50} money />
+          <Field label={x.local} value={local} onChange={setLocal} min={0} max={10000} step={100} money />
+          <Field label={x.fun} value={fun} onChange={setFun} min={0} max={20000} step={100} money />
+          <Field label={x.other} value={other} onChange={setOther} min={0} max={100000} step={500} money />
+          <Field label={x.buffer} value={buffer} onChange={setBuffer} min={0} max={30} step={1} suffix="%" />
+
+          <Answer
+            label={x.tripTotal}
+            value={formatCurrency(trip.total)}
+            parts={[
+              { label: x.transport, value: trip.parts.transport, color: "#7BB6F0" },
+              { label: x.stay, value: trip.parts.stay, color: GOLD },
+              { label: x.foodP, value: trip.parts.food, color: GREEN },
+              { label: x.localP, value: trip.parts.local, color: "#B79CF0" },
+              { label: x.funP, value: trip.parts.fun, color: ROSE },
+              { label: x.bufferP, value: trip.buffer, color: "#9FB4C7" },
+            ]}
+          >
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/15 pt-3 text-center text-sm">
+              <p className="rounded-2xl bg-white/10 px-2 py-2">
+                <span className="block text-[11px] opacity-75">{x.perPerson}</span>
+                <b>{formatCurrency(trip.perPerson)}</b>
+              </p>
+
+              <p className="rounded-2xl bg-white/10 px-2 py-2">
+                <span className="block text-[11px] opacity-75">{x.perDay}</span>
+                <b>{formatCurrency(trip.perDay)}</b>
+              </p>
+            </div>
+
+            <label className="mt-3 block text-sm">
+              <span className="opacity-80">{x.leave}</span>
+              <input
+                type="date"
+                value={leave}
+                min={new Date().toISOString().slice(0, 10)}
+                onChange={(e) => setLeave(e.target.value)}
+                className="mt-1 w-full rounded-xl bg-white/10 px-3 py-2 text-base font-semibold text-[var(--on-forest)] outline-none [color-scheme:dark]"
+              />
+            </label>
+
+            {leave && (
+              <p className="mt-3 flex justify-between text-sm">
+                <span>{x.saveMonthly}</span>
+                <b>{formatCurrency(monthsToTrip > 0 ? Math.round(trip.total / monthsToTrip) : trip.total)}</b>
+              </p>
+            )}
+
+            <button
+              type="button"
+              className={act}
+              disabled={!leave}
+              onClick={() => {
+                addGoal({
+                  id: `trip-${Date.now()}`,
+                  title: place.trim() ? fill(x.tripGoal, { x: place.trim() }) : x.tripGoalNone,
+                  emoji: "✈️",
+                  targetAmount: trip.total,
+                  savedAmount: 0,
+                  targetDate: leave,
+                  createdAt: new Date().toISOString().slice(0, 10),
+                });
+                setSaid(x.addedGoal);
+              }}
+            >
+              {x.toTrip}
             </button>
           </Answer>
         </>
