@@ -35,6 +35,7 @@ import {
   Users,
   Mountain,
   Sunrise,
+  Calculator,
   LayoutGrid,
 } from "lucide-react";
 
@@ -121,6 +122,7 @@ export default function BottomNavigation() {
     { href: "/somiti", name: t("somMenu"), icon: Users },
     { href: "/vision", name: bn ? "আমার স্বপ্ন" : "My Vision", icon: Mountain },
     { href: "/retire", name: bn ? "অবসর" : "Retirement", icon: Sunrise },
+    { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },
   ];
 
   const moreTiles = [
