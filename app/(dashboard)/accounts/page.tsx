@@ -1,5 +1,6 @@
 "use client";
 
+import NearbyBank from "@/app/components/NearbyBank";
 import PageLinks from "@/app/components/PageLinks";
 import { useEffect, useState } from "react";
 import { ArrowLeftRight, Plus, Trash2 } from "lucide-react";
@@ -130,6 +131,8 @@ export default function AccountsPage() {
       </div>
 
       <PageLinks items={[{ href: "/net-worth", en: "Net worth", bn: "মোট সম্পদ" }]} />
+
+      <NearbyBank />
 
       <div className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
         <p className="text-sm opacity-80">{t("totalBalance")}</p>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import NearbyBank from "@/app/components/NearbyBank";
 import { useLanguage } from "@/app/context/LanguageContext";
 import {
   HOLIDAYS_CHECKED,
@@ -37,6 +38,7 @@ const TEXT = {
     days: "{n} days",
     open: "Open day",
     weeklyName: "Weekly holiday (Friday or Saturday)",
+    atmNote: "Need cash on a day branches are closed? ATMs usually still work.",
     tip: "Mobile banking and online payments usually still work. Branches and cheque clearing are closed.",
     source: "From Bangladesh Bank circulars. Checked {d}. Moon dates and special orders can change, so confirm with your bank.",
     wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -60,6 +62,7 @@ const TEXT = {
     days: "{n} দিন",
     open: "খোলা দিন",
     weeklyName: "সাপ্তাহিক ছুটি (শুক্র বা শনিবার)",
+    atmNote: "শাখা বন্ধের দিনে টাকা লাগবে? এটিএম সাধারণত চালু থাকে।",
     tip: "মোবাইল ব্যাংকিং ও অনলাইন পেমেন্ট সাধারণত চলে। শাখা ও চেক ক্লিয়ারিং বন্ধ থাকে।",
     source: "বাংলাদেশ ব্যাংকের সার্কুলার থেকে। যাচাই: {d}। চাঁদের তারিখ ও বিশেষ আদেশে বদল হতে পারে, তাই ব্যাংকে নিশ্চিত হয়ে নিন।",
     wd: ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহ", "শুক্র", "শনি"],
@@ -146,6 +149,8 @@ export default function BankHolidaysPage() {
           </div>
         )}
       </section>
+
+      <NearbyBank note={closedNow || first ? x.atmNote : undefined} />
 
       {/* month calendar */}
 
