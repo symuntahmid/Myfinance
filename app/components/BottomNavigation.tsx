@@ -36,6 +36,7 @@ import {
   Mountain,
   Sunrise,
   Calculator,
+  CalendarOff,
   LayoutGrid,
 } from "lucide-react";
 
@@ -123,6 +124,7 @@ export default function BottomNavigation() {
     { href: "/vision", name: bn ? "আমার স্বপ্ন" : "My Vision", icon: Mountain },
     { href: "/retire", name: bn ? "অবসর" : "Retirement", icon: Sunrise },
     { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },
+    { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
   ];
 
   const moreTiles = [

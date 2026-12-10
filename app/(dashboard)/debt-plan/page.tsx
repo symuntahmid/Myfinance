@@ -8,6 +8,7 @@ import { useLanguage } from "@/app/context/LanguageContext";
 import { requestNotificationPermission } from "@/app/services/browserNotification";
 import { formatCurrency } from "@/app/utils/currency";
 import { accountName, getAccounts, getBalances, type Account } from "@/app/data/accounts";
+import { bankClosed, isoOf, lastOpenDay, parseIso } from "@/app/data/bankHolidays";
 import TrackTimeline from "@/app/components/debt/TrackTimeline";
 import {
   Employee,
@@ -271,6 +272,7 @@ const NEW = {
     lo: "Smallest debt",
     loHint: "quick win",
     firstHere: "Extra goes here",
+    bankShut: "Bank closed that day. Pay by {d}.",
     payFrom: "Pay from",
     notEnough: "Not enough in {a}. You can still log it.",
     fromWord: "from {a}",
@@ -301,6 +303,7 @@ const NEW = {
     lo: "ছোট ঋণ আগে",
     loHint: "দ্রুত জয়",
     firstHere: "বাড়তি এখানে",
+    bankShut: "ওই দিন ব্যাংক বন্ধ। {d}-এর মধ্যে দিন।",
     payFrom: "কোথা থেকে দেবেন",
     notEnough: "{a}-তে যথেষ্ট টাকা নেই। তবু লিখে রাখতে পারেন।",
     fromWord: "{a} থেকে",
@@ -911,6 +914,11 @@ export default function DebtPlanPage() {
                       const clear = need <= 0 && got > 0;
                       const late = rows.some((r) => r.late);
                       const due = d.dueDay ? daysUntil(d.dueDay) : null;
+                      const now = new Date();
+                      const dueIso = d.dueDay
+                        ? isoOf(new Date(now.getFullYear(), now.getMonth(), Math.min(d.dueDay, new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate())))
+                        : "";
+                      const shut = !clear && !late && dueIso && dueIso >= isoOf(now) && bankClosed(dueIso) ? lastOpenDay(dueIso) : "";
 
                       if (need <= 0 && !clear) return null;
 
@@ -947,6 +955,14 @@ export default function DebtPlanPage() {
                                 : fill(L.dueIn, { n: fmt(due) })}
                               {!clear && d.id === focusId ? ` · ${N.firstHere}` : ""}
                             </span>
+
+                            {shut && (
+                              <span className="block text-[11px] font-semibold text-[var(--sun)]">
+                                {fill(N.bankShut, {
+                                  d: parseIso(shut).toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : "en-GB", { weekday: "short", day: "numeric", month: "short" }),
+                                })}
+                              </span>
+                            )}
                           </span>
 
                           <span className={`shrink-0 text-base font-bold [font-variant-numeric:tabular-nums] ${clear ? "text-[var(--muted)]" : ""}`}>
