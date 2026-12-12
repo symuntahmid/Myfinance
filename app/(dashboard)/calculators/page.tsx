@@ -66,6 +66,7 @@ const TEXT = {
     leave: "When do you leave?",
     saveMonthly: "Save each month until then",
     toTrip: "Save as a trip goal",
+    split: "Split with friends",
     tripGoal: "Trip to {x}",
     tripGoalNone: "My trip",
     amount: "Loan amount",
@@ -143,6 +144,7 @@ const TEXT = {
     leave: "কবে রওনা দিচ্ছেন?",
     saveMonthly: "তত দিন প্রতি মাসে জমান",
     toTrip: "ভ্রমণের লক্ষ্য হিসেবে রাখুন",
+    split: "বন্ধুদের সাথে ভাগ করুন",
     tripGoal: "{x} ভ্রমণ",
     tripGoalNone: "আমার ভ্রমণ",
     amount: "ঋণের অংক",
@@ -756,6 +758,21 @@ export default function CalculatorsPage() {
             >
               {x.toTrip}
             </button>
+
+            <Link
+              href="/trip-split"
+              className={act + " text-center"}
+              onClick={() => {
+                try {
+                  localStorage.setItem(
+                    "myfinance-trip-draft",
+                    JSON.stringify({ name: place.trim(), count: people, budget: Math.round(trip.total) }),
+                  );
+                } catch {}
+              }}
+            >
+              {x.split}
+            </Link>
           </Answer>
         </>
       )}

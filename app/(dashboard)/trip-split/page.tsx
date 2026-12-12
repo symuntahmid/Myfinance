@@ -72,6 +72,7 @@ const TEXT = {
     back: "All trips",
     people: "{n} people",
     spent: "{a} spent",
+    settled: "All settled",
     note: "Saved on this phone only. One person can add everything and share the summary with the group.",
     day: "Day {n}",
     summaryTitle: "{t} - cost split",
@@ -131,6 +132,7 @@ const TEXT = {
     back: "সব ট্রিপ",
     people: "{n} জন",
     spent: "{a} খরচ",
+    settled: "সব মেটানো হয়েছে",
     note: "শুধু এই ফোনে সেভ থাকে। একজন সব লিখে সারাংশ গ্রুপে শেয়ার করতে পারেন।",
     day: "দিন {n}",
     summaryTitle: "{t} - খরচ ভাগ",
@@ -199,6 +201,7 @@ export default function TripSplitPage() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [tab, setTab] = useState<0 | 1>(0);
   const [creating, setCreating] = useState(false);
+  const [draft, setDraft] = useState<{ name: string; count: number; budget: number } | null>(null);
   const [editing, setEditing] = useState<TripExpense | "new" | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [said, setSaid] = useState("");
@@ -207,6 +210,21 @@ export default function TripSplitPage() {
     const load = () => setTrips(getTrips());
 
     load();
+
+    const pickDraft = () => {
+      try {
+        const raw = localStorage.getItem("myfinance-trip-draft");
+
+        if (raw) {
+          localStorage.removeItem("myfinance-trip-draft");
+          setDraft(JSON.parse(raw));
+          setCreating(true);
+        }
+      } catch {}
+    };
+
+    pickDraft();
+
     window.addEventListener(TRIP_EVENT, load);
 
     return () => window.removeEventListener(TRIP_EVENT, load);
@@ -253,6 +271,7 @@ export default function TripSplitPage() {
           <ul className="space-y-3">
             {trips.map((t) => {
               const sum = t.expenses.reduce((s, e) => s + e.amount, 0);
+              const done = t.expenses.length > 0 && transfers(standings(t)).length === 0;
 
               return (
                 <li key={t.id}>
@@ -277,6 +296,7 @@ export default function TripSplitPage() {
                       <span className="block truncate text-base font-bold">{t.name}</span>
                       <span className="block text-xs text-[var(--muted)]">
                         {fill(x.people, { n: String(t.people.length) })} · {fill(x.spent, { a: money(sum) })}
+                        {done && <b className="text-[var(--success)]"> · ✓ {x.settled}</b>}
                       </span>
                     </span>
                   </button>
@@ -291,7 +311,11 @@ export default function TripSplitPage() {
         {creating && (
           <NewTripSheet
             x={x}
-            onClose={() => setCreating(false)}
+            draft={draft}
+            onClose={() => {
+              setCreating(false);
+              setDraft(null);
+            }}
             onCreate={(name, names, budget) => {
               const t = createTrip(name, names, budget);
 
@@ -637,16 +661,20 @@ export default function TripSplitPage() {
 
 function NewTripSheet({
   x,
+  draft,
   onClose,
   onCreate,
 }: {
   x: (typeof TEXT)["en"] | (typeof TEXT)["bn"];
+  draft: { name: string; count: number; budget: number } | null;
   onClose: () => void;
   onCreate: (name: string, people: string[], budget: number) => void;
 }) {
-  const [name, setName] = useState("");
-  const [people, setPeople] = useState<string[]>(["", "", "", ""]);
-  const [budget, setBudget] = useState("");
+  const [name, setName] = useState(draft?.name ?? "");
+  const [people, setPeople] = useState<string[]>(
+    Array.from({ length: Math.min(Math.max(draft?.count ?? 4, 2), 12) }, () => ""),
+  );
+  const [budget, setBudget] = useState(draft?.budget ? String(draft.budget) : "");
 
   const ready = people.filter((p) => p.trim()).length >= 2;
 
