@@ -125,6 +125,7 @@ export default function BottomNavigation() {
     { href: "/retire", name: bn ? "অবসর" : "Retirement", icon: Sunrise },
     { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },
     { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
+    { href: "/trip-split", name: bn ? "ট্রিপ হিসাব" : "Trip split", icon: Users },
   ];
 
   const moreTiles = [
