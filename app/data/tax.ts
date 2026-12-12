@@ -69,3 +69,24 @@ export function incomeTax(income: number, group: TaxGroup, firstTime: boolean, e
     effective: income > 0 ? tax / income : 0,
   };
 }
+
+/* Money the person recorded as Income in one income year (1 Jul to 30 Jun).
+   startYear 2025 means 1 Jul 2025 to 30 Jun 2026. */
+export function recordedIncome(
+  list: { type: string; amount: number; date: string }[],
+  startYear: number,
+) {
+  const from = `${startYear}-07-01`;
+  const to = `${startYear + 1}-06-30`;
+  let total = 0;
+  let count = 0;
+
+  for (const t of list) {
+    if (t.type === "Income" && t.date >= from && t.date <= to) {
+      total += t.amount;
+      count += 1;
+    }
+  }
+
+  return { total: Math.round(total), count };
+}

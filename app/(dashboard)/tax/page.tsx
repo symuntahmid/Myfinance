@@ -6,7 +6,8 @@ import { Check, ChevronDown, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
 import { addGoal } from "@/app/data/goals";
-import { TAX_CHECKED, incomeTax, type TaxGroup } from "@/app/data/tax";
+import { getTransactions } from "@/app/data/transactions";
+import { TAX_CHECKED, incomeTax, recordedIncome, type TaxGroup } from "@/app/data/tax";
 
 const TEXT = {
   en: {
@@ -15,6 +16,13 @@ const TEXT = {
     estimate: "Your tax this year",
     income: "Your taxable income",
     incomeHint: "Use the taxable income on your salary certificate or your own records.",
+    fromApp: "Use the income you recorded",
+    lastYear: "Jul {a} – Jun {b}",
+    lastYearHint: "the year these rates are for",
+    thisYear: "This year so far",
+    thisYearHint: "Jul {a} until today",
+    entries: "{n} entries",
+    appNote: "This adds up what you saved as Income. Your taxable income can be different (some pay is exempt, and other income may not be in the app).",
     perYear: "Per year",
     perMonth: "Per month",
     group: "Who are you?",
@@ -77,6 +85,13 @@ const TEXT = {
     estimate: "এ বছর আপনার কর",
     income: "আপনার করযোগ্য আয়",
     incomeHint: "বেতনের সার্টিফিকেট বা নিজের হিসাব থেকে করযোগ্য আয় দিন।",
+    fromApp: "অ্যাপে লেখা আয় ব্যবহার করুন",
+    lastYear: "জুলাই {a} – জুন {b}",
+    lastYearHint: "এই হার যে বছরের জন্য",
+    thisYear: "এ বছর এ পর্যন্ত",
+    thisYearHint: "জুলাই {a} থেকে আজ পর্যন্ত",
+    entries: "{n}টি এন্ট্রি",
+    appNote: "আপনি যা আয় হিসেবে লিখেছেন তার যোগফল। করযোগ্য আয় আলাদা হতে পারে (বেতনের কিছু অংশ ছাড়, আর অন্য আয় অ্যাপে নাও থাকতে পারে)।",
     perYear: "বছরে",
     perMonth: "মাসে",
     group: "আপনি কে?",
@@ -161,6 +176,11 @@ export default function TaxPage() {
   const [done, setDone] = useState<number[]>([]);
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState("");
+  const [last, setLast] = useState({ total: 0, count: 0 });
+  const [now, setNow] = useState({ total: 0, count: 0 });
+
+  const today = new Date();
+  const curStart = today.getMonth() >= 6 ? today.getFullYear() : today.getFullYear() - 1;
 
   useEffect(() => {
     const load = () => {
@@ -171,7 +191,21 @@ export default function TaxPage() {
       } catch {}
     };
 
+    const loadIncome = () => {
+      const list = getTransactions();
+      const d = new Date();
+      const start = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1;
+
+      setLast(recordedIncome(list, start - 1));
+      setNow(recordedIncome(list, start));
+    };
+
     load();
+    loadIncome();
+
+    window.addEventListener("transactionsUpdated", loadIncome);
+
+    return () => window.removeEventListener("transactionsUpdated", loadIncome);
   }, []);
 
   const toggle = (i: number) => {
@@ -248,6 +282,46 @@ export default function TaxPage() {
             className={inputCls}
           />
           <p className="mt-1 text-xs text-[var(--muted)]">{x.incomeHint}</p>
+
+          {(last.total > 0 || now.total > 0) && (
+            <div className="mt-3 rounded-2xl bg-[var(--background)] p-3">
+              <p className="mb-2 text-xs font-bold">{x.fromApp}</p>
+
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  {
+                    r: last,
+                    title: fill(x.lastYear, { a: String(curStart - 1), b: String(curStart) }),
+                    hint: x.lastYearHint,
+                  },
+                  {
+                    r: now,
+                    title: x.thisYear,
+                    hint: fill(x.thisYearHint, { a: String(curStart) }),
+                  },
+                ].map((o) => (
+                  <button
+                    key={o.title}
+                    type="button"
+                    disabled={o.r.total <= 0}
+                    onClick={() => {
+                      setPer("year");
+                      setRaw(String(o.r.total));
+                    }}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 text-left active:scale-[0.98] disabled:opacity-40"
+                  >
+                    <span className="block text-xs font-bold">{o.title}</span>
+                    <span className="block text-base font-bold [font-variant-numeric:tabular-nums]">{formatCurrency(o.r.total)}</span>
+                    <span className="block text-[11px] text-[var(--muted)]">
+                      {fill(x.entries, { n: String(o.r.count) })} · {o.hint}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <p className="mt-2 text-[11px] text-[var(--muted)]">{x.appNote}</p>
+            </div>
+          )}
         </div>
 
         <div>
