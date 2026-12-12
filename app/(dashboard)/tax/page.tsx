@@ -6,26 +6,37 @@ import { Check, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
-import { addGoal } from "@/app/data/goals";
+import {
+  addCustomReminder,
+  getCustomReminders,
+} from "@/app/data/customReminders";
 import { getTransactions } from "@/app/data/transactions";
-import { TAX_CHECKED, incomeTax, recordedIncome, type TaxGroup } from "@/app/data/tax";
+import {
+  TAX_CHECKED,
+  incomeTax,
+  recordedIncome,
+  type TaxGroup,
+} from "@/app/data/tax";
 
 const TEXT = {
   en: {
     title: "Tax and e-TIN",
     sub: "Know your tax before you file",
     summaryTitle: "Your return summary",
-    summaryBody: "Income, what you own and what you owe, ready to copy or share.",
+    summaryBody:
+      "Income, what you own and what you owe, ready to copy or share.",
     estimate: "Your tax this year",
     income: "Your taxable income",
-    incomeHint: "Use the taxable income on your salary certificate or your own records.",
+    incomeHint:
+      "Use the taxable income on your salary certificate or your own records.",
     fromApp: "Use the income you recorded",
     lastYear: "Jul {a} – Jun {b}",
     lastYearHint: "the year these rates are for",
     thisYear: "This year so far",
     thisYearHint: "Jul {a} until today",
     entries: "{n} entries",
-    appNote: "This adds up what you saved as Income. Your taxable income can be different (some pay is exempt, and other income may not be in the app).",
+    appNote:
+      "This adds up what you saved as Income. Your taxable income can be different (some pay is exempt, and other income may not be in the app).",
     perYear: "Per year",
     perMonth: "Per month",
     group: "Who are you?",
@@ -43,10 +54,20 @@ const TEXT = {
     how: "How it is worked out",
     freePart: "First {a}",
     zero: "No tax",
-    saveGoal: "Save for this tax",
-    saved: "Added to your goals.",
-    goalName: "Income tax",
-    perMonthSave: "Save {a} a month until {d}",
+    saveGoal: "Remind me",
+    saved:
+      "Reminders added. They show in the bell on your Home page when the day is near.",
+    savedAlready: "You already have these reminders.",
+    remindWhat: "We will remind you to:",
+    remindList: [
+      "Set money aside for tax, on the 1st of each month",
+      "Get your papers ready, on 16 November",
+      "File your return, on 30 November (check NBR for the real date)",
+    ],
+    remMonthly: "Set aside {a} for income tax",
+    remPapers: "Get your tax papers ready",
+    remFile: "Income tax return: check the last date on NBR",
+    perMonthSave: "About {a} a month until {d}",
     needTitle: "Do I need an e-TIN?",
     need: [
       "Most people who file a return need one. It is free.",
@@ -79,8 +100,10 @@ const TEXT = {
     dueTitle: "Return date",
     due: "The usual last date is 30 November. NBR has moved it before (last year to 31 January), so check the date on the NBR site. Late returns pay 2% interest a month.",
     file: "Open NBR tax return site",
-    sources: "These rates are for tax year 2026-27 (income from 1 Jul 2025 to 30 Jun 2026). Checked on {d} from published summaries, not from NBR's own text. Check with NBR or a tax lawyer before you file.",
-    notIncluded: "Not included: tax rebates for savings and investment, and special cases.",
+    sources:
+      "These rates are for tax year 2026-27 (income from 1 Jul 2025 to 30 Jun 2026). Checked on {d} from published summaries, not from NBR's own text. Check with NBR or a tax lawyer before you file.",
+    notIncluded:
+      "Not included: tax rebates for savings and investment, and special cases.",
   },
   bn: {
     title: "কর ও ই-টিআইএন",
@@ -96,7 +119,8 @@ const TEXT = {
     thisYear: "এ বছর এ পর্যন্ত",
     thisYearHint: "জুলাই {a} থেকে আজ পর্যন্ত",
     entries: "{n}টি এন্ট্রি",
-    appNote: "আপনি যা আয় হিসেবে লিখেছেন তার যোগফল। করযোগ্য আয় আলাদা হতে পারে (বেতনের কিছু অংশ ছাড়, আর অন্য আয় অ্যাপে নাও থাকতে পারে)।",
+    appNote:
+      "আপনি যা আয় হিসেবে লিখেছেন তার যোগফল। করযোগ্য আয় আলাদা হতে পারে (বেতনের কিছু অংশ ছাড়, আর অন্য আয় অ্যাপে নাও থাকতে পারে)।",
     perYear: "বছরে",
     perMonth: "মাসে",
     group: "আপনি কে?",
@@ -114,10 +138,19 @@ const TEXT = {
     how: "কীভাবে হিসাব হলো",
     freePart: "প্রথম {a}",
     zero: "কর নেই",
-    saveGoal: "এই করের জন্য জমান",
-    saved: "আপনার লক্ষ্যে যোগ হয়েছে।",
-    goalName: "আয়কর",
-    perMonthSave: "{d} পর্যন্ত মাসে {a} জমান",
+    saveGoal: "আমাকে মনে করিয়ে দিন",
+    saved: "রিমাইন্ডার যোগ হয়েছে। দিন ঘনিয়ে এলে হোম পাতার ঘণ্টায় দেখবেন।",
+    savedAlready: "এই রিমাইন্ডারগুলো আপনার আগেই আছে।",
+    remindWhat: "আমরা মনে করিয়ে দেব:",
+    remindList: [
+      "প্রতি মাসের ১ তারিখে করের জন্য টাকা আলাদা রাখতে",
+      "১৬ নভেম্বর কাগজপত্র তৈরি রাখতে",
+      "৩০ নভেম্বর রিটার্ন দিতে (আসল তারিখ এনবিআরে দেখে নিন)",
+    ],
+    remMonthly: "আয়করের জন্য {a} আলাদা রাখুন",
+    remPapers: "কর রিটার্নের কাগজপত্র তৈরি রাখুন",
+    remFile: "আয়কর রিটার্ন: এনবিআরে শেষ তারিখ দেখে নিন",
+    perMonthSave: "{d} পর্যন্ত মাসে প্রায় {a}",
     needTitle: "আমার কি ই-টিআইএন লাগবে?",
     need: [
       "রিটার্ন দেন এমন বেশিরভাগ মানুষের লাগে। এটা বিনামূল্যে।",
@@ -150,12 +183,14 @@ const TEXT = {
     dueTitle: "রিটার্নের তারিখ",
     due: "সাধারণ শেষ তারিখ ৩০ নভেম্বর। এনবিআর আগেও তারিখ বাড়িয়েছে (গত বছর ৩১ জানুয়ারি পর্যন্ত), তাই এনবিআরের সাইটে তারিখ দেখে নিন। দেরিতে দিলে মাসে ২% সুদ।",
     file: "এনবিআরের রিটার্ন সাইট খুলুন",
-    sources: "এই হার ২০২৬-২৭ কর বছরের (১ জুলাই ২০২৫ থেকে ৩০ জুন ২০২৬ এর আয়)। {d} তারিখে প্রকাশিত সারসংক্ষেপ থেকে দেখা, এনবিআরের নিজস্ব পাঠ থেকে নয়। রিটার্ন দেওয়ার আগে এনবিআর বা কর আইনজীবীর কাছে মিলিয়ে নিন।",
+    sources:
+      "এই হার ২০২৬-২৭ কর বছরের (১ জুলাই ২০২৫ থেকে ৩০ জুন ২০২৬ এর আয়)। {d} তারিখে প্রকাশিত সারসংক্ষেপ থেকে দেখা, এনবিআরের নিজস্ব পাঠ থেকে নয়। রিটার্ন দেওয়ার আগে এনবিআর বা কর আইনজীবীর কাছে মিলিয়ে নিন।",
     notIncluded: "ধরা হয়নি: সঞ্চয় ও বিনিয়োগের কর রেয়াত এবং বিশেষ ক্ষেত্র।",
   },
 };
 
-const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+const fill = (s: string, v: Record<string, string>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
 const KEY = "myfinance-tax-checklist";
 const NBR = "https://incometax.gov.bd";
 
@@ -164,7 +199,10 @@ const inputCls =
   "w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-base font-semibold text-[var(--foreground)] outline-none focus:border-[var(--primary)]";
 
 function nextNov30(now = new Date()) {
-  const y = now.getMonth() > 10 || (now.getMonth() === 10 && now.getDate() > 30) ? now.getFullYear() + 1 : now.getFullYear();
+  const y =
+    now.getMonth() > 10 || (now.getMonth() === 10 && now.getDate() > 30)
+      ? now.getFullYear() + 1
+      : now.getFullYear();
 
   return new Date(y, 10, 30);
 }
@@ -185,7 +223,8 @@ export default function TaxPage() {
   const [now, setNow] = useState({ total: 0, count: 0 });
 
   const today = new Date();
-  const curStart = today.getMonth() >= 6 ? today.getFullYear() : today.getFullYear() - 1;
+  const curStart =
+    today.getMonth() >= 6 ? today.getFullYear() : today.getFullYear() - 1;
 
   useEffect(() => {
     const load = () => {
@@ -228,9 +267,15 @@ export default function TaxPage() {
   const r = incomeTax(yearly, group, first);
 
   const due = nextNov30();
-  const dueText = due.toLocaleDateString(bn ? "bn-BD-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const dueText = due.toLocaleDateString(bn ? "bn-BD-u-nu-latn" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
   const monthsLeft = Math.max(
-    (due.getFullYear() - new Date().getFullYear()) * 12 + due.getMonth() - new Date().getMonth(),
+    (due.getFullYear() - new Date().getFullYear()) * 12 +
+      due.getMonth() -
+      new Date().getMonth(),
     1,
   );
   const monthly = Math.ceil(r.tax / monthsLeft);
@@ -246,13 +291,20 @@ export default function TaxPage() {
         href="/tax/summary"
         className="flex items-center gap-3 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4 active:scale-[0.99]"
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl" style={{ background: "color-mix(in srgb, var(--gold) 16%, var(--card))" }}>
+        <span
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl"
+          style={{
+            background: "color-mix(in srgb, var(--gold) 16%, var(--card))",
+          }}
+        >
           🧾
         </span>
 
         <span className="min-w-0 flex-1">
           <b className="block text-base">{x.summaryTitle}</b>
-          <span className="block text-xs text-[var(--muted)]">{x.summaryBody}</span>
+          <span className="block text-xs text-[var(--muted)]">
+            {x.summaryBody}
+          </span>
         </span>
 
         <ChevronRight size={18} className="text-[var(--muted)]" />
@@ -261,7 +313,9 @@ export default function TaxPage() {
       {/* estimate */}
       <section className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
         <p className="text-sm opacity-80">{x.estimate}</p>
-        <p className="mt-1 text-4xl font-bold [font-variant-numeric:tabular-nums]">{formatCurrency(r.tax)}</p>
+        <p className="mt-1 text-4xl font-bold [font-variant-numeric:tabular-nums]">
+          {formatCurrency(r.tax)}
+        </p>
 
         {yearly > 0 && r.tax > 0 && (
           <p className="mt-1 text-sm opacity-85">
@@ -270,9 +324,13 @@ export default function TaxPage() {
           </p>
         )}
 
-        {yearly > 0 && r.tax === 0 && <p className="mt-1 text-sm opacity-85">{x.nothing}</p>}
+        {yearly > 0 && r.tax === 0 && (
+          <p className="mt-1 text-sm opacity-85">{x.nothing}</p>
+        )}
 
-        <p className="mt-3 inline-block rounded-full bg-white/10 px-3 py-1 text-xs">{fill(x.free, { a: formatCurrency(r.limit) })}</p>
+        <p className="mt-3 inline-block rounded-full bg-white/10 px-3 py-1 text-xs">
+          {fill(x.free, { a: formatCurrency(r.limit) })}
+        </p>
       </section>
 
       {/* inputs */}
@@ -312,7 +370,10 @@ export default function TaxPage() {
                 {[
                   {
                     r: last,
-                    title: fill(x.lastYear, { a: String(curStart - 1), b: String(curStart) }),
+                    title: fill(x.lastYear, {
+                      a: String(curStart - 1),
+                      b: String(curStart),
+                    }),
                     hint: x.lastYearHint,
                   },
                   {
@@ -332,7 +393,9 @@ export default function TaxPage() {
                     className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 text-left active:scale-[0.98] disabled:opacity-40"
                   >
                     <span className="block text-xs font-bold">{o.title}</span>
-                    <span className="block text-base font-bold [font-variant-numeric:tabular-nums]">{formatCurrency(o.r.total)}</span>
+                    <span className="block text-base font-bold [font-variant-numeric:tabular-nums]">
+                      {formatCurrency(o.r.total)}
+                    </span>
                     <span className="block text-[11px] text-[var(--muted)]">
                       {fill(x.entries, { n: String(o.r.count) })} · {o.hint}
                     </span>
@@ -340,7 +403,9 @@ export default function TaxPage() {
                 ))}
               </div>
 
-              <p className="mt-2 text-[11px] text-[var(--muted)]">{x.appNote}</p>
+              <p className="mt-2 text-[11px] text-[var(--muted)]">
+                {x.appNote}
+              </p>
             </div>
           )}
         </div>
@@ -367,7 +432,12 @@ export default function TaxPage() {
         </div>
 
         <label className="flex items-center gap-3 text-sm font-semibold">
-          <input type="checkbox" checked={first} onChange={(e) => setFirst(e.target.checked)} className="h-5 w-5 accent-[var(--primary)]" />
+          <input
+            type="checkbox"
+            checked={first}
+            onChange={(e) => setFirst(e.target.checked)}
+            className="h-5 w-5 accent-[var(--primary)]"
+          />
           {x.first}
         </label>
       </section>
@@ -386,7 +456,8 @@ export default function TaxPage() {
             {r.parts.map((p, i) => (
               <li key={i} className="flex justify-between gap-3 py-2">
                 <span>
-                  {formatCurrency(Math.round(p.amount))} × {Math.round(p.rate * 100)}%
+                  {formatCurrency(Math.round(p.amount))} ×{" "}
+                  {Math.round(p.rate * 100)}%
                 </span>
                 <b>{formatCurrency(Math.round(p.tax))}</b>
               </li>
@@ -396,22 +467,59 @@ export default function TaxPage() {
           {r.tax > 0 && (
             <div className="mt-3 space-y-2">
               <p className="rounded-2xl bg-[var(--gold-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary)]">
-                {fill(x.perMonthSave, { a: formatCurrency(monthly), d: dueText })}
+                {fill(x.perMonthSave, {
+                  a: formatCurrency(monthly),
+                  d: dueText,
+                })}
               </p>
+
+              <div className="rounded-2xl bg-[var(--background)] px-4 py-3 text-sm">
+                <p className="mb-1 font-semibold">{x.remindWhat}</p>
+
+                <ul className="space-y-1 text-[var(--muted)]">
+                  {x.remindList.map((t) => (
+                    <li key={t} className="flex gap-2">
+                      <Check
+                        size={14}
+                        className="mt-1 shrink-0 text-[var(--success)]"
+                      />
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
               <button
                 type="button"
                 onClick={() => {
-      addGoal({
-        id: `tax-${Date.now()}`,
-        title: x.goalName,
-        emoji: "🧾",
-        targetAmount: r.tax,
-        savedAmount: 0,
-        targetDate: `${due.getFullYear()}-11-30`,
-        createdAt: new Date().toISOString().slice(0, 10),
-      });
-      setSaid(x.saved);
+                  const y = due.getFullYear();
+                  const t = new Date();
+                  const nm = new Date(t.getFullYear(), t.getMonth() + 1, 1);
+                  const first = `${nm.getFullYear()}-${String(nm.getMonth() + 1).padStart(2, "0")}-01`;
+
+                  const wanted = [
+                    {
+                      title: fill(x.remMonthly, { a: formatCurrency(monthly) }),
+                      date: first,
+                      repeat: "monthly" as const,
+                    },
+                    {
+                      title: x.remPapers,
+                      date: `${y}-11-16`,
+                      repeat: "yearly" as const,
+                    },
+                    {
+                      title: x.remFile,
+                      date: `${y}-11-30`,
+                      repeat: "yearly" as const,
+                    },
+                  ];
+
+                  const have = getCustomReminders().map((c) => c.title);
+                  const fresh = wanted.filter((w) => !have.includes(w.title));
+
+                  fresh.forEach((w) => addCustomReminder(w));
+                  setSaid(fresh.length ? x.saved : x.savedAlready);
                 }}
                 className="w-full rounded-2xl bg-[var(--primary)] px-5 py-3 text-base font-bold text-white active:scale-[0.98]"
               >
@@ -421,7 +529,10 @@ export default function TaxPage() {
           )}
 
           {said && (
-            <p role="status" className="mt-2 text-sm font-semibold text-[var(--success)]">
+            <p
+              role="status"
+              className="mt-2 text-sm font-semibold text-[var(--success)]"
+            >
               ✓ {said}
             </p>
           )}
@@ -437,7 +548,10 @@ export default function TaxPage() {
         <ul className="mt-2 space-y-1.5 text-sm">
           {x.need.map((t) => (
             <li key={t} className="flex gap-2">
-              <Check size={16} className="mt-0.5 shrink-0 text-[var(--success)]" />
+              <Check
+                size={16}
+                className="mt-0.5 shrink-0 text-[var(--success)]"
+              />
               {t}
             </li>
           ))}
@@ -490,15 +604,25 @@ export default function TaxPage() {
 
             return (
               <li key={t}>
-                <button type="button" onClick={() => toggle(i)} className="flex w-full items-center gap-3 py-1.5 text-left text-sm">
+                <button
+                  type="button"
+                  onClick={() => toggle(i)}
+                  className="flex w-full items-center gap-3 py-1.5 text-left text-sm"
+                >
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                      on ? "border-[var(--primary)] bg-[var(--primary)] text-white" : "border-[var(--border)]"
+                      on
+                        ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                        : "border-[var(--border)]"
                     }`}
                   >
                     {on && <Check size={14} />}
                   </span>
-                  <span className={on ? "text-[var(--muted)] line-through" : ""}>{t}</span>
+                  <span
+                    className={on ? "text-[var(--muted)] line-through" : ""}
+                  >
+                    {t}
+                  </span>
                 </button>
               </li>
             );
@@ -523,7 +647,9 @@ export default function TaxPage() {
         </a>
       </section>
 
-      <p className="px-1 text-center text-[11px] text-[var(--muted)]">{fill(x.sources, { d: TAX_CHECKED })}</p>
+      <p className="px-1 text-center text-[11px] text-[var(--muted)]">
+        {fill(x.sources, { d: TAX_CHECKED })}
+      </p>
     </div>
   );
 }

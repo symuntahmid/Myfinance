@@ -6,6 +6,8 @@ import {
   useState,
 } from "react";
 
+import { createPortal } from "react-dom";
+
 import {
   Bell,
   CheckCheck,
@@ -47,6 +49,9 @@ export default function NotificationBell({ onDark = false }: { onDark?: boolean 
   const containerRef =
     useRef<HTMLDivElement>(null);
 
+  const panelRef =
+    useRef<HTMLDivElement>(null);
+
 
 
 
@@ -75,12 +80,22 @@ export default function NotificationBell({ onDark = false }: { onDark?: boolean 
       refreshNotifications
     );
 
+    window.addEventListener(
+      "remindersUpdated",
+      refreshNotifications
+    );
+
 
 
     return()=>{
 
       window.removeEventListener(
         "transactionsUpdated",
+        refreshNotifications
+      );
+
+      window.removeEventListener(
+        "remindersUpdated",
         refreshNotifications
       );
 
@@ -106,6 +121,9 @@ export default function NotificationBell({ onDark = false }: { onDark?: boolean 
       if(
         containerRef.current &&
         !containerRef.current.contains(
+          e.target as Node
+        ) &&
+        !panelRef.current?.contains(
           e.target as Node
         )
       ){
@@ -179,26 +197,6 @@ if(next){
 
 refreshNotifications();
 
-
-
-const latest =
-getReminderNotifications();
-
-
-
-if(latest.length){
-
-markAllNotificationsRead(
-latest.map(
-(n)=>n.id
-)
-);
-
-
-setNotifications([]);
-
-}
-
 }
 
 
@@ -257,14 +255,16 @@ ring-[var(--card)]
 
 {open && (
 
+createPortal(
 <div
+ref={panelRef}
 
 className="
-absolute
-right-0
-z-50
-mt-4
-w-96
+fixed
+right-4
+top-20
+z-[1000]
+w-[min(24rem,calc(100vw-2rem))]
 overflow-hidden
 rounded-[28px]
 border
@@ -580,7 +580,7 @@ text-[var(--muted)]
 
 
 </div>
-
+,document.body)
 
 )}
 

@@ -4,7 +4,10 @@ import {
   Transaction,
 } from "@/app/data/transactions";
 
-import { sendBrowserNotification } from "@/app/services/browserNotification";
+import { isNotificationRead, sendBrowserNotification } from "@/app/services/browserNotification";
+import { getCustomReminders, getDueReminders } from "@/app/data/customReminders";
+import { getSettings } from "@/app/data/settings";
+import { todayLocal } from "@/app/utils/date";
 
 /* -------------------------------- */
 /* Helpers                          */
@@ -208,5 +211,30 @@ export function getReminderNotifications() {
     }
   });
 
-  return notifications;
+  /* Reminders the person made (tax, a DPS deposit, a family event...) */
+  const bn = getSettings().language === "bn";
+
+  getDueReminders(getCustomReminders(), todayLocal(today), 3).forEach((r) => {
+    const message =
+      r.daysLeft === 0
+        ? bn
+          ? "আজ"
+          : "Today"
+        : bn
+          ? `আর ${r.daysLeft} দিন`
+          : r.daysLeft === 1
+            ? "Tomorrow"
+            : `In ${r.daysLeft} days`;
+
+    notifications.push({
+      id: `custom-${r.id}`,
+      title: r.title,
+      message,
+      date: todayLocal(today),
+    });
+
+    sendBrowserNotification(`custom-${r.id}-${todayLocal(today)}`, r.title, message);
+  });
+
+  return notifications.filter((n) => !isNotificationRead(n.id));
 }
