@@ -1,0 +1,434 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Check, ChevronDown, ExternalLink } from "lucide-react";
+
+import { useLanguage } from "@/app/context/LanguageContext";
+import { formatCurrency } from "@/app/utils/currency";
+import { addGoal } from "@/app/data/goals";
+import { TAX_CHECKED, incomeTax, type TaxGroup } from "@/app/data/tax";
+
+const TEXT = {
+  en: {
+    title: "Tax and e-TIN",
+    sub: "Know your tax before you file",
+    estimate: "Your tax this year",
+    income: "Your taxable income",
+    incomeHint: "Use the taxable income on your salary certificate or your own records.",
+    perYear: "Per year",
+    perMonth: "Per month",
+    group: "Who are you?",
+    groups: {
+      general: "General",
+      woman65: "Woman or 65+",
+      disabled: "Person with disability",
+      fighter: "Freedom fighter",
+    } as Record<TaxGroup, string>,
+    first: "This is my first year paying tax",
+    free: "Tax-free up to {a}",
+    nothing: "No tax to pay at this income. You may still need an e-TIN.",
+    minNote: "Minimum tax applied",
+    effective: "{p}% of your income",
+    how: "How it is worked out",
+    freePart: "First {a}",
+    zero: "No tax",
+    saveGoal: "Save for this tax",
+    saved: "Added to your goals.",
+    goalName: "Income tax",
+    perMonthSave: "Save {a} a month until {d}",
+    needTitle: "Do I need an e-TIN?",
+    need: [
+      "Most people who file a return need one. It is free.",
+      "Many banks, loans, visas, plots and company licences ask for it.",
+      "It is a good idea to get one even if your income is under the limit.",
+    ],
+    stepsTitle: "Get your e-TIN online",
+    steps: [
+      "Open the NBR website and tap Registration.",
+      "Enter your mobile number, email and a password.",
+      "Type the SMS code to activate.",
+      "Choose Individual and New registration.",
+      "Fill in your job or income source, NID and address.",
+      "Save your e-TIN certificate as a PDF.",
+    ],
+    have: "Keep ready: mobile number, email, NID. It costs nothing.",
+    open: "Open NBR e-TIN page",
+    listTitle: "Before you file your return",
+    list: [
+      "e-TIN certificate",
+      "NID",
+      "Salary certificate or proof of income",
+      "Bank statements for the year",
+      "List of what you own (land, flat, car, savings)",
+      "List of loans you owe",
+      "Proof of DPS, savings certificates, insurance",
+      "Tax already cut (TDS) papers",
+    ],
+    listNote: "A usual list. The form may ask for more.",
+    dueTitle: "Return date",
+    due: "The usual last date is 30 November. NBR has moved it before (last year to 31 January), so check the date on the NBR site. Late returns pay 2% interest a month.",
+    file: "Open NBR tax return site",
+    sources: "These rates are for tax year 2026-27 (income from 1 Jul 2025 to 30 Jun 2026). Checked on {d} from published summaries, not from NBR's own text. Check with NBR or a tax lawyer before you file.",
+    notIncluded: "Not included: tax rebates for savings and investment, and special cases.",
+  },
+  bn: {
+    title: "কর ও ই-টিআইএন",
+    sub: "রিটার্ন দেওয়ার আগে নিজের কর জানুন",
+    estimate: "এ বছর আপনার কর",
+    income: "আপনার করযোগ্য আয়",
+    incomeHint: "বেতনের সার্টিফিকেট বা নিজের হিসাব থেকে করযোগ্য আয় দিন।",
+    perYear: "বছরে",
+    perMonth: "মাসে",
+    group: "আপনি কে?",
+    groups: {
+      general: "সাধারণ",
+      woman65: "নারী বা ৬৫+",
+      disabled: "প্রতিবন্ধী ব্যক্তি",
+      fighter: "মুক্তিযোদ্ধা",
+    } as Record<TaxGroup, string>,
+    first: "এটা আমার প্রথম কর দেওয়ার বছর",
+    free: "{a} পর্যন্ত কর নেই",
+    nothing: "এই আয়ে কোনো কর নেই। তবু ই-টিআইএন লাগতে পারে।",
+    minNote: "ন্যূনতম কর ধরা হয়েছে",
+    effective: "আয়ের {p}%",
+    how: "কীভাবে হিসাব হলো",
+    freePart: "প্রথম {a}",
+    zero: "কর নেই",
+    saveGoal: "এই করের জন্য জমান",
+    saved: "আপনার লক্ষ্যে যোগ হয়েছে।",
+    goalName: "আয়কর",
+    perMonthSave: "{d} পর্যন্ত মাসে {a} জমান",
+    needTitle: "আমার কি ই-টিআইএন লাগবে?",
+    need: [
+      "রিটার্ন দেন এমন বেশিরভাগ মানুষের লাগে। এটা বিনামূল্যে।",
+      "অনেক ব্যাংক, ঋণ, ভিসা, জমি ও ট্রেড লাইসেন্সে এটা চায়।",
+      "আয় সীমার নিচে হলেও একটি করে রাখা ভালো।",
+    ],
+    stepsTitle: "অনলাইনে ই-টিআইএন নিন",
+    steps: [
+      "এনবিআর ওয়েবসাইট খুলে Registration চাপুন।",
+      "মোবাইল নম্বর, ইমেইল ও পাসওয়ার্ড দিন।",
+      "এসএমএসে আসা কোড লিখে চালু করুন।",
+      "Individual ও New registration বাছুন।",
+      "পেশা বা আয়ের উৎস, এনআইডি ও ঠিকানা দিন।",
+      "ই-টিআইএন সার্টিফিকেট পিডিএফ করে রাখুন।",
+    ],
+    have: "হাতে রাখুন: মোবাইল নম্বর, ইমেইল, এনআইডি। কোনো খরচ নেই।",
+    open: "এনবিআরের ই-টিআইএন পাতা খুলুন",
+    listTitle: "রিটার্ন দেওয়ার আগে",
+    list: [
+      "ই-টিআইএন সার্টিফিকেট",
+      "এনআইডি",
+      "বেতনের সার্টিফিকেট বা আয়ের প্রমাণ",
+      "বছরের ব্যাংক স্টেটমেন্ট",
+      "আপনার সম্পদের তালিকা (জমি, ফ্ল্যাট, গাড়ি, সঞ্চয়)",
+      "আপনার ঋণের তালিকা",
+      "ডিপিএস, সঞ্চয়পত্র, বীমার প্রমাণ",
+      "আগে কাটা কর (টিডিএস) এর কাগজ",
+    ],
+    listNote: "সাধারণ তালিকা। ফর্মে আরও চাইতে পারে।",
+    dueTitle: "রিটার্নের তারিখ",
+    due: "সাধারণ শেষ তারিখ ৩০ নভেম্বর। এনবিআর আগেও তারিখ বাড়িয়েছে (গত বছর ৩১ জানুয়ারি পর্যন্ত), তাই এনবিআরের সাইটে তারিখ দেখে নিন। দেরিতে দিলে মাসে ২% সুদ।",
+    file: "এনবিআরের রিটার্ন সাইট খুলুন",
+    sources: "এই হার ২০২৬-২৭ কর বছরের (১ জুলাই ২০২৫ থেকে ৩০ জুন ২০২৬ এর আয়)। {d} তারিখে প্রকাশিত সারসংক্ষেপ থেকে দেখা, এনবিআরের নিজস্ব পাঠ থেকে নয়। রিটার্ন দেওয়ার আগে এনবিআর বা কর আইনজীবীর কাছে মিলিয়ে নিন।",
+    notIncluded: "ধরা হয়নি: সঞ্চয় ও বিনিয়োগের কর রেয়াত এবং বিশেষ ক্ষেত্র।",
+  },
+};
+
+const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+const KEY = "myfinance-tax-checklist";
+const NBR = "https://incometax.gov.bd";
+
+const card = "rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4";
+const inputCls =
+  "w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-base font-semibold text-[var(--foreground)] outline-none focus:border-[var(--primary)]";
+
+function nextNov30(now = new Date()) {
+  const y = now.getMonth() > 10 || (now.getMonth() === 10 && now.getDate() > 30) ? now.getFullYear() + 1 : now.getFullYear();
+
+  return new Date(y, 10, 30);
+}
+
+export default function TaxPage() {
+  const { language } = useLanguage();
+  const bn = language === "bn";
+  const x = bn ? TEXT.bn : TEXT.en;
+
+  const [raw, setRaw] = useState("");
+  const [per, setPer] = useState<"year" | "month">("year");
+  const [group, setGroup] = useState<TaxGroup>("general");
+  const [first, setFirst] = useState(false);
+  const [done, setDone] = useState<number[]>([]);
+  const [open, setOpen] = useState(false);
+  const [said, setSaid] = useState("");
+
+  useEffect(() => {
+    const load = () => {
+      try {
+        const v = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+        if (Array.isArray(v)) setDone(v);
+      } catch {}
+    };
+
+    load();
+  }, []);
+
+  const toggle = (i: number) => {
+    const next = done.includes(i) ? done.filter((d) => d !== i) : [...done, i];
+
+    setDone(next);
+
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next));
+    } catch {}
+  };
+
+  const amount = Number(raw) || 0;
+  const yearly = per === "month" ? amount * 12 : amount;
+  const r = incomeTax(yearly, group, first);
+
+  const due = nextNov30();
+  const dueText = due.toLocaleDateString(bn ? "bn-BD-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const monthsLeft = Math.max(
+    (due.getFullYear() - new Date().getFullYear()) * 12 + due.getMonth() - new Date().getMonth(),
+    1,
+  );
+  const monthly = Math.ceil(r.tax / monthsLeft);
+
+  return (
+    <div className="space-y-4 pb-24">
+      <div>
+        <h1 className="text-xl font-bold">{x.title}</h1>
+        <p className="text-sm text-[var(--muted)]">{x.sub}</p>
+      </div>
+
+      {/* estimate */}
+      <section className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
+        <p className="text-sm opacity-80">{x.estimate}</p>
+        <p className="mt-1 text-4xl font-bold [font-variant-numeric:tabular-nums]">{formatCurrency(r.tax)}</p>
+
+        {yearly > 0 && r.tax > 0 && (
+          <p className="mt-1 text-sm opacity-85">
+            {fill(x.effective, { p: (r.effective * 100).toFixed(1) })}
+            {r.minimumApplied ? ` · ${x.minNote}` : ""}
+          </p>
+        )}
+
+        {yearly > 0 && r.tax === 0 && <p className="mt-1 text-sm opacity-85">{x.nothing}</p>}
+
+        <p className="mt-3 inline-block rounded-full bg-white/10 px-3 py-1 text-xs">{fill(x.free, { a: formatCurrency(r.limit) })}</p>
+      </section>
+
+      {/* inputs */}
+      <section className={card + " space-y-4"}>
+        <div>
+          <div className="mb-1 flex items-center justify-between">
+            <span className="text-sm font-semibold">{x.income}</span>
+
+            <span className="flex rounded-full bg-[var(--background)] p-0.5 text-xs font-bold">
+              {(["year", "month"] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setPer(p)}
+                  className={`rounded-full px-3 py-1 ${per === p ? "bg-[var(--primary)] text-white" : "text-[var(--muted)]"}`}
+                >
+                  {p === "year" ? x.perYear : x.perMonth}
+                </button>
+              ))}
+            </span>
+          </div>
+
+          <input
+            inputMode="numeric"
+            value={raw}
+            onChange={(e) => setRaw(e.target.value.replace(/[^\d]/g, ""))}
+            placeholder="৳"
+            className={inputCls}
+          />
+          <p className="mt-1 text-xs text-[var(--muted)]">{x.incomeHint}</p>
+        </div>
+
+        <div>
+          <p className="mb-2 text-sm font-semibold">{x.group}</p>
+
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(x.groups) as TaxGroup[]).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => setGroup(g)}
+                className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${
+                  group === g
+                    ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                    : "border-[var(--border)] text-[var(--foreground)]"
+                }`}
+              >
+                {x.groups[g]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="flex items-center gap-3 text-sm font-semibold">
+          <input type="checkbox" checked={first} onChange={(e) => setFirst(e.target.checked)} className="h-5 w-5 accent-[var(--primary)]" />
+          {x.first}
+        </label>
+      </section>
+
+      {/* breakdown */}
+      {yearly > 0 && (
+        <section className={card}>
+          <p className="mb-2 text-sm font-bold">{x.how}</p>
+
+          <ul className="divide-y divide-[var(--border)] text-sm [font-variant-numeric:tabular-nums]">
+            <li className="flex justify-between py-2">
+              <span>{fill(x.freePart, { a: formatCurrency(r.limit) })}</span>
+              <span className="text-[var(--muted)]">{x.zero}</span>
+            </li>
+
+            {r.parts.map((p, i) => (
+              <li key={i} className="flex justify-between gap-3 py-2">
+                <span>
+                  {formatCurrency(Math.round(p.amount))} × {Math.round(p.rate * 100)}%
+                </span>
+                <b>{formatCurrency(Math.round(p.tax))}</b>
+              </li>
+            ))}
+          </ul>
+
+          {r.tax > 0 && (
+            <div className="mt-3 space-y-2">
+              <p className="rounded-2xl bg-[var(--gold-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary)]">
+                {fill(x.perMonthSave, { a: formatCurrency(monthly), d: dueText })}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+      addGoal({
+        id: `tax-${Date.now()}`,
+        title: x.goalName,
+        emoji: "🧾",
+        targetAmount: r.tax,
+        savedAmount: 0,
+        targetDate: `${due.getFullYear()}-11-30`,
+        createdAt: new Date().toISOString().slice(0, 10),
+      });
+      setSaid(x.saved);
+                }}
+                className="w-full rounded-2xl bg-[var(--primary)] px-5 py-3 text-base font-bold text-white active:scale-[0.98]"
+              >
+                {x.saveGoal}
+              </button>
+            </div>
+          )}
+
+          {said && (
+            <p role="status" className="mt-2 text-sm font-semibold text-[var(--success)]">
+              ✓ {said}
+            </p>
+          )}
+
+          <p className="mt-3 text-xs text-[var(--muted)]">{x.notIncluded}</p>
+        </section>
+      )}
+
+      {/* e-TIN */}
+      <section className={card}>
+        <p className="text-base font-bold">{x.needTitle}</p>
+
+        <ul className="mt-2 space-y-1.5 text-sm">
+          {x.need.map((t) => (
+            <li key={t} className="flex gap-2">
+              <Check size={16} className="mt-0.5 shrink-0 text-[var(--success)]" />
+              {t}
+            </li>
+          ))}
+        </ul>
+
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          className="mt-3 flex w-full items-center justify-between rounded-2xl bg-[var(--background)] px-4 py-3 text-sm font-bold"
+        >
+          {x.stepsTitle}
+          <ChevronDown size={18} className={open ? "rotate-180" : ""} />
+        </button>
+
+        {open && (
+          <div className="mt-3 space-y-3">
+            <ol className="space-y-2 text-sm">
+              {x.steps.map((s, i) => (
+                <li key={s} className="flex gap-3">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-xs font-bold text-white">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5">{s}</span>
+                </li>
+              ))}
+            </ol>
+
+            <p className="text-xs text-[var(--muted)]">{x.have}</p>
+
+            <a
+              href={NBR}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 rounded-2xl border border-[var(--primary)] px-4 py-3 text-sm font-bold text-[var(--primary)]"
+            >
+              {x.open} <ExternalLink size={15} />
+            </a>
+          </div>
+        )}
+      </section>
+
+      {/* checklist */}
+      <section className={card}>
+        <p className="text-base font-bold">{x.listTitle}</p>
+
+        <ul className="mt-2 space-y-1">
+          {x.list.map((t, i) => {
+            const on = done.includes(i);
+
+            return (
+              <li key={t}>
+                <button type="button" onClick={() => toggle(i)} className="flex w-full items-center gap-3 py-1.5 text-left text-sm">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                      on ? "border-[var(--primary)] bg-[var(--primary)] text-white" : "border-[var(--border)]"
+                    }`}
+                  >
+                    {on && <Check size={14} />}
+                  </span>
+                  <span className={on ? "text-[var(--muted)] line-through" : ""}>{t}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="mt-2 text-xs text-[var(--muted)]">{x.listNote}</p>
+      </section>
+
+      {/* date */}
+      <section className={card}>
+        <p className="text-base font-bold">{x.dueTitle}</p>
+        <p className="mt-1 text-sm">{x.due}</p>
+
+        <a
+          href={NBR}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-[var(--primary)] px-4 py-3 text-sm font-bold text-[var(--primary)]"
+        >
+          {x.file} <ExternalLink size={15} />
+        </a>
+      </section>
+
+      <p className="px-1 text-center text-[11px] text-[var(--muted)]">{fill(x.sources, { d: TAX_CHECKED })}</p>
+    </div>
+  );
+}
