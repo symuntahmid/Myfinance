@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import { Check, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
@@ -13,6 +14,8 @@ const TEXT = {
   en: {
     title: "Tax and e-TIN",
     sub: "Know your tax before you file",
+    summaryTitle: "Your return summary",
+    summaryBody: "Income, what you own and what you owe, ready to copy or share.",
     estimate: "Your tax this year",
     income: "Your taxable income",
     incomeHint: "Use the taxable income on your salary certificate or your own records.",
@@ -82,6 +85,8 @@ const TEXT = {
   bn: {
     title: "কর ও ই-টিআইএন",
     sub: "রিটার্ন দেওয়ার আগে নিজের কর জানুন",
+    summaryTitle: "আপনার রিটার্নের সারসংক্ষেপ",
+    summaryBody: "আয়, যা আছে ও যা দেনা, কপি বা শেয়ার করার জন্য তৈরি।",
     estimate: "এ বছর আপনার কর",
     income: "আপনার করযোগ্য আয়",
     incomeHint: "বেতনের সার্টিফিকেট বা নিজের হিসাব থেকে করযোগ্য আয় দিন।",
@@ -236,6 +241,22 @@ export default function TaxPage() {
         <h1 className="text-xl font-bold">{x.title}</h1>
         <p className="text-sm text-[var(--muted)]">{x.sub}</p>
       </div>
+
+      <Link
+        href="/tax/summary"
+        className="flex items-center gap-3 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4 active:scale-[0.99]"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl" style={{ background: "color-mix(in srgb, var(--gold) 16%, var(--card))" }}>
+          🧾
+        </span>
+
+        <span className="min-w-0 flex-1">
+          <b className="block text-base">{x.summaryTitle}</b>
+          <span className="block text-xs text-[var(--muted)]">{x.summaryBody}</span>
+        </span>
+
+        <ChevronRight size={18} className="text-[var(--muted)]" />
+      </Link>
 
       {/* estimate */}
       <section className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
