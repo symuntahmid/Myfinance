@@ -67,6 +67,14 @@ const TEXT = {
     prev: "Previous month",
     next: "Next month",
     close: "Close",
+    planBudget: "Planned this month",
+    remaining: "Remaining",
+    overLabel: "Over by",
+    daily: "Daily limit",
+    used: "used",
+    spentRow: "Spent {x}",
+    balance: "Balance",
+    overRow: "Over",
   },
   bn: {
     title: "বাজেট",
@@ -111,6 +119,14 @@ const TEXT = {
     prev: "আগের মাস",
     next: "পরের মাস",
     close: "বন্ধ করুন",
+    planBudget: "এ মাসের বাজেট",
+    remaining: "বাকি আছে",
+    overLabel: "বেশি হয়েছে",
+    daily: "দৈনিক সীমা",
+    used: "খরচ হয়েছে",
+    spentRow: "খরচ {x}",
+    balance: "অবশিষ্ট",
+    overRow: "বেশি",
   },
 } as const;
 
@@ -297,43 +313,53 @@ export default function BudgetPlan() {
     const had = row.spent + Math.max(row.available, 0);
     const pct = had > 0 ? row.spent / had : 0;
     const has = row.assigned > 0;
-    const color = row.available < 0 ? "#ef4444" : pct >= 0.8 ? "var(--gold)" : "var(--primary)";
+    const over = row.available < 0;
+    const color = over ? "#ef4444" : pct >= 0.8 ? "var(--gold)" : "var(--primary)";
+    const shownPct = has ? Math.min(over ? 1 : pct, 1) * 100 : 0;
 
     return (
       <li key={row.category}>
         <button
           type="button"
           onClick={() => openEdit(row.category)}
-          className="grid w-full grid-cols-[36px_1fr_auto] items-center gap-x-3 gap-y-1 py-3 text-left"
+          className="flex w-full items-center gap-3 py-3 text-left"
         >
-          <span className="row-span-2 flex h-9 w-9 items-center justify-center rounded-[10px] bg-[var(--primary)]/10 text-lg">
-            {emojiOf(row.category)}
+          <span className="relative h-11 w-11 shrink-0">
+            <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90" aria-hidden="true">
+              <circle cx="22" cy="22" r="19" fill="none" stroke="var(--border)" strokeWidth="4" />
+              <circle
+                cx="22"
+                cy="22"
+                r="19"
+                fill="none"
+                stroke={color}
+                strokeWidth="4"
+                strokeLinecap="round"
+                pathLength="100"
+                strokeDasharray={`${shownPct} 100`}
+              />
+            </svg>
+
+            <span className="absolute inset-0 flex items-center justify-center text-lg">{emojiOf(row.category)}</span>
           </span>
 
-          <b className="truncate text-sm font-semibold">{nameOf(row.category)}</b>
+          <span className="min-w-0 flex-1">
+            <b className="block truncate text-sm font-semibold">{nameOf(row.category)}</b>
+            <span className="block text-xs text-[var(--muted)] [font-variant-numeric:tabular-nums]">
+              {x.spentRow.replace("{x}", money(row.spent))}
+            </span>
+          </span>
 
           {has ? (
-            <span
-              className={`text-xs [font-variant-numeric:tabular-nums] ${
-                row.available < 0 ? "font-semibold text-red-600" : "text-[var(--muted)]"
-              }`}
-            >
-              {row.available < 0
-                ? x.over1.replace("{x}", money(-row.available))
-                : x.left1.replace("{x}", money(row.available))}
+            <span className="shrink-0 text-right [font-variant-numeric:tabular-nums]">
+              <span className="block text-[11px] text-[var(--muted)]">{over ? x.overRow : x.balance}</span>
+              <b className={`block text-sm ${over ? "text-red-600" : ""}`}>{money(Math.abs(row.available))}</b>
             </span>
           ) : (
-            <span className="rounded-full bg-[var(--primary)]/10 px-2 py-0.5 text-xs font-semibold text-[var(--primary)]">
+            <span className="shrink-0 rounded-full bg-[var(--primary)]/10 px-3 py-1 text-xs font-semibold text-[var(--primary)]">
               {x.setIt}
             </span>
           )}
-
-          <span className="col-span-2 col-start-2 block h-1.5 rounded-full bg-[var(--border)]">
-            <span
-              className="block h-1.5 rounded-full"
-              style={{ width: `${has ? Math.round(Math.min(row.available < 0 ? 1 : pct, 1) * 100) : 0}%`, background: color }}
-            />
-          </span>
         </button>
       </li>
     );
@@ -350,94 +376,78 @@ export default function BudgetPlan() {
       </section>
     );
 
+  const monthRange = (() => {
+    const [yy, mm] = month.split("-").map(Number);
+    const last = new Date(yy, mm, 0).getDate();
+    const short = new Date(yy, mm - 1, 1).toLocaleDateString("en-US", { month: "short" });
+
+    return `1 – ${last} ${short} ${yy}`;
+  })();
+
+  const arrow =
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--foreground)] active:bg-[var(--background)]";
+
   return (
-    <div className="space-y-4">
-      {/* Title and month */}
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="shrink-0 text-xl font-bold tracking-tight">{x.title}</h1>
-
-        <div className="flex min-w-0 items-center gap-2">
-        <div className="flex min-w-0 items-center rounded-full border border-[var(--border)] bg-[var(--card)] p-0.5 text-sm font-semibold">
-          <button
-            type="button"
-            aria-label={x.prev}
-            onClick={() => setMonth(shiftMonth(month, -1))}
-            className="rounded-full p-1 text-[var(--muted)]"
-          >
-            <ChevronLeft size={16} />
-          </button>
-
-          <p className="whitespace-nowrap rounded-full bg-[var(--forest)] px-2.5 py-1.5 text-center text-[13px] text-white">
-            {monthTitle(month, lang)}
-          </p>
-
-          <button
-            type="button"
-            aria-label={x.next}
-            onClick={() => setMonth(shiftMonth(month, 1))}
-            className="rounded-full p-1 text-[var(--muted)]"
-          >
-            <ChevronRight size={16} />
-          </button>
-        </div>
-
-        {planned > 0 && (
-          <button
-            type="button"
-            onClick={() => setSheet({ kind: "pick" })}
-            aria-label={x.add}
-            title={x.add}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-white active:scale-95"
-          >
-            <Plus size={22} />
-          </button>
-        )}
-        </div>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-4 pb-20">
+      <h1 className="text-xl font-bold tracking-tight">{x.title}</h1>
 
       {planned > 0 ? (
         <>
-          {/* The ring: how much of the month is used */}
-          <div className="relative mx-auto h-[210px] w-[210px]">
-            <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
-              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" strokeWidth="12" />
-              <circle
-                cx="60"
-                cy="60"
-                r="50"
-                fill="none"
-                stroke={ringColor}
-                strokeWidth="12"
-                strokeLinecap="round"
-                strokeDasharray="314"
-                strokeDashoffset={314 * (1 - Math.min(usedPct, 1))}
-              />
-            </svg>
+          <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4 pb-5 pt-3">
+            <div className="flex items-center justify-between gap-2">
+              <button type="button" aria-label={x.prev} onClick={() => setMonth(shiftMonth(month, -1))} className={arrow}>
+                <ChevronLeft size={20} />
+              </button>
 
-            <div className="absolute inset-0 grid place-content-center text-center">
-              <span className="text-xs text-[var(--muted)]">{left >= 0 ? x.left : x.overBy}</span>
+              <div className="min-w-0 text-center">
+                <p className="truncate text-2xl font-bold tracking-tight [font-variant-numeric:tabular-nums]">{money(planned)}</p>
+                <p className="text-xs text-[var(--muted)]">
+                  {x.planBudget} · {monthRange}
+                </p>
+              </div>
 
-              <b
-                className={`text-[32px] leading-tight tracking-tight [font-variant-numeric:tabular-nums] ${
-                  left < 0 ? "text-red-600" : ""
-                }`}
-              >
-                {money(Math.abs(left))}
-              </b>
-
-              <span className="text-xs text-[var(--muted)]">
-                {num(Math.round(usedPct * 100))}% · {x.spent.replace("{x}", money(spentIn))}
-              </span>
+              <button type="button" aria-label={x.next} onClick={() => setMonth(shiftMonth(month, 1))} className={arrow}>
+                <ChevronRight size={20} />
+              </button>
             </div>
-          </div>
+
+            {/* Half-circle gauge */}
+            <div className="relative mx-auto mt-4 w-full max-w-[260px]">
+              <svg viewBox="0 0 200 112" className="w-full" aria-hidden="true">
+                <path d="M 18 100 A 82 82 0 0 1 182 100" fill="none" stroke="var(--border)" strokeWidth="14" strokeLinecap="round" />
+                <path
+                  d="M 18 100 A 82 82 0 0 1 182 100"
+                  fill="none"
+                  stroke={ringColor}
+                  strokeWidth="14"
+                  strokeLinecap="round"
+                  pathLength="100"
+                  strokeDasharray={`${Math.max(Math.min(usedPct, 1) * 100, usedPct > 0 ? 1.5 : 0)} 100`}
+                />
+              </svg>
+
+              <div className="absolute inset-x-0 bottom-0 text-center">
+                <b className="block text-3xl leading-none tracking-tight [font-variant-numeric:tabular-nums]">
+                  {num(Math.round(usedPct * 100))}%
+                </b>
+                <span className="text-xs text-[var(--muted)]">{x.used}</span>
+              </div>
+            </div>
+
+            <div className="mt-3 flex items-start justify-between gap-3 [font-variant-numeric:tabular-nums]">
+              <div>
+                <p className="text-xs text-[var(--muted)]">{left >= 0 ? x.remaining : x.overLabel}</p>
+                <b className={`text-base ${left < 0 ? "text-red-600" : ""}`}>{money(Math.abs(left))}</b>
+              </div>
+
+              <div className="text-right">
+                <p className="text-xs text-[var(--muted)]">{x.daily}</p>
+                <b className="text-base">{perDay > 0 ? money(perDay) : "—"}</b>
+              </div>
+            </div>
+          </section>
 
           <div className="flex flex-wrap justify-center gap-2">
-            {perDay > 0 && (
-              <span className="rounded-full bg-[var(--primary)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--primary)]">
-                {x.perDay.replace("{x}", money(perDay))}
-              </span>
-            )}
-
             {overCount > 0 && (
               <span className="rounded-full bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-600">
                 {x.over.replace("{n}", num(overCount))}
@@ -453,6 +463,18 @@ export default function BudgetPlan() {
         </>
       ) : (
         <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
+          <div className="mb-3 flex items-center justify-center gap-2">
+            <button type="button" aria-label={x.prev} onClick={() => setMonth(shiftMonth(month, -1))} className={arrow}>
+              <ChevronLeft size={20} />
+            </button>
+
+            <span className="min-w-[8rem] text-sm font-semibold">{monthTitle(month, lang)}</span>
+
+            <button type="button" aria-label={x.next} onClick={() => setMonth(shiftMonth(month, 1))} className={arrow}>
+              <ChevronRight size={20} />
+            </button>
+          </div>
+
           <p className="text-4xl">🎯</p>
           <h2 className="mt-2 text-lg font-semibold">{x.emptyTitle}</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">{x.emptyBody}</p>
@@ -527,6 +549,18 @@ export default function BudgetPlan() {
       {group(x.noBudgetTitle, noBudget)}
 
       {planned > 0 && <p className="text-[11px] text-[var(--muted)]">{x.hint}</p>}
+
+      {planned > 0 && (
+        <button
+          type="button"
+          onClick={() => setSheet({ kind: "pick" })}
+          aria-label={x.add}
+          title={x.add}
+          className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--primary)] text-white shadow-xl active:scale-95 lg:bottom-6 lg:right-8"
+        >
+          <Plus size={26} />
+        </button>
+      )}
 
       {/* Bottom sheets */}
       {sheet && (
