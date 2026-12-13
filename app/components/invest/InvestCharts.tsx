@@ -210,10 +210,13 @@ export function BalanceChart({
             })}
           </svg>
         ) : (
-          <div className="glass mx-1 mt-24 rounded-3xl p-5 text-center text-xs text-[var(--muted)]">{x.noHistory}</div>
+          <div className="pt-1">
+            {header}
+            <div className="glass mx-1 mt-4 rounded-3xl p-5 text-center text-xs text-[var(--muted)]">{x.noHistory}</div>
+          </div>
         )}
 
-        <div className={`pointer-events-none ${enough ? "absolute inset-x-0 top-1" : "absolute inset-x-0 top-0"}`}>{header}</div>
+        {enough && <div className="pointer-events-none absolute inset-x-0 top-1">{header}</div>}
       </div>
 
       <div className="mt-1 flex items-center justify-between gap-2 px-1">
