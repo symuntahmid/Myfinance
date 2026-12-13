@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import {
   Camera,
   BadgeCheck,
   Flame,
   Snowflake,
-  User,
 } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -68,7 +66,6 @@ type State = {
 export default function ProfileOverview() {
   const { t, language } = useLanguage();
   const [state, setState] = useState<State | null>(null);
-  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
     const refresh = () => {
@@ -160,18 +157,9 @@ export default function ProfileOverview() {
               {state.avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={state.avatar} alt="" className="h-full w-full object-cover" />
-              ) : !avatarError ? (
-                <Image
-                  src="/images/quokka/quokka-profile.png"
-                  alt=""
-                  fill
-                  sizes="56px"
-                  className="object-cover"
-                  onError={() => setAvatarError(true)}
-                />
               ) : (
-                <span className="flex h-full items-center justify-center">
-                  <User size={24} />
+                <span className="flex h-full items-center justify-center text-xl font-bold text-white">
+                  {Array.from((state.name || "U").trim())[0]?.toUpperCase() ?? "U"}
                 </span>
               )}
             </span>
