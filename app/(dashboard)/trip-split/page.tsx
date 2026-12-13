@@ -639,7 +639,7 @@ export default function TripSplitPage() {
       <button
         type="button"
         onClick={() => setEditing("new")}
-        className="fixed inset-x-4 bottom-24 z-30 mx-auto flex max-w-md items-center justify-center gap-2 rounded-full bg-[var(--gold)] py-3.5 text-base font-bold text-[#14211B] shadow-xl active:scale-[0.98]"
+        className="fixed inset-x-4 bottom-24 z-30 mx-auto lg:bottom-6 lg:left-[19rem] flex max-w-md items-center justify-center gap-2 rounded-full bg-[var(--gold)] py-3.5 text-base font-bold text-[#14211B] shadow-xl active:scale-[0.98]"
       >
         <Plus size={20} /> {x.addExpense}
       </button>

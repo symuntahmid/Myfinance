@@ -539,7 +539,7 @@ export default function ReturnSummaryPage() {
       </p>
 
       {/* actions */}
-      <div className="fixed inset-x-4 bottom-24 z-30 mx-auto flex max-w-md gap-2">
+      <div className="fixed inset-x-4 bottom-24 z-30 mx-auto lg:bottom-6 lg:left-[19rem] flex max-w-md gap-2">
         <button
           type="button"
           onClick={copy}

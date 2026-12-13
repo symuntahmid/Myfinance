@@ -26,6 +26,12 @@ import {
   Sparkles,
   Flag,    
   Mountain,
+  ArrowLeftRight,
+  CreditCard,
+  TrendingUp,
+  Sunrise,
+  Calculator,
+  CalendarOff,
 } from "lucide-react";
 
 
@@ -90,6 +96,8 @@ setRefresh(
 
 
 
+  const bn = getSettings().language === "bn";
+
   const groups = [
     {
       title: t("aheadTitle"),
@@ -98,6 +106,7 @@ setRefresh(
         { href: "/goals", name: t("goalsTitle"), icon: Target },
         { href: "/occasions", name: t("occMenu"), icon: Moon },
         { href: "/somiti", name: t("somMenu"), icon: Users },
+        { href: "/retire", name: bn ? "অবসর" : "Retirement", icon: Sunrise },
         { href: "/ahead", name: t("aheadTitle"), icon: Flag },
       ],
     },
@@ -105,7 +114,19 @@ setRefresh(
       title: t("moreGroupMoney"),
       items: [
         { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
+        { href: "/cash-flow", name: t("cashFlow"), icon: ArrowLeftRight },
+        { href: "/debt-plan", name: bn ? "ধার" : "Debts", icon: CreditCard },
+        { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
         { href: "/reminders", name: t("billsTitle"), icon: Bell },
+      ],
+    },
+    {
+      title: bn ? "টুলস" : "Tools",
+      items: [
+        { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },
+        { href: "/tax", name: bn ? "কর ও ই-টিআইএন" : "Tax and e-TIN", icon: FileText },
+        { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
+        { href: "/trip-split", name: bn ? "ট্রিপ হিসাব" : "Trip split", icon: Users },
       ],
     },
     {
