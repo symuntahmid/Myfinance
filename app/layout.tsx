@@ -11,6 +11,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/app/context/ThemeContext";
 import { LanguageProvider } from "@/app/context/LanguageContext";
 import PwaRegister from "@/app/components/PwaRegister";
+import SplashIntro from "@/app/components/SplashIntro";
 
 /* ==========================================
    FONTS
@@ -87,6 +88,7 @@ export default function RootLayout({
           tracking-[-0.01em]
         "
       >
+        <SplashIntro />
         <PwaRegister />
 
         <ThemeProvider>
