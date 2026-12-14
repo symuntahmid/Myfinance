@@ -12,7 +12,7 @@ import { todayLocal } from "@/app/utils/date";
 
 type Kind = "Income" | "Expense";
 
-const INCOME_CATEGORIES = [
+export const INCOME_CATEGORIES = [
   { value: "💼 Salary", emoji: "💼", en: "Salary", bn: "বেতন" },
   { value: "💻 Freelancing", emoji: "💻", en: "Freelance", bn: "ফ্রিল্যান্স" },
   { value: "🏢 Business", emoji: "🏢", en: "Business", bn: "ব্যবসা" },
@@ -38,7 +38,8 @@ const TEXT = {
     account: "Which account?",
     repeat: "How often?",
     start: "First date",
-    note: "Note (optional)",
+    name: "Name (optional)",
+    namePlaceholder: "Like Flat rent or Netflix",
     save: "Save",
     close: "Close",
     hintIncome: "It will be added to your income on each date.",
@@ -52,7 +53,8 @@ const TEXT = {
     account: "কোন অ্যাকাউন্ট?",
     repeat: "কত দিন পরপর?",
     start: "প্রথম তারিখ",
-    note: "নোট (ঐচ্ছিক)",
+    name: "নাম (ঐচ্ছিক)",
+    namePlaceholder: "যেমন বাসা ভাড়া বা নেটফ্লিক্স",
     save: "সংরক্ষণ",
     close: "বন্ধ করুন",
     hintIncome: "প্রতিবার নির্দিষ্ট দিনে আপনার আয়ে যোগ হবে।",
@@ -79,7 +81,7 @@ export default function RecurringSheet({
   const [source, setSource] = useState(accounts[0]?.source ?? "💵 Cash");
   const [frequency, setFrequency] = useState<RepeatFrequency>("monthly");
   const [startDate, setStartDate] = useState(todayLocal());
-  const [note, setNote] = useState("");
+  const [name, setName] = useState("");
 
   const value = Number(amount);
   const ready = value > 0 && startDate !== "";
@@ -101,7 +103,8 @@ export default function RecurringSheet({
       amount: value,
       source,
       category,
-      note: note.trim() || undefined,
+      name: name.trim() || undefined,
+      note: name.trim() || undefined,
       frequency,
       startDate,
     });
@@ -201,26 +204,26 @@ export default function RecurringSheet({
           ))}
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.start}</span>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm outline-none"
-            />
-          </label>
+        <label className="mt-5 block">
+          <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.name}</span>
+          <input
+            value={name}
+            maxLength={40}
+            placeholder={x.namePlaceholder}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm outline-none"
+          />
+        </label>
 
-          <label className="block">
-            <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.note}</span>
-            <input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm outline-none"
-            />
-          </label>
-        </div>
+        <label className="mt-3 block">
+          <span className="mb-1 block text-xs font-semibold text-[var(--muted)]">{x.start}</span>
+          <input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm outline-none"
+          />
+        </label>
 
         <p className="mt-4 text-xs text-[var(--muted)]">{income ? x.hintIncome : x.hintExpense}</p>
 

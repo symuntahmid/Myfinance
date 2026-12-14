@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, Plus, Trash2, X } from "lucide-react";
 
-import RecurringSheet from "@/app/components/RecurringSheet";
+import RecurringSheet, { INCOME_CATEGORIES } from "@/app/components/RecurringSheet";
 import { useLanguage } from "@/app/context/LanguageContext";
 import {
   deleteRecurringRule,
@@ -12,6 +12,7 @@ import {
   RecurringRule,
   updateRecurringRule,
 } from "@/app/data/recurring";
+import { categoryLabel } from "@/app/data/categoryLabel";
 import { formatCurrency } from "@/app/utils/currency";
 import { todayLocal } from "@/app/utils/date";
 
@@ -150,6 +151,10 @@ export default function RecurringPage() {
 
   const picked = sheet?.kind === "rule" ? rules.find((r) => r.id === sheet.id) : undefined;
 
+  const nameOf = (category: string) =>
+    INCOME_CATEGORIES.find((c) => c.value === category)?.[bn ? "bn" : "en"] ??
+    categoryLabel(category, bn ? "bn" : "en");
+
   const when = (date: string) => {
     const days = dayNumber(date) - dayNumber(today);
 
@@ -164,7 +169,7 @@ export default function RecurringPage() {
     const income = rule.type === "Income";
     const raw = rule.category ?? rule.source;
     const emoji = raw.match(EMOJI)?.[1] ?? (income ? "💰" : "🔁");
-    const label = raw.replace(EMOJI, "");
+    const label = rule.name || nameOf(raw);
 
     return (
       <li key={rule.id}>
@@ -256,7 +261,7 @@ export default function RecurringPage() {
           >
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-semibold">
-                {sheet.kind === "pick" ? x.pick : picked ? picked.category?.replace(EMOJI, "") ?? picked.source : ""}
+                {sheet.kind === "pick" ? x.pick : picked ? picked.name || nameOf(picked.category ?? picked.source) : ""}
               </h2>
 
               <button type="button" aria-label={x.close} onClick={() => setSheet(null)} className={arrow}>

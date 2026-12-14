@@ -23,6 +23,8 @@ export type RecurringRule = {
   source: string;
   category?: string;
   note?: string;
+  /* A name the person chose, shown instead of the category */
+  name?: string;
 
   frequency: RepeatFrequency;
   /* The first date, yyyy-mm-dd */
