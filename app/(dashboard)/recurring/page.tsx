@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pause, Play, Plus, Repeat, Trash2 } from "lucide-react";
+import { Pause, Play, Plus, Trash2, X } from "lucide-react";
 
 import TransactionForm from "@/app/components/TransactionForm";
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -14,15 +14,22 @@ import {
   updateRecurringRule,
 } from "@/app/data/recurring";
 import { formatCurrency } from "@/app/utils/currency";
+import { todayLocal } from "@/app/utils/date";
 
 const TEXT = {
   en: {
     title: "Recurring",
-    sub: "Salary, rent, bills and savings that repeat. They are added for you on the day.",
-    add: "Add recurring",
-    income: "Income",
-    expense: "Expense",
-    next: "Next",
+    thisMonth: "Repeats this month",
+    paidSoFar: "paid",
+    stillToPay: "Still to pay",
+    comingIn: "Coming in",
+    goingOut: "Going out",
+    paid: "Paid",
+    coming: "Coming up",
+    inactive: "Paused or finished",
+    today: "Today",
+    tomorrow: "Tomorrow",
+    inDays: "In {n} days",
     ended: "Finished",
     paused: "Paused",
     pause: "Pause",
@@ -30,18 +37,33 @@ const TEXT = {
     remove: "Delete",
     sure: "Delete this? Entries already made stay.",
     yes: "Yes, delete",
-    no: "Keep",
+    keep: "Keep",
+    close: "Close",
+    add: "Add",
+    pick: "What repeats?",
+    income: "Income",
+    incomeAbout: "Salary, rent you receive",
+    expense: "Expense",
+    expenseAbout: "Rent, bills, subscriptions",
     emptyTitle: "Nothing repeats yet",
-    emptyBody: "Add your salary or monthly rent once. We will add it every time it is due.",
+    emptyBody: "Add your salary or monthly rent once. We add it every time it is due.",
+    prev: "Previous month",
+    next: "Next month",
     every: { weekly: "Every week", biweekly: "Every 2 weeks", monthly: "Every month", yearly: "Every year" },
   },
   bn: {
     title: "নিয়মিত",
-    sub: "বেতন, ভাড়া, বিল আর সঞ্চয় যা বারবার আসে। নির্দিষ্ট দিনে নিজে থেকে যোগ হবে।",
-    add: "নিয়মিত যোগ করুন",
-    income: "আয়",
-    expense: "খরচ",
-    next: "পরবর্তী",
+    thisMonth: "এ মাসে যা নিয়মিত",
+    paidSoFar: "হয়েছে",
+    stillToPay: "দেওয়া বাকি",
+    comingIn: "আসছে",
+    goingOut: "যাচ্ছে",
+    paid: "হয়ে গেছে",
+    coming: "আসছে সামনে",
+    inactive: "বন্ধ বা শেষ",
+    today: "আজ",
+    tomorrow: "আগামীকাল",
+    inDays: "আর {n} দিন",
     ended: "শেষ",
     paused: "বন্ধ আছে",
     pause: "বন্ধ করুন",
@@ -49,12 +71,32 @@ const TEXT = {
     remove: "মুছুন",
     sure: "মুছবেন? আগে যোগ হওয়া এন্ট্রি থেকে যাবে।",
     yes: "হ্যাঁ, মুছুন",
-    no: "রাখুন",
+    keep: "রাখুন",
+    close: "বন্ধ করুন",
+    add: "যোগ করুন",
+    pick: "কী নিয়মিত হয়?",
+    income: "আয়",
+    incomeAbout: "বেতন, পাওয়া ভাড়া",
+    expense: "খরচ",
+    expenseAbout: "ভাড়া, বিল, সাবস্ক্রিপশন",
     emptyTitle: "এখনো কিছু নিয়মিত নেই",
     emptyBody: "বেতন বা মাসিক ভাড়া একবার যোগ করুন। সময় হলেই আমরা যোগ করে দেব।",
+    prev: "আগের মাস",
+    next: "পরের মাস",
     every: { weekly: "প্রতি সপ্তাহে", biweekly: "প্রতি ২ সপ্তাহে", monthly: "প্রতি মাসে", yearly: "প্রতি বছর" },
   },
 } as const;
+
+const EMOJI = /^(\p{Extended_Pictographic}\uFE0F?)\s*/u;
+
+
+function dayNumber(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+
 
 function showDate(date: string, bn: boolean) {
   const [y, m, d] = date.split("-").map(Number);
@@ -62,18 +104,22 @@ function showDate(date: string, bn: boolean) {
   return new Date(y, m - 1, d).toLocaleDateString(bn ? "bn-BD-u-nu-latn" : "en-GB", {
     day: "numeric",
     month: "short",
-    year: "numeric",
   });
 }
+
+
+type Sheet = { kind: "pick" } | { kind: "rule"; id: string } | null;
 
 export default function RecurringPage() {
   const { language } = useLanguage();
   const bn = language === "bn";
   const x = TEXT[bn ? "bn" : "en"];
+  const loc = "en-US";
 
   const [rules, setRules] = useState<RecurringRule[]>([]);
   const [adding, setAdding] = useState<"Income" | "Expense" | null>(null);
-  const [asking, setAsking] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<Sheet>(null);
+  const [asking, setAsking] = useState(false);
 
   useEffect(() => {
     function load() {
@@ -90,119 +136,228 @@ export default function RecurringPage() {
     };
   }, []);
 
+  const today = todayLocal();
+  const money = (n: number) => formatCurrency(n);
+
+  const live = rules
+    .filter((r) => r.active && nextDate(r))
+    .sort((a, b) => (nextDate(a) as string).localeCompare(nextDate(b) as string));
+  const incomes = live.filter((r) => r.type === "Income");
+  const expenses = live.filter((r) => r.type === "Expense");
+  const idle = rules.filter((r) => !(r.active && nextDate(r)));
+
+  const arrow =
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--foreground)] active:bg-[var(--background)]";
+
+  const picked = sheet?.kind === "rule" ? rules.find((r) => r.id === sheet.id) : undefined;
+
+  const when = (date: string) => {
+    const days = dayNumber(date) - dayNumber(today);
+
+    if (days <= 0) return x.today;
+    if (days === 1) return x.tomorrow;
+
+    return x.inDays.replace("{n}", days.toLocaleString(loc));
+  };
+
+  const renderRow = (rule: RecurringRule) => {
+    const next = nextDate(rule);
+    const income = rule.type === "Income";
+    const raw = rule.category ?? rule.source;
+    const emoji = raw.match(EMOJI)?.[1] ?? (income ? "💰" : "🔁");
+    const label = raw.replace(EMOJI, "");
+
+    return (
+      <li key={rule.id}>
+        <button
+          type="button"
+          onClick={() => {
+            setAsking(false);
+            setSheet({ kind: "rule", id: rule.id });
+          }}
+          className="flex w-full items-center gap-3 py-3 text-left"
+        >
+          <span
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg"
+            style={{
+              background: `color-mix(in srgb, ${income ? "var(--success)" : "var(--primary)"} 16%, var(--card))`,
+            }}
+          >
+            {emoji}
+          </span>
+
+          <span className="min-w-0 flex-1">
+            <b className="block truncate text-sm font-semibold">{label}</b>
+            <span className="block truncate text-xs text-[var(--muted)]">
+              {x.every[rule.frequency]}
+              {next && rule.active ? ` · ${showDate(next, bn)}` : ""}
+            </span>
+          </span>
+
+          <span className="shrink-0 text-right [font-variant-numeric:tabular-nums]">
+            <span className="block text-[11px] text-[var(--muted)]">
+              {!next ? x.ended : !rule.active ? x.paused : when(next)}
+            </span>
+            <b className={`block text-sm ${income ? "text-[var(--success)]" : ""}`}>
+              {income ? "+" : "-"}
+              {money(rule.amount)}
+            </b>
+          </span>
+        </button>
+      </li>
+    );
+  };
+
+  const group = (title: string, list: RecurringRule[]) =>
+    list.length === 0 ? null : (
+      <section>
+        <h2 className="mb-1 px-1 text-xs font-semibold text-[var(--muted)]">{title}</h2>
+        <ul className="divide-y divide-[var(--border)] rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4">
+          {list.map(renderRow)}
+        </ul>
+      </section>
+    );
+
   return (
-    <div className="mx-auto max-w-2xl space-y-4 pb-24">
-      <header>
+    <div className="mx-auto max-w-2xl space-y-5 pb-28">
+      <header className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold">{x.title}</h1>
-        <p className="text-sm text-[var(--muted)]">{x.sub}</p>
+
+        <button
+          type="button"
+          onClick={() => setSheet({ kind: "pick" })}
+          className="flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white active:scale-95"
+        >
+          <Plus size={16} />
+          {x.add}
+        </button>
       </header>
 
-      <div className="grid grid-cols-2 gap-2">
-        {(["Income", "Expense"] as const).map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            onClick={() => setAdding(kind)}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] py-3 text-sm font-bold text-[var(--primary)]"
-          >
-            <Plus size={16} />
-            {kind === "Income" ? x.income : x.expense}
-          </button>
-        ))}
-      </div>
-
       {rules.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] p-6 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--background)] text-[var(--primary)]">
-            <Repeat size={22} />
-          </span>
-          <p className="mt-3 text-sm font-bold">{x.emptyTitle}</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">{x.emptyBody}</p>
-        </div>
+        <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
+          <p className="text-4xl">🔁</p>
+          <h2 className="mt-2 text-lg font-semibold">{x.emptyTitle}</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">{x.emptyBody}</p>
+        </section>
       ) : (
-        <ul className="space-y-3">
-          {rules.map((rule) => {
-            const next = nextDate(rule);
-            const income = rule.type === "Income";
-            const label = (rule.category ?? rule.source).replace(/^\p{Extended_Pictographic}️?\s*/u, "");
+        <>
+          {group(x.income, incomes)}
+          {group(x.expense, expenses)}
+          {group(x.inactive, idle)}
+        </>
+      )}
 
-            return (
-              <li
-                key={rule.id}
-                className={`rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 ${
-                  rule.active && next ? "" : "opacity-70"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold">{label}</p>
-                    <p className="text-xs text-[var(--muted)]">{x.every[rule.frequency]}</p>
-                  </div>
+      {sheet && (
+        <div className="fixed inset-0 z-[1000] flex items-end bg-black/40" onClick={() => setSheet(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[88dvh] w-full overflow-y-auto rounded-t-3xl bg-[var(--card)] p-5 pb-8"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-base font-semibold">
+                {sheet.kind === "pick" ? x.pick : picked ? picked.category?.replace(EMOJI, "") ?? picked.source : ""}
+              </h2>
 
-                  <p
-                    className="shrink-0 text-base font-bold"
-                    style={{ color: income ? "var(--success)" : "var(--foreground)" }}
+              <button type="button" aria-label={x.close} onClick={() => setSheet(null)} className={arrow}>
+                <X size={20} />
+              </button>
+            </div>
+
+            {sheet.kind === "pick" && (
+              <div className="space-y-2">
+                {(["Income", "Expense"] as const).map((kind) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() => {
+                      setSheet(null);
+                      setAdding(kind);
+                    }}
+                    className="flex w-full items-center gap-3 rounded-2xl border border-[var(--border)] p-4 text-left"
                   >
-                    {income ? "+" : "-"}
-                    {formatCurrency(rule.amount)}
-                  </p>
+                    <span
+                      className="flex h-11 w-11 items-center justify-center rounded-full text-lg"
+                      style={{
+                        background: `color-mix(in srgb, ${kind === "Income" ? "var(--success)" : "var(--primary)"} 16%, var(--card))`,
+                      }}
+                    >
+                      {kind === "Income" ? "💰" : "🧾"}
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <b className="block text-sm">{kind === "Income" ? x.income : x.expense}</b>
+                      <span className="block text-xs text-[var(--muted)]">
+                        {kind === "Income" ? x.incomeAbout : x.expenseAbout}
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {sheet.kind === "rule" && picked && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-2xl bg-[var(--background)] p-4 [font-variant-numeric:tabular-nums]">
+                  <span className="text-sm text-[var(--muted)]">{x.every[picked.frequency]}</span>
+                  <b className="text-lg">
+                    {picked.type === "Income" ? "+" : "-"}
+                    {money(picked.amount)}
+                  </b>
                 </div>
 
-                <p className="mt-2 text-xs text-[var(--muted)]">
-                  {!next
-                    ? x.ended
-                    : !rule.active
-                      ? x.paused
-                      : `${x.next}: ${showDate(next, bn)}`}
-                </p>
-
-                {asking === rule.id ? (
-                  <div className="mt-3 rounded-xl bg-[var(--background)] p-3">
-                    <p className="text-xs">{x.sure}</p>
-                    <div className="mt-2 flex gap-2">
+                {asking ? (
+                  <div className="rounded-2xl bg-[var(--background)] p-4">
+                    <p className="text-sm">{x.sure}</p>
+                    <div className="mt-3 flex gap-2">
                       <button
                         type="button"
                         onClick={() => {
-                          deleteRecurringRule(rule.id);
-                          setAsking(null);
+                          deleteRecurringRule(picked.id);
+                          setSheet(null);
                         }}
-                        className="rounded-full bg-red-600 px-4 py-1.5 text-xs font-bold text-white"
+                        className="flex-1 rounded-full bg-red-600 py-3 text-sm font-semibold text-white"
                       >
                         {x.yes}
                       </button>
                       <button
                         type="button"
-                        onClick={() => setAsking(null)}
-                        className="rounded-full border border-[var(--border)] px-4 py-1.5 text-xs font-semibold"
+                        onClick={() => setAsking(false)}
+                        className="flex-1 rounded-full border border-[var(--border)] py-3 text-sm font-semibold"
                       >
-                        {x.no}
+                        {x.keep}
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-3 flex gap-2">
+                  <div className="flex gap-2">
                     <button
                       type="button"
-                      onClick={() => updateRecurringRule(rule.id, { active: !rule.active })}
-                      className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold"
+                      onClick={() => {
+                        updateRecurringRule(picked.id, { active: !picked.active });
+                        setSheet(null);
+                      }}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border)] py-3 text-sm font-semibold"
                     >
-                      {rule.active ? <Pause size={13} /> : <Play size={13} />}
-                      {rule.active ? x.pause : x.resume}
+                      {picked.active ? <Pause size={16} /> : <Play size={16} />}
+                      {picked.active ? x.pause : x.resume}
                     </button>
+
                     <button
                       type="button"
-                      onClick={() => setAsking(rule.id)}
-                      className="flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-red-600"
+                      onClick={() => setAsking(true)}
+                      className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border)] py-3 text-sm font-semibold text-red-600"
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={16} />
                       {x.remove}
                     </button>
                   </div>
                 )}
-              </li>
-            );
-          })}
-        </ul>
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {adding && (
