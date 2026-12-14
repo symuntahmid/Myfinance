@@ -1,5 +1,6 @@
 "use client";
 
+import ReportTabs from "@/app/components/ReportTabs";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Download, Eye, EyeOff, Share2 } from "lucide-react";
 
@@ -545,6 +546,7 @@ export default function InsightsPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-3 overflow-x-clip pb-6">
+      <ReportTabs />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">

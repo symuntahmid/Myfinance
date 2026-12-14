@@ -24,7 +24,7 @@ import {
   Moon,
   Users, 
   Sparkles,
-  Flag,    
+  Compass,
   Mountain,
   ArrowLeftRight,
   CreditCard,
@@ -102,20 +102,13 @@ setRefresh(
     {
       title: t("aheadTitle"),
       items: [
-        { href: "/vision", name: getSettings().language === "bn" ? "আমার স্বপ্ন" : "My Vision", icon: Mountain },
-        { href: "/goals", name: t("goalsTitle"), icon: Target },
-        { href: "/occasions", name: t("occMenu"), icon: Moon },
-        { href: "/somiti", name: t("somMenu"), icon: Users },
-        { href: "/retire", name: bn ? "অবসর" : "Retirement", icon: Sunrise },
-        { href: "/ahead", name: t("aheadTitle"), icon: Flag },
+        { href: "/ahead", name: t("aheadTitle"), icon: Compass },
       ],
     },
     {
       title: t("moreGroupMoney"),
       items: [
         { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
-        { href: "/cash-flow", name: t("cashFlow"), icon: ArrowLeftRight },
-        { href: "/debt-plan", name: bn ? "ধার" : "Debts", icon: CreditCard },
         { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
         { href: "/reminders", name: t("billsTitle"), icon: Bell },
       ],
@@ -127,12 +120,6 @@ setRefresh(
         { href: "/tax", name: bn ? "কর ও ই-টিআইএন" : "Tax and e-TIN", icon: FileText },
         { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
         { href: "/trip-split", name: bn ? "ট্রিপ হিসাব" : "Trip split", icon: Users },
-      ],
-    },
-    {
-      title: t("moreGroupInsights"),
-      items: [
-        { href: "/coach", name: t("coachMenu"), icon: Sparkles },
       ],
     },
     {
@@ -215,7 +202,7 @@ setRefresh(
           <NavItem href="/investments" active={pathname === "/investments"} icon={<LineChart size={20} />}>
             {t("investments")}
           </NavItem>
-          <NavItem href="/reports" active={pathname === "/reports"} icon={<FileText size={20} />}>
+          <NavItem href="/reports" active={["/reports", "/cash-flow", "/insights", "/coach"].includes(pathname)} icon={<FileText size={20} />}>
             {t("reports")}
           </NavItem>
         </div>
@@ -234,7 +221,7 @@ setRefresh(
                   <NavItem
                     key={item.href}
                     href={item.href}
-                    active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
+                    active={pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/ahead" && ["/vision", "/goals", "/occasions", "/somiti", "/retire", "/debt-plan", "/home-plan"].some((r) => pathname === r || pathname.startsWith(`${r}/`)))}
                     icon={<Icon size={20} />}
                   >
                     {item.name}

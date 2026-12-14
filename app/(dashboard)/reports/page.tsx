@@ -1,5 +1,6 @@
 "use client";
 
+import ReportTabs from "@/app/components/ReportTabs";
 import PageLinks from "@/app/components/PageLinks";
 import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
@@ -151,6 +152,7 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-4 pb-24">
+      <ReportTabs />
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold">{t("rpTitle")}</h1>
 
@@ -182,8 +184,6 @@ export default function ReportsPage() {
 
       <PageLinks
         items={[
-          { href: "/insights", en: "Insights", bn: "ইনসাইট" },
-          { href: "/cash-flow", en: "Cash flow", bn: "টাকার প্রবাহ" },
           { href: "/net-worth", en: "Net worth", bn: "মোট সম্পদ" },
         ]}
       />

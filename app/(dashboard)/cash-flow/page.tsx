@@ -1,5 +1,6 @@
 "use client";
 
+import ReportTabs from "@/app/components/ReportTabs";
 import { useEffect, useMemo, useState } from "react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -152,6 +153,7 @@ export default function CashFlowPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-6">
+      <ReportTabs />
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
           {t("cfTitle")}

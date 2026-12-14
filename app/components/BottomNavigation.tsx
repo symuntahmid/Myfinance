@@ -117,23 +117,16 @@ export default function BottomNavigation() {
 
   const mainTiles = [
     { href: "/reports", name: t("reports"), icon: FileText },
-    { href: "/cash-flow", name: t("cashFlow"), icon: ArrowLeftRight },
-    { href: "/goals", name: t("goalsTitle"), icon: Target },
-    { href: "/debt-plan", name: bn ? "ধার" : "Debts", icon: CreditCard },
-    { href: "/somiti", name: t("somMenu"), icon: Users },
-    { href: "/vision", name: bn ? "আমার স্বপ্ন" : "My Vision", icon: Mountain },
-    { href: "/retire", name: bn ? "অবসর" : "Retirement", icon: Sunrise },
+    { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
+    { href: "/reminders", name: t("billsTitle"), icon: Bell },
+    { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
     { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },
-    { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
-    { href: "/trip-split", name: bn ? "ট্রিপ হিসাব" : "Trip split", icon: Users },
-    { href: "/tax", name: bn ? "কর ও ই-টিআইএন" : "Tax and e-TIN", icon: FileText },
   ];
 
   const moreTiles = [
-    { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
-    { href: "/reminders", name: t("billsTitle"), icon: Bell },
-    { href: "/coach", name: t("coachMenu"), icon: Sparkles },
-    { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
+    { href: "/tax", name: bn ? "কর ও ই-টিআইএন" : "Tax and e-TIN", icon: FileText },
+    { href: "/trip-split", name: bn ? "ট্রিপ হিসাব" : "Trip split", icon: Users },
+    { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
     { href: "/profile", name: t("profile"), icon: User },
     { href: "/settings", name: t("settings"), icon: Settings },
   ];
@@ -173,7 +166,7 @@ export default function BottomNavigation() {
       name: t("aheadTitle"),
       href: "/ahead",
       icon: Compass,
-      also: ["/vision", "/retire", "/goals", "/occasions", "/somiti"],
+      also: ["/vision", "/retire", "/goals", "/occasions", "/somiti", "/debt-plan", "/home-plan"],
     },
 
     {
