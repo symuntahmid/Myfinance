@@ -17,7 +17,7 @@ import {
   type MonthReport,
 } from "@/app/data/reportData";
 
-const SHADES = ["#0B3B2E", "#2E8B6A", "#5BAE8E", "#C8962E", "#8CC9B0"];
+const SHADES = ["#0B2A3F", "#2E8B6A", "#5BAE8E", "#C8962E", "#8CC9B0"];
 
 const strip = (text: string) => text.replace(/^[^\p{L}\p{N}]+/u, "");
 

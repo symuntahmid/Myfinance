@@ -21,7 +21,7 @@ const RANGES: { id: CashFlowRange; key: "cfThisMonth" | "cfLastMonth" | "cf3Mont
   { id: "year", key: "cfYear" },
 ];
 
-const SOURCE_COLORS = ["#006A4E", "#2E8B6A", "#5BAE8E", "#8CC9B0", "#B7DCCB"];
+const SOURCE_COLORS = ["#0B7F66", "#2E9C84", "#5BAE8E", "#8CC9B0", "#B7DCCB"];
 
 const EXPENSE_COLORS = [
   "#D6322B",
@@ -32,7 +32,7 @@ const EXPENSE_COLORS = [
   "#8A8F98",
 ];
 
-const INVEST_COLOR = "#0B3B2E";
+const INVEST_COLOR = "#0B2A3F";
 const SAVED_COLOR = "#E4B85A";
 const SHORT_COLOR = "#B7BDB5";
 

@@ -286,7 +286,7 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
               <defs>
                 <linearGradient id="mb-sky" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stopColor="#04140F" />
-                  <stop offset="0.6" stopColor="#0B3B2E" />
+                  <stop offset="0.6" stopColor="#0B2A3F" />
                   <stop offset="1" stopColor="#12493A" />
                 </linearGradient>
               </defs>

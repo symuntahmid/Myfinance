@@ -26,53 +26,57 @@
     ui-monospace, monospace;
 
 
-  --background: #EEF3EC;
+  --background: #ECF3F2;
 
-  --foreground: #10231C;
+  --foreground: #0D2330;
 
 
-  --primary: #006A4E;
+  --primary: #0B7F66;
 
-  --primary-dark: #004D39;
+  --primary-dark: #086251;
 
 
   --card: #FFFFFF;
-  --aura-1: #BFD8EA;
-  --aura-2: #EBD9A0;
+  --aura-1: #B5DCE6;
+  --aura-2: #BDEBD2;
 
-  --border: #DAE5D8;
-
-
-  --muted: #5A6D62;
+  --border: #D6E5E3;
 
 
-  --success: #1F9D55;
+  --muted: #566E73;
+
+
+  --success: #17A56B;
 
   --warning: #C8962E;
 
   --danger: #D6322B;
 
 
-  --forest: #0B3B2E;
+  --forest: #0B2A3F;
 
-  --gold: #C8962E;
+  --gold: #E3AE31;
 
-  --gold-soft: #F4E7C5;
+  --gold-soft: #FBF0CF;
 
   --sun: #D6322B;
 
-  --on-forest: #F6F0DC;
+  --on-forest: #EAF7F2;
 
 
   /* kept so older components still resolve */
 
-  --ai-purple: #B8861F;
+  --ai-purple: #C8962E;
 
-  --ai-blue: #1B8F6A;
+  --ai-blue: #0E8A6B;
 
+
+  --mint: #2BE08A;
+
+  --forest-grad: linear-gradient(135deg, #0B2540 0%, #0A4A57 55%, #0E8A6B 100%);
 
   --shadow-soft:
-    0 10px 30px rgba(11,59,46,0.08);
+    0 10px 30px rgba(11,42,63,0.10);
 
 }
 
@@ -87,26 +91,26 @@
 
 .dark {
 
-  --background: #07130E;
+  --background: #06141C;
 
 
-  --foreground: #E8EFE9;
+  --foreground: #E6F0EE;
 
 
-  --primary: #2BB586;
+  --primary: #25C48B;
 
-  --primary-dark: #1E8F69;
-
-
-  --card: #0D1D16;
-  --aura-1: #17394A;
-  --aura-2: #4A3F1C;
+  --primary-dark: #1C9C6E;
 
 
-  --border: #1B3228;
+  --card: #0B1F2A;
+  --aura-1: #12394A;
+  --aura-2: #0F4036;
 
 
-  --muted: #92A89B;
+  --border: #16303B;
+
+
+  --muted: #8FA9AF;
 
 
   --success: #3DD68C;
@@ -116,21 +120,25 @@
   --danger: #F26B63;
 
 
-  --forest: #0A2F24;
+  --forest: #0A2236;
 
-  --gold: #E2B64F;
+  --gold: #F2C14E;
 
-  --gold-soft: #3A2F12;
+  --gold-soft: #33290F;
 
   --sun: #F26B63;
 
-  --on-forest: #F6F0DC;
+  --on-forest: #EAF7F2;
 
 
-  --ai-purple: #E2B64F;
+  --ai-purple: #F2C14E;
 
-  --ai-blue: #2BB586;
+  --ai-blue: #25C48B;
 
+
+  --mint: #2BE08A;
+
+  --forest-grad: linear-gradient(135deg, #0A1E33 0%, #0A3B49 55%, #0C6E58 100%);
 
   --shadow-soft:
     0 10px 30px rgba(0,0,0,0.4);
@@ -477,3 +485,7 @@ h3 {
   .splash-orbit, .splash-upright, .splash-core, .splash-ping { animation: none; }
   .splash-stage, .splash-pop, .splash-rise { animation-duration: 0.01s; animation-delay: 0s; }
 }
+
+
+/* ---------- Colour grade: deep navy to teal to green on every dark hero surface ---------- */
+.bg-\[var\(--forest\)\] { background-image: var(--forest-grad); }

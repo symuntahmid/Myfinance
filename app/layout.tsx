@@ -44,7 +44,7 @@ const hand = Caveat_Brush({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0B3B2E",
+  themeColor: "#0B2A3F",
   width: "device-width",
   initialScale: 1,
 };
