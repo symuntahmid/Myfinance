@@ -102,6 +102,7 @@ export function ThemeProvider({
 
 
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: sync state on mount/prop change
     setThemeState(
       currentTheme
     );

@@ -103,8 +103,7 @@ export default function CountryPage() {
     });
 
 
-    window.location.href =
-      "/settings";
+    window.location.assign("/settings");
 
   };
 

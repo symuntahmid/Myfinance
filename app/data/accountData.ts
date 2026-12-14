@@ -163,7 +163,7 @@ export async function importMyFinanceData(
   const text =
     await file.text();
 
-  let backup: any;
+  let backup: Record<string, unknown>;
 
   try {
     backup = JSON.parse(text);
@@ -335,7 +335,7 @@ export async function importMyFinanceData(
     typeof backup.settings === "object"
   ) {
     saveSettings(
-      backup.settings
+      backup.settings as Parameters<typeof saveSettings>[0]
     );
   }
 

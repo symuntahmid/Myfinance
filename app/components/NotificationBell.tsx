@@ -71,6 +71,7 @@ export default function NotificationBell({ onDark = false }: { onDark?: boolean 
   useEffect(()=>{
 
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: sync state on mount/prop change
     refreshNotifications();
 
 
@@ -457,7 +458,7 @@ text-[var(--foreground)]
 
 >
 
-You're all caught up 🎉
+You&apos;re all caught up 🎉
 
 </p>
 

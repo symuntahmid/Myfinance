@@ -30,7 +30,7 @@ function CustomTooltip({
   active,
   payload,
   label,
-}: any) {
+}: { active?: boolean; payload?: { name?: string; value?: number; payload?: Record<string, unknown> }[]; label?: string }) {
 
   if (
     !active ||

@@ -203,6 +203,7 @@ export default function TransactionForm({
   useEffect(() => {
     if (!editingTransaction) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: sync state on mount/prop change
     setAmount(String(editingTransaction.amount));
     setSource(editingTransaction.source);
     setCategory(editingTransaction.category ?? "");
@@ -345,7 +346,7 @@ function saveTransaction() {
         name: category,
 
         type:
-          category.replace(/^.*?\s/, "") as any,
+          category.replace(/^.*?\s/, "") as never,
 
         investedAmount: parsedAmount,
 

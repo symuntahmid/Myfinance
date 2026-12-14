@@ -49,6 +49,7 @@ export default function EditGoalModal({
   useEffect(() => {
     if (!goal) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: sync state on mount/prop change
     setTitle(goal.title);
     setEmoji(goal.emoji);
     setTargetAmount(

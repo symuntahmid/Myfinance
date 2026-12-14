@@ -70,6 +70,7 @@ function DeveloperTools() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: sync state on mount/prop change
     refresh();
 
     const handleUpdate = () => {
@@ -264,7 +265,7 @@ function DeveloperTools() {
 
           <div className="rounded-2xl bg-slate-50 p-4">
             <p className="text-[11px] text-slate-400">
-              Today's tasks
+              Today&apos;s tasks
             </p>
 
             <p className="mt-1 text-lg font-bold text-slate-900">

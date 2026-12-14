@@ -30,7 +30,7 @@ import { t } from "@/app/data/i18n";
 function CustomTooltip({
   active,
   payload,
-}: any) {
+}: { active?: boolean; payload?: { name?: string; value?: number; payload?: Record<string, unknown> }[] }) {
 
   if (
     !active ||
@@ -61,7 +61,7 @@ function CustomTooltip({
           text-[var(--muted)]
         "
       >
-        {item.payload.name}
+        {String(item.payload?.name ?? item.name ?? "")}
       </p>
 
 
