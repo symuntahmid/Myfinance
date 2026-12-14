@@ -3,14 +3,13 @@
 import { useEffect, useState } from "react";
 import { Pause, Play, Plus, Trash2, X } from "lucide-react";
 
-import TransactionForm from "@/app/components/TransactionForm";
+import RecurringSheet from "@/app/components/RecurringSheet";
 import { useLanguage } from "@/app/context/LanguageContext";
 import {
   deleteRecurringRule,
   getRecurringRules,
   nextDate,
   RecurringRule,
-  runRecurring,
   updateRecurringRule,
 } from "@/app/data/recurring";
 import { formatCurrency } from "@/app/utils/currency";
@@ -360,18 +359,7 @@ export default function RecurringPage() {
         </div>
       )}
 
-      {adding && (
-        <TransactionForm
-          open
-          type={adding}
-          startRepeating
-          onClose={() => {
-            setAdding(null);
-            runRecurring();
-            setRules(getRecurringRules());
-          }}
-        />
-      )}
+      {adding && <RecurringSheet kind={adding} onClose={() => setAdding(null)} />}
     </div>
   );
 }
