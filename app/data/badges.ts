@@ -378,3 +378,28 @@ export const badges: Badge[] = [
   },
 
 ];
+
+
+/* Bengali names and goals for each badge. Numbers stay English digits. */
+export const BADGE_BN: Record<string, { name: string; requirement: string }> = {
+  "getting-started": { name: "শুরুটা হলো", requirement: "100 XP অর্জন করুন" },
+  momentum: { name: "গতি পেয়েছেন", requirement: "500 XP অর্জন করুন" },
+  "money-master": { name: "টাকার ওস্তাদ", requirement: "1,000 XP অর্জন করুন" },
+  "financial-champion": { name: "অর্থের চ্যাম্পিয়ন", requirement: "5,000 XP অর্জন করুন" },
+  "first-saver": { name: "প্রথম সঞ্চয়ী", requirement: "প্রথম 100 জমান" },
+  "safety-builder": { name: "নিরাপত্তা গড়ছেন", requirement: "1,000 জমান" },
+  "saving-streak": { name: "টানা সঞ্চয়", requirement: "টানা 3 মাস টাকা জমান" },
+  "emergency-ready": { name: "জরুরি অবস্থায় প্রস্তুত", requirement: "জরুরি তহবিলের লক্ষ্যে পৌঁছান" },
+  "first-investor": { name: "প্রথম বিনিয়োগকারী", requirement: "প্রথম বিনিয়োগ করুন" },
+  "portfolio-builder": { name: "পোর্টফোলিও গড়ছেন", requirement: "মোট 1,000 বিনিয়োগ করুন" },
+  "long-term-thinker": { name: "দীর্ঘমেয়াদি ভাবনা", requirement: "12 মাস ধরে একটি বিনিয়োগ রাখুন" },
+  diversifier: { name: "ছড়িয়ে বিনিয়োগ", requirement: "3 ধরনের সম্পদে বিনিয়োগ করুন" },
+  "goal-focused": { name: "লক্ষ্যে স্থির", requirement: "30 দিন একটি লক্ষ্য ধরে রাখুন" },
+  "mindful-spender": { name: "সচেতন খরচকারী", requirement: "30 দিন নিয়মিত খরচ লিখুন" },
+  "habit-builder": { name: "অভ্যাস গড়ছেন", requirement: "টানা 14 দিন হিসাব লিখুন" },
+  "impulse-controller": { name: "ঝোঁক সামলাতে পারেন", requirement: "ইচ্ছাকৃতভাবে খরচ কমানোর ধারা ধরে রাখুন" },
+  "growth-mindset": { name: "এগিয়ে চলার মন", requirement: "টানা 3 মাস আর্থিক স্কোর বাড়ান" },
+  "wealth-architect": { name: "সম্পদের স্থপতি", requirement: "সঞ্চয় ও বিনিয়োগে বড় ধাপ পার করুন" },
+  "financial-strategist": { name: "আর্থিক কৌশলী", requirement: "সঞ্চয়, বিনিয়োগ ও লক্ষ্যের ভালো অভ্যাস ধরে রাখুন" },
+  "money-psychology-master": { name: "টাকার মনের ওস্তাদ", requirement: "অনেক দিন ধরে ভালো আর্থিক অভ্যাস ধরে রাখুন" },
+};

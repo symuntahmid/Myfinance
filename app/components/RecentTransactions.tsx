@@ -9,6 +9,7 @@ import { formatCurrency } from "@/app/utils/currency";
 import { getTransactions, type Transaction } from "../data/transactions";
 import { quickExpenseCategories } from "@/app/data/quickAdd";
 import { getReceipts } from "@/app/data/receipts";
+import { accountName, getAccounts } from "@/app/data/accounts";
 
 const SIGN: Record<Transaction["type"], string> = {
   Income: "+",
@@ -23,6 +24,15 @@ export default function RecentTransactions() {
   const [items, setItems] = useState<Transaction[]>([]);
   const [receipts, setReceipts] = useState<Record<string, string>>({});
   const [viewing, setViewing] = useState<string | null>(null);
+
+  /* Show the account in the person's language, like "ব্যাংক" for Bank. */
+  const sourceText = (source: string) => {
+    const found = getAccounts().find((a) => a.source === source);
+
+    return found
+      ? accountName(found, language === "bn" ? "bn" : "en")
+      : source.replace(/^[^\p{L}\p{N}]+/u, "");
+  };
 
   useEffect(() => {
     const refresh = () => {
@@ -94,7 +104,7 @@ export default function RecentTransactions() {
                   </p>
 
                   <p className="truncate text-[11px] text-[var(--muted)]">
-                    {item.source.replace(/^[^\p{L}\p{N}]+/u, "")}
+                    {sourceText(item.source)}
                   </p>
                 </div>
 

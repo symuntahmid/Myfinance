@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { getBadgeProgress } from "@/app/data/badgeProgress";
+import { BADGE_BN } from "@/app/data/badges";
 
 const TEXT = {
   en: {
@@ -31,8 +32,9 @@ const TEXT = {
 
 type Item = ReturnType<typeof getBadgeProgress>[number];
 
-function Row({ item }: { item: Item }) {
+function Row({ item, bn }: { item: Item; bn: boolean }) {
   const { badge } = item;
+  const local = bn ? BADGE_BN[badge.id] : undefined;
 
   return (
     <li className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
@@ -41,9 +43,9 @@ function Row({ item }: { item: Item }) {
       </span>
 
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold">{badge.name}</p>
+        <p className="truncate text-sm font-bold">{local?.name ?? badge.name}</p>
         <p className="truncate text-xs text-[var(--muted)]">
-          {badge.requirement}
+          {local?.requirement ?? badge.requirement}
         </p>
 
         {!item.unlocked && (
@@ -118,7 +120,7 @@ export default function BadgesPage() {
           <h2 className="mb-2 text-sm font-bold">{x.done}</h2>
           <ul className="space-y-2">
             {unlocked.map((i) => (
-              <Row key={i.badge.id} item={i} />
+              <Row key={i.badge.id} item={i} bn={language === "bn"} />
             ))}
           </ul>
         </section>
@@ -129,7 +131,7 @@ export default function BadgesPage() {
           <h2 className="mb-2 text-sm font-bold">{x.next}</h2>
           <ul className="space-y-2">
             {next.map((i) => (
-              <Row key={i.badge.id} item={i} />
+              <Row key={i.badge.id} item={i} bn={language === "bn"} />
             ))}
           </ul>
         </section>
@@ -155,7 +157,7 @@ export default function BadgesPage() {
 
             <ul className="space-y-2 px-3 pb-3">
               {g.list.map((i) => (
-                <Row key={i.badge.id} item={i} />
+                <Row key={i.badge.id} item={i} bn={language === "bn"} />
               ))}
             </ul>
           </details>

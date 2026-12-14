@@ -182,7 +182,7 @@ export default function LanguagePage() {
             tracking-tight
             text-[var(--foreground)]
           ">
-            Language
+            {selected === "bn" ? "ভাষা" : "Language"}
           </h1>
 
 
@@ -191,7 +191,7 @@ export default function LanguagePage() {
             text-sm
             text-[var(--muted)]
           ">
-            Choose your preferred language for MyFinance.
+            {selected === "bn" ? "MyFinance-এর ভাষা বেছে নিন।" : "Choose your preferred language for MyFinance."}
           </p>
 
         </div>
@@ -226,7 +226,7 @@ export default function LanguagePage() {
             onChange={(event) =>
               setSearch(event.target.value)
             }
-            placeholder="Search language..."
+            placeholder={selected === "bn" ? "ভাষা খুঁজুন..." : "Search language..."}
             className="
               w-full
               rounded-2xl
@@ -268,8 +268,8 @@ export default function LanguagePage() {
 
         {
           filteredLanguages.length === 1
-            ? "language"
-            : "languages"
+            ? (selected === "bn" ? "টি ভাষা" : "language")
+            : (selected === "bn" ? "টি ভাষা" : "languages")
         }
 
       </div>
@@ -441,7 +441,7 @@ export default function LanguagePage() {
                 font-semibold
                 text-[var(--foreground)]
               ">
-                No languages found
+                {selected === "bn" ? "কোনো ভাষা পাওয়া যায়নি" : "No languages found"}
               </p>
 
 
@@ -450,7 +450,7 @@ export default function LanguagePage() {
                 text-xs
                 text-[var(--muted)]
               ">
-                Try searching for another language.
+                {selected === "bn" ? "অন্য নামে খুঁজে দেখুন।" : "Try searching for another language."}
               </p>
 
 

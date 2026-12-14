@@ -18,6 +18,7 @@ import {
   currencies,
 } from "@/app/data/currencies";
 
+import { useLanguage } from "@/app/context/LanguageContext";
 import {
   getSettings,
   updateSettings,
@@ -29,6 +30,9 @@ import {
 
 
 export default function CurrencyPage() {
+ const { language: uiLang } = useLanguage();
+ const bn = uiLang === "bn";
+
 
  const [search, setSearch] =
   useState("");
@@ -175,7 +179,7 @@ useEffect(()=>{
             text-3xl font-bold tracking-tight
             text-[var(--foreground)]
           ">
-            Currency
+            {bn ? "মুদ্রা" : "Currency"}
           </h1>
 
 
@@ -183,7 +187,7 @@ useEffect(()=>{
             mt-1 text-sm
             text-[var(--muted)]
           ">
-            Choose the currency you want to use in MyFinance.
+            {bn ? "MyFinance-এ যে মুদ্রা ব্যবহার করবেন তা বেছে নিন।" : "Choose the currency you want to use in MyFinance."}
           </p>
 
         </div>
@@ -218,7 +222,7 @@ useEffect(()=>{
             onChange={(event) =>
               setSearch(event.target.value)
             }
-            placeholder="Search currency..."
+            placeholder={bn ? "মুদ্রা খুঁজুন..." : "Search currency..."}
             className="
               w-full rounded-2xl
               border border-[var(--border)]
@@ -251,8 +255,8 @@ useEffect(()=>{
         {filteredCurrencies.length}{" "}
         {
           filteredCurrencies.length === 1
-            ? "currency"
-            : "currencies"
+            ? (bn ? "টি মুদ্রা" : "currency")
+            : (bn ? "টি মুদ্রা" : "currencies")
         }
       </div>
 
@@ -417,7 +421,7 @@ useEffect(()=>{
                 text-sm font-semibold
                 text-[var(--foreground)]
               ">
-                No currencies found
+                {bn ? "কোনো মুদ্রা পাওয়া যায়নি" : "No currencies found"}
               </p>
 
 
@@ -425,7 +429,7 @@ useEffect(()=>{
                 mt-1 text-xs
                 text-[var(--muted)]
               ">
-                Try searching for another currency.
+                {bn ? "অন্য নামে খুঁজে দেখুন।" : "Try searching for another currency."}
               </p>
 
 

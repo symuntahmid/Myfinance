@@ -35,7 +35,7 @@ export default function ProfilePage() {
 
       <JourneyCard />
 
-      {taps >= 5 && (
+      {process.env.NODE_ENV !== "production" && taps >= 5 && (
         <Link
           href="/profile/developer"
           className="block text-xs font-medium text-[var(--muted)] hover:text-[var(--foreground)]"

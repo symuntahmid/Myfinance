@@ -9,6 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import {
   completeTask,
@@ -29,7 +30,7 @@ type DailyTask = {
   completed: boolean;
 };
 
-export default function DeveloperPage() {
+function DeveloperTools() {
   const [player, setPlayer] = useState<ReturnType<typeof getPlayer> | null>(
     null
   );
@@ -440,4 +441,11 @@ export default function DeveloperPage() {
 
     </div>
   );
+}
+
+/* Test tools: only in development. In the real app this page sends people back to Profile. */
+export default function DeveloperPage() {
+  if (process.env.NODE_ENV === "production") redirect("/profile");
+
+  return <DeveloperTools />;
 }

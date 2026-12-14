@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { getProfile, type UserProfile } from "@/app/data/profile";
 import { t } from "@/app/data/i18n";
+import { getSettings } from "@/app/data/settings";
 
 export default function WelcomeBanner({ onDark = false }: { onDark?: boolean } = {}) {
   const [profile, setProfile] = useState<UserProfile>(getProfile());
@@ -29,7 +30,7 @@ export default function WelcomeBanner({ onDark = false }: { onDark?: boolean } =
     profile.displayName ||
     `${profile.firstName} ${profile.lastName}`.trim() ||
     profile.username ||
-    "User";
+    (getSettings().language === "bn" ? "বন্ধু" : "Friend");
 
   const hour = new Date().getHours();
 

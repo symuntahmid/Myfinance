@@ -19,9 +19,13 @@ import {
 import {
   countries,
 } from "@/app/data/countries";
+import { useLanguage } from "@/app/context/LanguageContext";
 
 
 export default function CountryPage() {
+  const { language: uiLang } = useLanguage();
+  const bn = uiLang === "bn";
+
 
   const [search, setSearch] =
     useState("");
@@ -139,7 +143,7 @@ export default function CountryPage() {
             text-3xl font-bold tracking-tight
             text-[var(--foreground)]
           ">
-            Country
+            {bn ? "দেশ" : "Country"}
           </h1>
 
 
@@ -147,7 +151,7 @@ export default function CountryPage() {
             mt-1 text-sm
             text-[var(--muted)]
           ">
-            Choose your country for a more personalized experience.
+            {bn ? "আপনার দেশ বেছে নিন।" : "Choose your country for a more personalized experience."}
           </p>
 
         </div>
@@ -180,7 +184,7 @@ export default function CountryPage() {
             onChange={(event) =>
               setSearch(event.target.value)
             }
-            placeholder="Search country..."
+            placeholder={bn ? "দেশ খুঁজুন..." : "Search country..."}
             className="
               w-full rounded-2xl
               border border-[var(--border)]
@@ -214,8 +218,8 @@ export default function CountryPage() {
         {filteredCountries.length}{" "}
         {
           filteredCountries.length === 1
-            ? "country"
-            : "countries"
+            ? (bn ? "টি দেশ" : "country")
+            : (bn ? "টি দেশ" : "countries")
         }
       </div>
 
@@ -352,7 +356,7 @@ export default function CountryPage() {
                 text-sm font-semibold
                 text-[var(--foreground)]
               ">
-                No countries found
+                {bn ? "কোনো দেশ পাওয়া যায়নি" : "No countries found"}
               </p>
 
 
@@ -360,7 +364,7 @@ export default function CountryPage() {
                 mt-1 text-xs
                 text-[var(--muted)]
               ">
-                Try searching for another country.
+                {bn ? "অন্য নামে খুঁজে দেখুন।" : "Try searching for another country."}
               </p>
 
 
