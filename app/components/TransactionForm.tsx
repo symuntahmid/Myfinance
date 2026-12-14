@@ -20,6 +20,7 @@ import {
 } from "@/app/data/transactions";
 
 import { formatCurrency } from "@/app/utils/currency";
+import { addRecurringRule, RepeatFrequency } from "@/app/data/recurring";
 
 type TransactionFormProps = {
   open: boolean;
@@ -27,6 +28,8 @@ type TransactionFormProps = {
   onClose: () => void;
 
   editingTransaction?: Transaction | null;
+  /* Opens with Repeat already on (used by the Recurring page) */
+  startRepeating?: boolean;
 };
 
 /* -------------------------------- */
@@ -91,6 +94,7 @@ const sourceOptions = [
 
 const repeatFrequencyOptions: { value: string; label: string }[] = [
   { value: "weekly", label: "Every week" },
+  { value: "biweekly", label: "Every 2 weeks" },
   { value: "monthly", label: "Every month" },
   { value: "yearly", label: "Every year" },
 ];
@@ -166,6 +170,7 @@ export default function TransactionForm({
   type,
   onClose,
   editingTransaction,
+  startRepeating = false,
 }: TransactionFormProps) {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("");
@@ -178,7 +183,7 @@ export default function TransactionForm({
 
   const [note, setNote] = useState("");
 
-  const [autoRepeat, setAutoRepeat] = useState(false);
+  const [autoRepeat, setAutoRepeat] = useState(startRepeating);
   const [repeatFrequency, setRepeatFrequency] = useState<
     "daily" | "weekly" | "biweekly" | "monthly" | "yearly"
   >("monthly");
@@ -195,7 +200,7 @@ export default function TransactionForm({
     "cash" | "bank" | "card"
   >("cash");
 
-  const [showMore, setShowMore] = useState(false);
+  const [showMore, setShowMore] = useState(startRepeating);
 
   const [calcOpen, setCalcOpen] = useState(false);
   const [calcExpr, setCalcExpr] = useState("");
@@ -210,8 +215,7 @@ export default function TransactionForm({
     setDate(editingTransaction.date);
     setNote(editingTransaction.note ?? "");
 
-    setAutoRepeat(editingTransaction.autoRepeat ?? false);
-    setRepeatFrequency(editingTransaction.repeatFrequency ?? "monthly");
+    setAutoRepeat(false);
 
     setReminder(editingTransaction.reminder ?? false);
     setReminderType(editingTransaction.reminderType ?? "due");
@@ -262,7 +266,7 @@ export default function TransactionForm({
     setNote("");
     setDate(todayLocal());
 
-    setAutoRepeat(false);
+    setAutoRepeat(startRepeating);
     setRepeatFrequency("monthly");
 
     setReminder(false);
@@ -272,7 +276,7 @@ export default function TransactionForm({
     setDeductFromBalance(false);
     setInvestmentFunding("cash");
 
-    setShowMore(false);
+    setShowMore(startRepeating);
     setCalcOpen(false);
     setCalcExpr("");
   }
@@ -298,11 +302,6 @@ function saveTransaction() {
     note,
     date,
 
-    autoRepeat,
-    repeatFrequency:
-      autoRepeat
-        ? repeatFrequency
-        : undefined,
 
     reminder,
     reminderType:
@@ -317,6 +316,24 @@ function saveTransaction() {
   };
 
 
+
+  /* A repeating entry becomes a rule; this entry is its first date. */
+  if (
+    autoRepeat &&
+    !editingTransaction &&
+    (type === "Income" || type === "Expense")
+  ) {
+    addRecurringRule({
+      type,
+      amount: parsedAmount,
+      source: resolvedSource,
+      category,
+      note,
+      frequency: repeatFrequency as RepeatFrequency,
+      startDate: date,
+      made: 1,
+    });
+  }
 
   if (editingTransaction) {
 
@@ -758,14 +775,15 @@ shadow-xl
                     />
                   </div>
 
-                  {/* Auto Repeat */}
+                  {/* Repeat */}
+                  {!editingTransaction && type !== "Investment" && (
                   <div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <Repeat size={14} className="text-slate-500" />
                         <div>
                           <p className="text-sm font-semibold text-[var(--foreground)]">
-                            Auto Repeat
+                            Repeat
                           </p>
                           <p className="text-xs text-slate-500">
                             {repeatFrequencyLabel}
@@ -820,6 +838,7 @@ shadow-xl
                       </div>
                     )}
                   </div>
+                  )}
 
                   {/* Reminder */}
                   <div>

@@ -32,6 +32,7 @@ import {
   Sunrise,
   Calculator,
   CalendarOff,
+  Repeat,
 } from "lucide-react";
 
 
@@ -109,6 +110,7 @@ setRefresh(
       title: t("moreGroupMoney"),
       items: [
         { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
+        { href: "/recurring", name: bn ? "নিয়মিত" : "Recurring", icon: Repeat },
         { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
         { href: "/reminders", name: t("billsTitle"), icon: Bell },
       ],

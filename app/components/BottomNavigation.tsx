@@ -38,6 +38,7 @@ import {
   Calculator,
   CalendarOff,
   LayoutGrid,
+  Repeat,
 } from "lucide-react";
 
 import { getSettings } from "@/app/data/settings";
@@ -118,6 +119,7 @@ export default function BottomNavigation() {
   const mainTiles = [
     { href: "/reports", name: t("reports"), icon: FileText },
     { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
+    { href: "/recurring", name: bn ? "নিয়মিত" : "Recurring", icon: Repeat },
     { href: "/reminders", name: t("billsTitle"), icon: Bell },
     { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
     { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },

@@ -1,8 +1,5 @@
-import {
-  getTransactions,
-  saveTransactions,
-  Transaction,
-} from "@/app/data/transactions";
+import { getTransactions } from "@/app/data/transactions";
+import { runRecurring } from "@/app/data/recurring";
 
 import { isNotificationRead, sendBrowserNotification } from "@/app/services/browserNotification";
 import { getCustomReminders, getDueReminders } from "@/app/data/customReminders";
@@ -13,119 +10,11 @@ import { todayLocal } from "@/app/utils/date";
 /* Helpers                          */
 /* -------------------------------- */
 
-function getNextDate(
-  date: Date,
-  repeat:
-    | "daily"
-    | "weekly"
-    | "biweekly"
-    | "monthly"
-    | "yearly"
-) {
-  const next = new Date(date);
-
-  switch (repeat) {
-    case "daily":
-      next.setDate(next.getDate() + 1);
-      break;
-
-    case "weekly":
-      next.setDate(next.getDate() + 7);
-      break;
-
-    case "biweekly":
-      next.setDate(next.getDate() + 14);
-      break;
-
-    case "monthly":
-      next.setMonth(next.getMonth() + 1);
-      break;
-
-    case "yearly":
-      next.setFullYear(next.getFullYear() + 1);
-      break;
-  }
-
-  return next;
-}
-
-/* -------------------------------- */
-/* Scheduler                        */
-/* -------------------------------- */
-
+/* Recurring entries are made from the rules in app/data/recurring.ts */
 export function runTransactionScheduler() {
-  const transactions = getTransactions();
+  runRecurring();
 
-  const updatedTransactions: Transaction[] = [...transactions];
-
-  const today = new Date();
-
-  transactions.forEach((transaction) => {
-    if (!transaction.autoRepeat) return;
-
-    if (!transaction.repeatFrequency) return;
-
-    let currentDate = new Date(transaction.date);
-
-    let latestGeneratedDate = currentDate;
-
-    while (true) {
-      const nextDate = getNextDate(
-        currentDate,
-        transaction.repeatFrequency
-      );
-
-      if (nextDate > today) break;
-
-      const nextDateString =
-        nextDate.toISOString().split("T")[0];
-
-      const alreadyExists = updatedTransactions.some(
-        (t) =>
-          t.type === transaction.type &&
-          t.source === transaction.source &&
-          t.category === transaction.category &&
-          t.amount === transaction.amount &&
-          t.date === nextDateString
-      );
-
-      if (!alreadyExists) {
-        updatedTransactions.unshift({
-          ...transaction,
-          id:
-            Date.now() +
-            Math.floor(Math.random() * 1000000),
-          date: nextDateString,
-        });
-      }
-
-      latestGeneratedDate = nextDate;
-      currentDate = nextDate;
-    }
-
-    // Move master recurring transaction forward
-    transaction.date = latestGeneratedDate
-      .toISOString()
-      .split("T")[0];
-  });
-
-  // Update master recurring transactions
-  transactions.forEach((transaction) => {
-    const index = updatedTransactions.findIndex(
-      (t) => t.id === transaction.id
-    );
-
-    if (index !== -1) {
-      updatedTransactions[index] = {
-        ...updatedTransactions[index],
-        date: transaction.date,
-      };
-    }
-  });
-
-  saveTransactions(updatedTransactions);
-
-  return updatedTransactions;
+  return getTransactions();
 }
 
 /* -------------------------------- */
