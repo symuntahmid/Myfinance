@@ -111,6 +111,7 @@ setRefresh(
       items: [
         { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
         { href: "/recurring", name: bn ? "নিয়মিত" : "Recurring", icon: Repeat },
+        { href: "/cash-flow", name: t("cashFlow"), icon: ArrowLeftRight },
         { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
         { href: "/reminders", name: t("billsTitle"), icon: Bell },
       ],
@@ -204,7 +205,7 @@ setRefresh(
           <NavItem href="/investments" active={pathname === "/investments"} icon={<LineChart size={20} />}>
             {t("investments")}
           </NavItem>
-          <NavItem href="/reports" active={["/reports", "/cash-flow", "/insights", "/coach"].includes(pathname)} icon={<FileText size={20} />}>
+          <NavItem href="/reports" active={["/reports", "/insights", "/coach"].includes(pathname)} icon={<FileText size={20} />}>
             {t("reports")}
           </NavItem>
         </div>

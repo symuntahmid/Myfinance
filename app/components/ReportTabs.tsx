@@ -7,7 +7,6 @@ import { useLanguage } from "@/app/context/LanguageContext";
 
 const TABS = [
   { href: "/reports", en: "Reports", bn: "রিপোর্ট" },
-  { href: "/cash-flow", en: "Cash flow", bn: "ক্যাশ ফ্লো" },
   { href: "/insights", en: "Progress", bn: "অগ্রগতি" },
   { href: "/coach", en: "Coach", bn: "কোচ" },
 ] as const;

@@ -121,6 +121,7 @@ export default function BottomNavigation() {
     { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
     { href: "/recurring", name: bn ? "নিয়মিত" : "Recurring", icon: Repeat },
     { href: "/reminders", name: t("billsTitle"), icon: Bell },
+    { href: "/cash-flow", name: t("cashFlow"), icon: ArrowLeftRight },
     { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
     { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },
   ];
