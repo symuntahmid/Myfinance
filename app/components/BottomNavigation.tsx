@@ -166,7 +166,7 @@ export default function BottomNavigation() {
       name: t("aheadTitle"),
       href: "/ahead",
       icon: Compass,
-      also: ["/vision", "/retire", "/goals", "/occasions", "/somiti", "/debt-plan", "/home-plan"],
+      also: ["/vision", "/retire", "/goals", "/occasions", "/somiti", "/debt-plan"],
     },
 
     {

@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   BadgeCheck,
   ChevronRight,
-  Home,
   Moon,
   Sunset,
   Mountain,
@@ -22,7 +21,6 @@ const TEXT = {
       { href: "/vision", icon: Mountain, name: "My Vision", about: "Your big dream, your pictures, and one small step a day." },
       { href: "/goals", icon: Target, name: "Savings goals", about: "Save for a trip, a phone, or anything you want." },
       { href: "/occasions", icon: Moon, name: "Eid and festivals", about: "Put aside a little each month for the big days." },
-      { href: "/home-plan", icon: Home, name: "Rent to own", about: "A short story, then your plan to own a home." },
       { href: "/debt-plan", icon: BadgeCheck, name: "Debt free", about: "Pay off what you owe, in the smartest order." },
       { href: "/somiti", icon: Users, name: "Somiti", about: "Track who paid and whose turn it is." },
       { href: "/retire", icon: Sunset, name: "Retirement plan", about: "How much you need to live well after work." },
@@ -35,7 +33,6 @@ const TEXT = {
       { href: "/vision", icon: Mountain, name: "আমার স্বপ্ন", about: "আপনার বড় স্বপ্ন, ছবি, আর প্রতিদিনের একটি ছোট ধাপ।" },
       { href: "/goals", icon: Target, name: "সঞ্চয়ের লক্ষ্য", about: "ভ্রমণ, ফোন বা যা চান তার জন্য জমান।" },
       { href: "/occasions", icon: Moon, name: "ঈদ ও উৎসব", about: "বড় দিনের জন্য প্রতি মাসে অল্প অল্প আলাদা করুন।" },
-      { href: "/home-plan", icon: Home, name: "ভাড়া থেকে নিজের বাড়ি", about: "ছোট একটি গল্প, তারপর নিজের বাড়ির পরিকল্পনা।" },
       { href: "/debt-plan", icon: BadgeCheck, name: "দেনামুক্ত", about: "যা ধার আছে, সবচেয়ে বুদ্ধিমানের ক্রমে শোধ করুন।" },
       { href: "/somiti", icon: Users, name: "সমিতি", about: "কে দিল আর কার পালা, হিসাব রাখুন।" },
       { href: "/retire", icon: Sunset, name: "অবসরের পরিকল্পনা", about: "কাজ ছাড়ার পরও ভালো থাকতে কত লাগবে।" },

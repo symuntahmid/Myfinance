@@ -221,7 +221,7 @@ setRefresh(
                   <NavItem
                     key={item.href}
                     href={item.href}
-                    active={pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/ahead" && ["/vision", "/goals", "/occasions", "/somiti", "/retire", "/debt-plan", "/home-plan"].some((r) => pathname === r || pathname.startsWith(`${r}/`)))}
+                    active={pathname === item.href || pathname.startsWith(`${item.href}/`) || (item.href === "/ahead" && ["/vision", "/goals", "/occasions", "/somiti", "/retire", "/debt-plan"].some((r) => pathname === r || pathname.startsWith(`${r}/`)))}
                     icon={<Icon size={20} />}
                   >
                     {item.name}
