@@ -8,7 +8,7 @@
      so a page you never opened still opens offline.
    Bump VERSION to clear old copies. */
 
-const VERSION = "v6";
+const VERSION = "v7";
 const STATIC = `myfinance-static-${VERSION}`;
 const PAGES = `myfinance-pages-${VERSION}`;
 const STAMP = "/__precache-stamp";
@@ -112,6 +112,8 @@ const isStatic = (url) =>
   url.pathname.startsWith("/_next/static/") ||
   url.pathname.startsWith("/ocr/") ||
   url.pathname.startsWith("/sounds/") ||
+  url.pathname.startsWith("/covers/") ||
+  url.pathname.startsWith("/promo/") ||
   /\/(icon|apple-icon)[^/]*\.png$/.test(url.pathname);
 
 self.addEventListener("fetch", (event) => {
