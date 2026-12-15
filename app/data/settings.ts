@@ -111,7 +111,7 @@ export function getSettings(): AppSettings {
   } catch {
 
     console.error(
-      "Failed to load ShohozMoney settings."
+      "Failed to load AmarMoney settings."
     );
 
     return DEFAULT_SETTINGS;

@@ -50,13 +50,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  applicationName: "ShohozMoney",
+  applicationName: "AmarMoney",
   appleWebApp: {
     capable: true,
-    title: "ShohozMoney",
+    title: "AmarMoney",
     statusBarStyle: "default",
   },
-  title: "ShohozMoney | Your Personal CFO",
+  title: "AmarMoney | Your Personal CFO",
 
   description:
     "AI powered personal finance behaviour changing application.",

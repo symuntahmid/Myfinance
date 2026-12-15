@@ -108,7 +108,7 @@ export async function renderMilestoneImage(
 
   ctx.fillStyle = c.ink;
   ctx.font = `700 46px ${body}`;
-  ctx.fillText("ShohozMoney", 90, 150);
+  ctx.fillText("AmarMoney", 90, 150);
 
   ctx.globalAlpha = 0.6;
   ctx.font = `500 40px ${body}`;

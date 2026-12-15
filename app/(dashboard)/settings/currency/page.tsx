@@ -187,7 +187,7 @@ useEffect(()=>{
             mt-1 text-sm
             text-[var(--muted)]
           ">
-            {bn ? "ShohozMoney-এ যে মুদ্রা ব্যবহার করবেন তা বেছে নিন।" : "Choose the currency you want to use in ShohozMoney."}
+            {bn ? "AmarMoney-এ যে মুদ্রা ব্যবহার করবেন তা বেছে নিন।" : "Choose the currency you want to use in AmarMoney."}
           </p>
 
         </div>

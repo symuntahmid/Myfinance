@@ -12,14 +12,14 @@ const DAY = 86_400_000;
 
 const TEXT = {
   en: {
-    title: "Put ShohozMoney on your home screen",
+    title: "Put AmarMoney on your home screen",
     body: "Opens like an app, even without internet.",
     add: "Add to home screen",
     ios: "Tap the Share button, then Add to Home Screen.",
     later: "Not now",
   },
   bn: {
-    title: "ShohozMoney হোম স্ক্রিনে রাখুন",
+    title: "AmarMoney হোম স্ক্রিনে রাখুন",
     body: "অ্যাপের মতো খুলবে, ইন্টারনেট ছাড়াও।",
     add: "হোম স্ক্রিনে যোগ করুন",
     ios: "শেয়ার বাটনে চাপ দিন, তারপর Add to Home Screen।",

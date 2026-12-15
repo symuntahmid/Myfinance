@@ -191,7 +191,7 @@ export default function LanguagePage() {
             text-sm
             text-[var(--muted)]
           ">
-            {selected === "bn" ? "ShohozMoney-এর ভাষা বেছে নিন।" : "Choose your preferred language for ShohozMoney."}
+            {selected === "bn" ? "AmarMoney-এর ভাষা বেছে নিন।" : "Choose your preferred language for AmarMoney."}
           </p>
 
         </div>

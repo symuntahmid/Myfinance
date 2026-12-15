@@ -23,11 +23,11 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   en: {
     title: "Privacy Policy",
     intro:
-      "ShohozMoney is a personal money app. This page explains in plain words what happens to your information.",
+      "AmarMoney is a personal money app. This page explains in plain words what happens to your information.",
     sections: [
       {
         title: "Your data stays on your phone",
-        body: "Everything you enter (spending, income, accounts, budgets, goals, debts, investments, notes, receipt photos and settings) is saved only in your own browser or phone storage. ShohozMoney has no accounts. We do not receive, see or keep your financial data on any server of ours.",
+        body: "Everything you enter (spending, income, accounts, budgets, goals, debts, investments, notes, receipt photos and settings) is saved only in your own browser or phone storage. AmarMoney has no accounts. We do not receive, see or keep your financial data on any server of ours.",
       },
       {
         title: "What we do not do",
@@ -55,7 +55,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       },
       {
         title: "Children",
-        body: "ShohozMoney is not meant for children under 13.",
+        body: "AmarMoney is not meant for children under 13.",
       },
       {
         title: "Changes",
@@ -67,11 +67,11 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
   bn: {
     title: "গোপনীয়তা নীতি",
     intro:
-      "ShohozMoney আপনার নিজের টাকার হিসাবের অ্যাপ। আপনার তথ্যের কী হয়, এখানে সহজ ভাষায় লেখা আছে।",
+      "AmarMoney আপনার নিজের টাকার হিসাবের অ্যাপ। আপনার তথ্যের কী হয়, এখানে সহজ ভাষায় লেখা আছে।",
     sections: [
       {
         title: "আপনার তথ্য থাকে আপনার ফোনেই",
-        body: "আপনি যা লেখেন (খরচ, আয়, অ্যাকাউন্ট, বাজেট, লক্ষ্য, ঋণ, বিনিয়োগ, নোট, রসিদের ছবি ও সেটিংস) তা শুধু আপনার নিজের ব্রাউজার বা ফোনের স্টোরেজে জমা থাকে। ShohozMoney-এ কোনো অ্যাকাউন্ট নেই। আপনার আর্থিক তথ্য আমরা পাই না, দেখি না, আমাদের কোনো সার্ভারে রাখিও না।",
+        body: "আপনি যা লেখেন (খরচ, আয়, অ্যাকাউন্ট, বাজেট, লক্ষ্য, ঋণ, বিনিয়োগ, নোট, রসিদের ছবি ও সেটিংস) তা শুধু আপনার নিজের ব্রাউজার বা ফোনের স্টোরেজে জমা থাকে। AmarMoney-এ কোনো অ্যাকাউন্ট নেই। আপনার আর্থিক তথ্য আমরা পাই না, দেখি না, আমাদের কোনো সার্ভারে রাখিও না।",
       },
       {
         title: "আমরা যা করি না",
@@ -99,7 +99,7 @@ export const PRIVACY: Record<Lang, LegalDoc> = {
       },
       {
         title: "শিশু",
-        body: "ShohozMoney ১৩ বছরের কম বয়সী শিশুদের জন্য নয়।",
+        body: "AmarMoney ১৩ বছরের কম বয়সী শিশুদের জন্য নয়।",
       },
       {
         title: "পরিবর্তন",
@@ -114,11 +114,11 @@ export const TERMS: Record<Lang, LegalDoc> = {
   en: {
     title: "Terms of Use",
     intro:
-      "These are the simple rules for using ShohozMoney. By using the app you agree to them.",
+      "These are the simple rules for using AmarMoney. By using the app you agree to them.",
     sections: [
       {
-        title: "What ShohozMoney is",
-        body: "ShohozMoney is a free personal tool for tracking money and making plans.",
+        title: "What AmarMoney is",
+        body: "AmarMoney is a free personal tool for tracking money and making plans.",
       },
       {
         title: "Not financial advice",
@@ -154,11 +154,11 @@ export const TERMS: Record<Lang, LegalDoc> = {
   bn: {
     title: "ব্যবহারের শর্ত",
     intro:
-      "ShohozMoney ব্যবহারের সহজ নিয়মগুলো এখানে। অ্যাপ ব্যবহার করলে আপনি এগুলো মেনে নিচ্ছেন।",
+      "AmarMoney ব্যবহারের সহজ নিয়মগুলো এখানে। অ্যাপ ব্যবহার করলে আপনি এগুলো মেনে নিচ্ছেন।",
     sections: [
       {
-        title: "ShohozMoney কী",
-        body: "ShohozMoney টাকার হিসাব রাখা ও পরিকল্পনা করার একটি বিনামূল্যের ব্যক্তিগত টুল।",
+        title: "AmarMoney কী",
+        body: "AmarMoney টাকার হিসাব রাখা ও পরিকল্পনা করার একটি বিনামূল্যের ব্যক্তিগত টুল।",
       },
       {
         title: "আর্থিক পরামর্শ নয়",
