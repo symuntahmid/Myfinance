@@ -134,7 +134,7 @@ export function exportMyFinanceData() {
   link.href = url;
 
   link.download =
-    `myfinance-backup-${new Date()
+    `shorolmoney-backup-${new Date()
       .toISOString()
       .slice(0, 10)}.json`;
 

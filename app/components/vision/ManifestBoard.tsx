@@ -215,7 +215,7 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
   const download = (blob: Blob) => {
     const link = document.createElement("a");
 
-    link.download = `myfinance-manifest-${year}.png`;
+    link.download = `shorolmoney-manifest-${year}.png`;
     link.href = URL.createObjectURL(blob);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 4000);
@@ -232,7 +232,7 @@ export default function ManifestBoard({ dream, worth, identity, hidden, onChange
 
     if (!blob) return;
 
-    const file = new File([blob], `myfinance-manifest-${year}.png`, { type: "image/png" });
+    const file = new File([blob], `shorolmoney-manifest-${year}.png`, { type: "image/png" });
     const text = x.shareText.replace("{y}", year);
 
     try {

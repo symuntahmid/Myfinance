@@ -417,7 +417,7 @@ export default function InsightsPage() {
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "myfinance-progress.png";
+    link.download = "shorolmoney-progress.png";
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -435,7 +435,7 @@ export default function InsightsPage() {
   const share = async (id: string, spec: Spec) => {
     try {
       const blob = await draw(spec);
-      const file = new File([blob], "myfinance-progress.png", {
+      const file = new File([blob], "shorolmoney-progress.png", {
         type: "image/png",
       });
 

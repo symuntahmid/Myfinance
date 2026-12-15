@@ -13,7 +13,7 @@ Everything here is a draft for you to check. You are the one who answers the Pla
 
 1. Go to pwabuilder.com and enter your live site address.
 2. Choose Android, then Google Play. Set:
-   - Package ID: something you own, for example `com.yourname.myfinance`. It can never change after publishing.
+   - Package ID: something you own, for example `com.yourname.shorolmoney`. It can never change after publishing.
    - Name: your final app name.
    - Target API: 36 (or the newest the tool offers).
    - Signing: let PWABuilder create a key and **keep the key file and passwords safe**. Also turn on Play App Signing when you upload.
