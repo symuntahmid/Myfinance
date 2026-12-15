@@ -62,7 +62,7 @@ const TEXT = {
     remindList: [
       "Set money aside for tax, on the 1st of each month",
       "Get your papers ready, on 1 December",
-      "File your return, on 15 December (check the last date on NBR)",
+      "File your return, on 20 December (check the last date on NBR)",
     ],
     remMonthly: "Set aside {a} for income tax",
     remPapers: "Get your tax papers ready",
@@ -145,7 +145,7 @@ const TEXT = {
     remindList: [
       "প্রতি মাসের ১ তারিখে করের জন্য টাকা আলাদা রাখতে",
       "১ ডিসেম্বর কাগজপত্র তৈরি রাখতে",
-      "১৫ ডিসেম্বর রিটার্ন দিতে (শেষ তারিখ এনবিআরে দেখে নিন)",
+      "২০ ডিসেম্বর রিটার্ন দিতে (শেষ তারিখ এনবিআরে দেখে নিন)",
     ],
     remMonthly: "আয়করের জন্য {a} আলাদা রাখুন",
     remPapers: "কর রিটার্নের কাগজপত্র তৈরি রাখুন",
@@ -198,13 +198,13 @@ const card = "rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4";
 const inputCls =
   "w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-base font-semibold text-[var(--foreground)] outline-none focus:border-[var(--primary)]";
 
-function nextNov30(now = new Date()) {
-  const y =
-    now.getMonth() > 10 || (now.getMonth() === 10 && now.getDate() > 30)
-      ? now.getFullYear() + 1
-      : now.getFullYear();
+/* The 31 December the saving plan aims for (the last day to file without
+   extra tax, per published summaries of the Finance Act 2026). Once December
+   has started there is no time left to save for this one, so aim at next year's. */
+function nextDeadline(now = new Date()) {
+  const y = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
 
-  return new Date(y, 10, 30);
+  return new Date(y, 11, 31);
 }
 
 export default function TaxPage() {
@@ -266,7 +266,7 @@ export default function TaxPage() {
   const yearly = per === "month" ? amount * 12 : amount;
   const r = incomeTax(yearly, group, first);
 
-  const due = nextNov30();
+  const due = nextDeadline();
   const dueText = due.toLocaleDateString(bn ? "bn-BD-u-nu-latn" : "en-GB", {
     day: "numeric",
     month: "short",
@@ -510,7 +510,7 @@ export default function TaxPage() {
                     },
                     {
                       title: x.remFile,
-                      date: `${y}-12-15`,
+                      date: `${y}-12-20`,
                       repeat: "yearly" as const,
                     },
                   ];
