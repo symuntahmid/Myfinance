@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-/* The MyFinance logo (the green "m" with a gold coin). One place, used everywhere. */
+/* The ShohozMoney logo (the green "m" with a gold coin). One place, used everywhere. */
 export default function AppLogo({ size = 40, className = "" }: { size?: number; className?: string }) {
   return (
     <Image

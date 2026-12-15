@@ -41,7 +41,7 @@ export function getProfile(): UserProfile {
     };
   } catch {
     console.error(
-      "Failed to load MyFinance profile."
+      "Failed to load ShohozMoney profile."
     );
 
     return DEFAULT_PROFILE;

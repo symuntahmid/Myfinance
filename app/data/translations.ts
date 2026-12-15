@@ -939,7 +939,7 @@ en: {
   reports: "Reports",
   settings: "Settings",
   settingsDescription:
-    "Manage your account and MyFinance preferences.",
+    "Manage your account and ShohozMoney preferences.",
 
   myProfile: "My Profile",
   profileDescription:
@@ -1225,7 +1225,7 @@ en: {
   smsAutoTitle:
     "Automatic SMS setup",
   smsAutoSubtitle:
-    "Open MyFinance from a bKash or Nagad SMS",
+    "Open ShohozMoney from a bKash or Nagad SMS",
   heroStreak:
     "day streak",
   heroFreezes:
@@ -2575,7 +2575,7 @@ en: {
   yourData: "Your Data",
   exportData: "Export Data",
   downloadBackup:
-    "Download a backup of your MyFinance data",
+    "Download a backup of your ShohozMoney data",
   importData: "Import Data",
   restoreBackup:
     "Restore a previous backup",
@@ -2584,15 +2584,15 @@ en: {
   deleteAccountData:
     "Delete Account Data",
   permanentlyRemoveData:
-    "Permanently remove your MyFinance data",
+    "Permanently remove your ShohozMoney data",
 
   support: "Support",
-  rateMyFinance: "Rate MyFinance",
+  rateMyFinance: "Rate ShohozMoney",
   tellUsWhatYouThink:
     "Tell us what you think",
   sendFeedback: "Send Feedback",
   helpUsImprove:
-    "Help us improve MyFinance",
+    "Help us improve ShohozMoney",
 
   termsPrivacy: "Terms & Privacy",
   privacyPolicy: "Privacy Policy",
@@ -2600,7 +2600,7 @@ en: {
 
   logOut: "Log Out",
   signOutOfMyFinance:
-    "Sign out of MyFinance",
+    "Sign out of ShohozMoney",
 
   savePreferences:
     "Save Preferences",
@@ -2636,7 +2636,7 @@ en: {
     "Disable Passcode Lock",
 
   tellUsHowToImprove:
-    "Tell us how we can improve MyFinance",
+    "Tell us how we can improve ShohozMoney",
   writeFeedback:
     "Write your feedback",
   thankYouForFeedback:
@@ -2645,7 +2645,7 @@ en: {
   deleteAccountDataQuestion:
     "Delete all account data?",
   deleteAccountWarning:
-    "This will permanently delete your MyFinance data and cannot be undone.",
+    "This will permanently delete your ShohozMoney data and cannot be undone.",
   cancel: "Cancel",
   deleteData: "Delete Data",
 
@@ -2667,7 +2667,7 @@ bn: {
   reports: "রিপোর্ট",
   settings: "সেটিংস",
   settingsDescription:
-    "আপনার অ্যাকাউন্ট এবং MyFinance-এর পছন্দসমূহ পরিচালনা করুন।",
+    "আপনার অ্যাকাউন্ট এবং ShohozMoney-এর পছন্দসমূহ পরিচালনা করুন।",
 
   myProfile: "আমার প্রোফাইল",
   profileDescription:
@@ -4293,7 +4293,7 @@ bn: {
   yourData: "আপনার ডেটা",
   exportData: "ডেটা এক্সপোর্ট করুন",
   downloadBackup:
-    "আপনার MyFinance ডেটার ব্যাকআপ ডাউনলোড করুন",
+    "আপনার ShohozMoney ডেটার ব্যাকআপ ডাউনলোড করুন",
   importData: "ডেটা ইমপোর্ট করুন",
   restoreBackup:
     "আগের ব্যাকআপ পুনরুদ্ধার করুন",
@@ -4302,15 +4302,15 @@ bn: {
   deleteAccountData:
     "অ্যাকাউন্টের ডেটা মুছুন",
   permanentlyRemoveData:
-    "আপনার MyFinance ডেটা স্থায়ীভাবে মুছে ফেলুন",
+    "আপনার ShohozMoney ডেটা স্থায়ীভাবে মুছে ফেলুন",
 
   support: "সহায়তা",
-  rateMyFinance: "MyFinance-কে রেটিং দিন",
+  rateMyFinance: "ShohozMoney-কে রেটিং দিন",
   tellUsWhatYouThink:
     "আপনার মতামত জানান",
   sendFeedback: "ফিডব্যাক পাঠান",
   helpUsImprove:
-    "MyFinance আরও উন্নত করতে আমাদের সাহায্য করুন",
+    "ShohozMoney আরও উন্নত করতে আমাদের সাহায্য করুন",
 
   termsPrivacy: "শর্তাবলি ও গোপনীয়তা",
   privacyPolicy: "গোপনীয়তা নীতি",
@@ -4318,7 +4318,7 @@ bn: {
 
   logOut: "লগ আউট",
   signOutOfMyFinance:
-    "MyFinance থেকে সাইন আউট করুন",
+    "ShohozMoney থেকে সাইন আউট করুন",
 
   savePreferences:
     "পছন্দসমূহ সংরক্ষণ করুন",
@@ -4354,7 +4354,7 @@ bn: {
     "পাসকোড লক বন্ধ করুন",
 
   tellUsHowToImprove:
-    "কীভাবে MyFinance আরও উন্নত করা যায় তা জানান",
+    "কীভাবে ShohozMoney আরও উন্নত করা যায় তা জানান",
   writeFeedback:
     "আপনার ফিডব্যাক লিখুন",
   thankYouForFeedback:
@@ -4363,7 +4363,7 @@ bn: {
   deleteAccountDataQuestion:
     "সব অ্যাকাউন্টের ডেটা মুছে ফেলবেন?",
   deleteAccountWarning:
-    "এই কাজটি আপনার MyFinance-এর ডেটা স্থায়ীভাবে মুছে ফেলবে এবং এটি আর ফিরিয়ে আনা যাবে না।",
+    "এই কাজটি আপনার ShohozMoney-এর ডেটা স্থায়ীভাবে মুছে ফেলবে এবং এটি আর ফিরিয়ে আনা যাবে না।",
   cancel: "বাতিল",
   deleteData: "ডেটা মুছে ফেলুন",
 

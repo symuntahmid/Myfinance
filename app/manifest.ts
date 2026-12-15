@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MyFinance",
-    short_name: "MyFinance",
+    name: "ShohozMoney",
+    short_name: "ShohozMoney",
     description: "Your simple money friend: spend, save, plan and get free of debt.",
     start_url: "/dashboard",
     scope: "/",

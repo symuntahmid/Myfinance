@@ -182,7 +182,7 @@ export async function importMyFinanceData(
     typeof backup !== "object"
   ) {
     throw new Error(
-      "Invalid MyFinance backup."
+      "Invalid ShohozMoney backup."
     );
   }
 
@@ -218,7 +218,7 @@ export async function importMyFinanceData(
     backup.version !== 1
   ) {
     throw new Error(
-      "Unsupported MyFinance backup version."
+      "Unsupported ShohozMoney backup version."
     );
   }
 

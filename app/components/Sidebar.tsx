@@ -169,7 +169,7 @@ setRefresh(
               text-[var(--primary-dark)]
             "
           >
-            MyFinance
+            ShohozMoney
           </h1>
         </div>
 

@@ -198,7 +198,7 @@ export default function SplashIntro() {
       </div>
 
       <div className="splash-rise mt-6 text-center" style={{ "--d": "1.1s" } as React.CSSProperties}>
-        <p className="text-3xl font-extrabold tracking-tight text-[var(--foreground)]">MyFinance</p>
+        <p className="text-3xl font-extrabold tracking-tight text-[var(--foreground)]">ShohozMoney</p>
         <p className="mt-1 text-sm text-[var(--muted)]">
           {bn ? "আপনার টাকা, আপনার পরিকল্পনা" : "Your money, your plan"}
         </p>

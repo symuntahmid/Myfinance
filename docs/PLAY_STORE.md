@@ -1,6 +1,6 @@
-# Google Play launch pack for MyFinance
+# Google Play launch pack for ShohozMoney
 
-The app name is still undecided. Replace "MyFinance" below once you choose one.
+The app name is still undecided. Replace "ShohozMoney" below once you choose one.
 Everything here is a draft for you to check. You are the one who answers the Play Console forms.
 
 ## 1. Before you start
@@ -29,7 +29,7 @@ Everything here is a draft for you to check. You are the one who answers the Pla
 
 **Full description, English**
 
-MyFinance is a simple money app made for Bangladesh. Add what you spend and earn in a few taps, see where your money goes, and plan ahead.
+ShohozMoney is a simple money app made for Bangladesh. Add what you spend and earn in a few taps, see where your money goes, and plan ahead.
 
 What you can do
 - Budget: set limits for food, rent and bills and see what is left each day
@@ -45,11 +45,11 @@ Your privacy
 - Your data stays on your phone. There is no account and no ads.
 - Works without internet. Save a backup file whenever you like.
 
-Please note: MyFinance is a personal tool. Its numbers are estimates, not financial or tax advice. It is not connected to any bank or government body, including NBR.
+Please note: ShohozMoney is a personal tool. Its numbers are estimates, not financial or tax advice. It is not connected to any bank or government body, including NBR.
 
 **Full description, Bengali**
 
-MyFinance বাংলাদেশের জন্য বানানো সহজ টাকার হিসাবের অ্যাপ। কয়েক ট্যাপে খরচ ও আয় লিখুন, দেখুন টাকা কোথায় যায়, আর আগে থেকে পরিকল্পনা করুন।
+ShohozMoney বাংলাদেশের জন্য বানানো সহজ টাকার হিসাবের অ্যাপ। কয়েক ট্যাপে খরচ ও আয় লিখুন, দেখুন টাকা কোথায় যায়, আর আগে থেকে পরিকল্পনা করুন।
 
 যা যা করা যায়
 - বাজেট: খাবার, ভাড়া আর বিলের সীমা ঠিক করুন, প্রতিদিন দেখুন কত বাকি
@@ -65,7 +65,7 @@ MyFinance বাংলাদেশের জন্য বানানো সহ�
 - আপনার তথ্য থাকে আপনার ফোনেই। কোনো অ্যাকাউন্ট বা বিজ্ঞাপন নেই।
 - ইন্টারনেট ছাড়াও চলে। যখন খুশি ব্যাকআপ ফাইল সেভ করতে পারেন।
 
-মনে রাখবেন: MyFinance একটি ব্যক্তিগত টুল। এর হিসাব আনুমানিক, আর্থিক বা কর পরামর্শ নয়। এটি কোনো ব্যাংক বা সরকারি সংস্থা, এনবিআরসহ, এর সাথে যুক্ত নয়।
+মনে রাখবেন: ShohozMoney একটি ব্যক্তিগত টুল। এর হিসাব আনুমানিক, আর্থিক বা কর পরামর্শ নয়। এটি কোনো ব্যাংক বা সরকারি সংস্থা, এনবিআরসহ, এর সাথে যুক্ত নয়।
 
 Do not add: "best app", "guaranteed", "earn money", the logo of any bank, or words that make it look official.
 

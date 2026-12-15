@@ -111,7 +111,7 @@ export function getSettings(): AppSettings {
   } catch {
 
     console.error(
-      "Failed to load MyFinance settings."
+      "Failed to load ShohozMoney settings."
     );
 
     return DEFAULT_SETTINGS;

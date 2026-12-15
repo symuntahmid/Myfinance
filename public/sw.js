@@ -1,4 +1,4 @@
-/* MyFinance service worker.
+/* ShohozMoney service worker.
    Goal: the app opens and every page works with no internet. Your data
    lives on the phone already, so we only need to keep the app files.
 

@@ -346,7 +346,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
       setSettings(getSettings());
 
       alert(
-        "Your MyFinance data was imported successfully."
+        "Your ShohozMoney data was imported successfully."
       );
     } catch {
       alert(
@@ -577,7 +577,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
       </SettingGroup>
 
       <p className="pt-2 text-center text-[11px] text-[var(--muted)]">
-        MyFinance · Your Personal CFO
+        ShohozMoney · Your Personal CFO
       </p>
 
       {/* ======================================
@@ -970,7 +970,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
             const body = `${feedbackText.trim()}\n\n---\nMyFinance feedback\n${navigator.userAgent}`;
 
             window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-              "MyFinance feedback"
+              "ShohozMoney feedback"
             )}&body=${encodeURIComponent(body)}`;
 
             setFeedbackSent(true);
@@ -1037,7 +1037,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
 
       <div className="flex flex-col items-center gap-2 pt-4 text-center">
         <AppLogo size={56} className="shadow-md" />
-        <p className="text-sm font-bold">MyFinance</p>
+        <p className="text-sm font-bold">ShohozMoney</p>
         {CONTACT_EMAIL && <p className="text-xs text-[var(--muted)]">{CONTACT_EMAIL}</p>}
         <p className="max-w-xs text-[11px] leading-relaxed text-[var(--muted)]">
           {languageCode === "bn"
