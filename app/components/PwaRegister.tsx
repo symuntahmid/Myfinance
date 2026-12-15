@@ -11,6 +11,11 @@ export default function PwaRegister() {
 
     navigator.serviceWorker
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
+      .then(() => navigator.serviceWorker.ready)
+      .then((registration) => {
+        /* Save every page for offline use (at most once a day) */
+        registration.active?.postMessage({ type: "precache" });
+      })
       .catch(() => {
         /* The app works fine without it. */
       });

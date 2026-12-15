@@ -1,23 +1,89 @@
 /* MyFinance service worker.
-   Goal: the app opens and works with no internet. Your data lives on the
-   phone already, so we only need to keep the app files itself.
+   Goal: the app opens and every page works with no internet. Your data
+   lives on the phone already, so we only need to keep the app files.
 
    - Built files (/_next/static, icons, OCR) never change for a given URL: cache first.
-   - Pages: network first (so updates show up), fall back to the last copy.
+   - Pages: network first (so updates show up), fall back to the saved copy.
+   - Every page is saved once after install, then refreshed at most once a day,
+     so a page you never opened still opens offline.
    Bump VERSION to clear old copies. */
 
-const VERSION = "v5";
+const VERSION = "v6";
 const STATIC = `myfinance-static-${VERSION}`;
 const PAGES = `myfinance-pages-${VERSION}`;
+const STAMP = "/__precache-stamp";
+const DAY = 24 * 60 * 60 * 1000;
+
+/* Every real page. Keep in step with the app/ folder. */
+const ROUTES = [
+  "/dashboard", "/budget", "/money", "/money/transactions", "/accounts", "/ahead",
+  "/bank-holidays", "/calculators", "/cash-flow", "/coach", "/debt-plan", "/goals",
+  "/insights", "/investments", "/net-worth", "/occasions", "/privacy", "/profile",
+  "/profile/badges", "/profile/edit", "/recurring", "/reminders", "/reports",
+  "/retire", "/settings", "/settings/country", "/settings/currency",
+  "/settings/language", "/somiti", "/tax", "/tax/summary", "/terms", "/trip-split",
+  "/vision",
+];
+
+/* A redirected answer cannot be used for a page load later, so rebuild it plain. */
+async function plain(response) {
+  if (!response.redirected) return response;
+
+  return new Response(await response.blob(), {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
+
+async function saveAll() {
+  const pages = await caches.open(PAGES);
+  const files = await caches.open(STATIC);
+
+  for (const route of ROUTES) {
+    try {
+      const response = await fetch(route, { cache: "reload" });
+
+      if (!response.ok) continue;
+
+      const copy = await plain(response);
+      const html = await copy.clone().text();
+
+      await pages.put(route, copy);
+
+      /* The page's own script and style files, so it can run offline */
+      const found = new Set(html.match(/\/_next\/static\/[^"'\\\s)<>]+/g) || []);
+
+      for (const file of found) {
+        if (await files.match(file)) continue;
+
+        try {
+          const asset = await fetch(file);
+
+          if (asset.ok) await files.put(file, asset);
+        } catch {
+          /* try again next time */
+        }
+      }
+    } catch {
+      /* offline or one page failed: keep going */
+    }
+  }
+
+  await pages.put(STAMP, new Response(String(Date.now())));
+}
+
+async function saveAllIfDue() {
+  const pages = await caches.open(PAGES);
+  const stamp = await pages.match(STAMP);
+
+  if (stamp && Date.now() - Number(await stamp.text()) < DAY) return;
+
+  await saveAll();
+}
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(PAGES)
-      .then((cache) => cache.addAll(["/dashboard"]))
-      .catch(() => {})
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
@@ -32,7 +98,14 @@ self.addEventListener("activate", (event) => {
         )
       )
       .then(() => self.clients.claim())
+      .then(() => saveAllIfDue())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "precache") {
+    event.waitUntil(saveAllIfDue());
+  }
 });
 
 const isStatic = (url) =>
@@ -72,11 +145,14 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.ok) {
-            const copy = response.clone();
+            const copy = await plain(response);
+            const cache = await caches.open(PAGES);
 
-            caches.open(PAGES).then((cache) => cache.put(request, copy));
+            cache.put(url.pathname, copy.clone());
+
+            return copy;
           }
 
           return response;
@@ -85,11 +161,16 @@ self.addEventListener("fetch", (event) => {
           const cache = await caches.open(PAGES);
 
           return (
-            (await cache.match(request)) ||
+            (await cache.match(url.pathname)) ||
             (await cache.match("/dashboard")) ||
             Response.error()
           );
         })
     );
+
+    return;
   }
+
+  /* Page data that Next.js asks for when you tap a link. Offline, let it fail
+     so Next opens the page the normal way, which we have saved above. */
 });
