@@ -541,31 +541,6 @@ const [passcodeConfirm, setPasscodeConfirm] =
         />
       </SettingGroup>
 
-      {/* ACCOUNT ACTIONS */}
-
-      <SettingGroup>
-        <SettingRow
-          icon={<Lock size={18} />}
-          title={
-            languageCode === "bn"
-              ? "অ্যাপ এখনই লক করুন"
-              : "Lock app now"
-          }
-          subtitle={
-            languageCode === "bn"
-              ? "আবার খুলতে পিন লাগবে"
-              : "You will need your PIN to open it again"
-          }
-          onClick={() => {
-            if (settings.passcodeEnabled && settings.passcodeHash) {
-              window.dispatchEvent(new Event("lockNow"));
-            } else {
-              setPasscodeOpen(true);
-            }
-          }}
-        />
-      </SettingGroup>
-
       <SettingGroup title={t("stDanger")}>
         <SettingRow
           icon={<Trash2 size={18} />}
@@ -920,6 +895,17 @@ const [passcodeConfirm, setPasscodeConfirm] =
       <button
         type="button"
         onClick={() => {
+          setPasscodeOpen(false);
+          window.dispatchEvent(new Event("lockNow"));
+        }}
+        className="mt-6 w-full rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-bold text-white"
+      >
+        {languageCode === "bn" ? "অ্যাপ এখনই লক করুন" : "Lock app now"}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
           updateSettings({
             passcodeEnabled: false,
             passcodeHash: null,
@@ -929,7 +915,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
 
           setPasscodeOpen(false);
         }}
-        className="mt-6 w-full rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-100"
+        className="mt-3 w-full rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600 transition hover:bg-red-100"
       >
         {t("disablePasscodeLock")}
       </button>
@@ -967,7 +953,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
           type="button"
           disabled={feedbackText.trim().length === 0}
           onClick={() => {
-            const body = `${feedbackText.trim()}\n\n---\nMyFinance feedback\n${navigator.userAgent}`;
+            const body = `${feedbackText.trim()}\n\n---\nShorolMoney feedback\n${navigator.userAgent}`;
 
             window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
               "ShorolMoney feedback"
