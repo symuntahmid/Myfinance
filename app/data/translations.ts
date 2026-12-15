@@ -939,7 +939,7 @@ en: {
   reports: "Reports",
   settings: "Settings",
   settingsDescription:
-    "Manage your account and AmarMoney preferences.",
+    "Manage your account and ShorolMoney preferences.",
 
   myProfile: "My Profile",
   profileDescription:
@@ -1225,7 +1225,7 @@ en: {
   smsAutoTitle:
     "Automatic SMS setup",
   smsAutoSubtitle:
-    "Open AmarMoney from a bKash or Nagad SMS",
+    "Open ShorolMoney from a bKash or Nagad SMS",
   heroStreak:
     "day streak",
   heroFreezes:
@@ -2575,7 +2575,7 @@ en: {
   yourData: "Your Data",
   exportData: "Export Data",
   downloadBackup:
-    "Download a backup of your AmarMoney data",
+    "Download a backup of your ShorolMoney data",
   importData: "Import Data",
   restoreBackup:
     "Restore a previous backup",
@@ -2584,15 +2584,15 @@ en: {
   deleteAccountData:
     "Delete Account Data",
   permanentlyRemoveData:
-    "Permanently remove your AmarMoney data",
+    "Permanently remove your ShorolMoney data",
 
   support: "Support",
-  rateMyFinance: "Rate AmarMoney",
+  rateMyFinance: "Rate ShorolMoney",
   tellUsWhatYouThink:
     "Tell us what you think",
   sendFeedback: "Send Feedback",
   helpUsImprove:
-    "Help us improve AmarMoney",
+    "Help us improve ShorolMoney",
 
   termsPrivacy: "Terms & Privacy",
   privacyPolicy: "Privacy Policy",
@@ -2600,7 +2600,7 @@ en: {
 
   logOut: "Log Out",
   signOutOfMyFinance:
-    "Sign out of AmarMoney",
+    "Sign out of ShorolMoney",
 
   savePreferences:
     "Save Preferences",
@@ -2636,7 +2636,7 @@ en: {
     "Disable Passcode Lock",
 
   tellUsHowToImprove:
-    "Tell us how we can improve AmarMoney",
+    "Tell us how we can improve ShorolMoney",
   writeFeedback:
     "Write your feedback",
   thankYouForFeedback:
@@ -2645,7 +2645,7 @@ en: {
   deleteAccountDataQuestion:
     "Delete all account data?",
   deleteAccountWarning:
-    "This will permanently delete your AmarMoney data and cannot be undone.",
+    "This will permanently delete your ShorolMoney data and cannot be undone.",
   cancel: "Cancel",
   deleteData: "Delete Data",
 
@@ -2667,7 +2667,7 @@ bn: {
   reports: "রিপোর্ট",
   settings: "সেটিংস",
   settingsDescription:
-    "আপনার অ্যাকাউন্ট এবং AmarMoney-এর পছন্দসমূহ পরিচালনা করুন।",
+    "আপনার অ্যাকাউন্ট এবং ShorolMoney-এর পছন্দসমূহ পরিচালনা করুন।",
 
   myProfile: "আমার প্রোফাইল",
   profileDescription:
@@ -4293,7 +4293,7 @@ bn: {
   yourData: "আপনার ডেটা",
   exportData: "ডেটা এক্সপোর্ট করুন",
   downloadBackup:
-    "আপনার AmarMoney ডেটার ব্যাকআপ ডাউনলোড করুন",
+    "আপনার ShorolMoney ডেটার ব্যাকআপ ডাউনলোড করুন",
   importData: "ডেটা ইমপোর্ট করুন",
   restoreBackup:
     "আগের ব্যাকআপ পুনরুদ্ধার করুন",
@@ -4302,15 +4302,15 @@ bn: {
   deleteAccountData:
     "অ্যাকাউন্টের ডেটা মুছুন",
   permanentlyRemoveData:
-    "আপনার AmarMoney ডেটা স্থায়ীভাবে মুছে ফেলুন",
+    "আপনার ShorolMoney ডেটা স্থায়ীভাবে মুছে ফেলুন",
 
   support: "সহায়তা",
-  rateMyFinance: "AmarMoney-কে রেটিং দিন",
+  rateMyFinance: "ShorolMoney-কে রেটিং দিন",
   tellUsWhatYouThink:
     "আপনার মতামত জানান",
   sendFeedback: "ফিডব্যাক পাঠান",
   helpUsImprove:
-    "AmarMoney আরও উন্নত করতে আমাদের সাহায্য করুন",
+    "ShorolMoney আরও উন্নত করতে আমাদের সাহায্য করুন",
 
   termsPrivacy: "শর্তাবলি ও গোপনীয়তা",
   privacyPolicy: "গোপনীয়তা নীতি",
@@ -4318,7 +4318,7 @@ bn: {
 
   logOut: "লগ আউট",
   signOutOfMyFinance:
-    "AmarMoney থেকে সাইন আউট করুন",
+    "ShorolMoney থেকে সাইন আউট করুন",
 
   savePreferences:
     "পছন্দসমূহ সংরক্ষণ করুন",
@@ -4354,7 +4354,7 @@ bn: {
     "পাসকোড লক বন্ধ করুন",
 
   tellUsHowToImprove:
-    "কীভাবে AmarMoney আরও উন্নত করা যায় তা জানান",
+    "কীভাবে ShorolMoney আরও উন্নত করা যায় তা জানান",
   writeFeedback:
     "আপনার ফিডব্যাক লিখুন",
   thankYouForFeedback:
@@ -4363,7 +4363,7 @@ bn: {
   deleteAccountDataQuestion:
     "সব অ্যাকাউন্টের ডেটা মুছে ফেলবেন?",
   deleteAccountWarning:
-    "এই কাজটি আপনার AmarMoney-এর ডেটা স্থায়ীভাবে মুছে ফেলবে এবং এটি আর ফিরিয়ে আনা যাবে না।",
+    "এই কাজটি আপনার ShorolMoney-এর ডেটা স্থায়ীভাবে মুছে ফেলবে এবং এটি আর ফিরিয়ে আনা যাবে না।",
   cancel: "বাতিল",
   deleteData: "ডেটা মুছে ফেলুন",
 

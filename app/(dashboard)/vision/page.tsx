@@ -54,7 +54,7 @@ const TEXT = {
     share: "Share",
     shareLine: "One step at a time.",
     reachedHidden: "A new milestone",
-    shareText: "A milestone on my AmarMoney journey.",
+    shareText: "A milestone on my ShorolMoney journey.",
     note:
       "Dreaming gives you direction. The small steps do the work. Nobody can promise you wealth, so this page keeps both together.",
   },
@@ -87,7 +87,7 @@ const TEXT = {
     share: "শেয়ার করুন",
     shareLine: "এক ধাপ করে এগিয়ে যাচ্ছি।",
     reachedHidden: "নতুন একটি ধাপ",
-    shareText: "AmarMoney যাত্রায় আমার একটি ধাপ।",
+    shareText: "ShorolMoney যাত্রায় আমার একটি ধাপ।",
     note:
       "স্বপ্ন দেয় দিক, ছোট ছোট ধাপ করে কাজ। ধনী হওয়ার নিশ্চয়তা কেউ দিতে পারে না, তাই এই পাতায় দুটো একসাথে রাখা হয়েছে।",
   },

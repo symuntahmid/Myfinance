@@ -41,7 +41,7 @@ export function getProfile(): UserProfile {
     };
   } catch {
     console.error(
-      "Failed to load AmarMoney profile."
+      "Failed to load ShorolMoney profile."
     );
 
     return DEFAULT_PROFILE;

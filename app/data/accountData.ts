@@ -182,7 +182,7 @@ export async function importMyFinanceData(
     typeof backup !== "object"
   ) {
     throw new Error(
-      "Invalid AmarMoney backup."
+      "Invalid ShorolMoney backup."
     );
   }
 
@@ -218,7 +218,7 @@ export async function importMyFinanceData(
     backup.version !== 1
   ) {
     throw new Error(
-      "Unsupported AmarMoney backup version."
+      "Unsupported ShorolMoney backup version."
     );
   }
 

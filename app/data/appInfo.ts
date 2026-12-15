@@ -2,7 +2,7 @@
    Fill CONTACT_EMAIL in to switch the feedback button on and show the
    contact line on the Privacy and Terms pages. */
 
-export const APP_NAME = "AmarMoney";
+export const APP_NAME = "ShorolMoney";
 
 export const OWNER_NAME = "Symun";
 

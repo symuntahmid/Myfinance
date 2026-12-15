@@ -167,11 +167,11 @@ export default function PromoZone() {
 
   return (
     <section
-      aria-label={lang === "bn" ? "আমারমানি ঘুরে দেখুন" : "Explore AmarMoney"}
+      aria-label={lang === "bn" ? "সরলমানি ঘুরে দেখুন" : "Explore ShorolMoney"}
       className="pt-1"
     >
       <h2 className="mb-2 px-1 text-sm font-semibold text-[var(--muted)]">
-        {lang === "bn" ? "ঘুরে দেখুন" : "Explore AmarMoney"}
+        {lang === "bn" ? "ঘুরে দেখুন" : "Explore ShorolMoney"}
       </h2>
 
       <div

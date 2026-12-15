@@ -111,7 +111,7 @@ export function getSettings(): AppSettings {
   } catch {
 
     console.error(
-      "Failed to load AmarMoney settings."
+      "Failed to load ShorolMoney settings."
     );
 
     return DEFAULT_SETTINGS;
