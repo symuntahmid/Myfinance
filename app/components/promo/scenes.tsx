@@ -354,3 +354,266 @@ export function SomitiScene() {
     </Svg>
   );
 }
+
+/* ---------------- Terraced fields and a tractor ---------------- */
+
+export function FarmScene() {
+  return (
+    <Svg>
+      <Defs id="fm" />
+      <defs>
+        <linearGradient id="fm-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3D8FCB" />
+          <stop offset="1" stopColor="#CFE8F2" />
+        </linearGradient>
+        <radialGradient id="fm-sun" cx="0.8" cy="0" r="0.8">
+          <stop offset="0" stopColor="#FFF3C4" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#FFF3C4" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="200" fill="url(#fm-sky)" />
+      <rect width="400" height="200" fill="url(#fm-sun)" />
+      <ellipse cx="90" cy="30" rx="46" ry="6" fill="#fff" opacity="0.5" />
+      <ellipse cx="230" cy="20" rx="34" ry="5" fill="#fff" opacity="0.4" />
+
+      <path d="M0 96 Q 60 52 130 80 T 260 70 T 400 88 L 400 200 L 0 200 Z" fill="#2F6F4F" />
+      <path d="M0 108 Q 80 80 170 100 T 400 104 L 400 200 L 0 200 Z" fill="#3E8A55" />
+
+      {/* terraces */}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path
+          key={i}
+          d={`M0 ${118 + i * 14} Q 120 ${108 + i * 14} 220 ${120 + i * 14} T 400 ${116 + i * 14} L 400 200 L 0 200 Z`}
+          fill={["#4C9A4A", "#58A64F", "#63B055", "#4F9B48", "#5BA650", "#468F42"][i]}
+        />
+      ))}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <path
+          key={`l${i}`}
+          d={`M0 ${118 + i * 14} Q 120 ${108 + i * 14} 220 ${120 + i * 14} T 400 ${116 + i * 14}`}
+          fill="none"
+          stroke="#2C6E3A"
+          strokeWidth="1.4"
+          opacity="0.7"
+        />
+      ))}
+      <rect y="186" width="400" height="14" fill="#5A3A24" />
+
+      {/* trees */}
+      {[330, 372].map((x, i) => (
+        <g key={x}>
+          <rect x={x - 2} y={108 + i * 6} width="4" height="14" fill="#3B2A1C" />
+          <circle cx={x} cy={102 + i * 6} r={14 - i * 2} fill="#1F6B3D" />
+        </g>
+      ))}
+
+      {/* tractor */}
+      <g transform="translate(150 140)">
+        <rect x="6" y="-8" width="42" height="18" rx="3" fill="#23483A" />
+        <rect x="28" y="-28" width="22" height="22" rx="3" fill="#2F6A55" />
+        <rect x="31" y="-25" width="16" height="12" rx="2" fill="#BFE5EC" opacity="0.85" />
+        <rect x="-8" y="-3" width="18" height="8" rx="3" fill="#23483A" />
+        <circle cx="38" cy="12" r="13" fill="#161F1B" />
+        <circle cx="38" cy="12" r="5" fill="#8FA39A" />
+        <circle cx="2" cy="16" r="8" fill="#161F1B" />
+        <circle cx="2" cy="16" r="3" fill="#8FA39A" />
+        <path d="M-14 12 L -4 4 L -4 20 Z" fill="#6B7A73" />
+      </g>
+
+      <g filter="url(#fm-st)">
+        <Person x={300} y={92} s={1.18} skin={SKIN[1]} top="#7C93AE" bottom="#6B7F96" hair="#1B1410" long bun>
+          <rect x="-4" y="22" width="26" height="19" rx="2" fill="#F1F5F7" transform="rotate(-12 0 30)" />
+          <rect x="-1" y="25" width="20" height="9" rx="1" fill="#CDE9DF" transform="rotate(-12 0 30)" />
+          <rect x="3" y="27" width="3" height="6" fill="#0B7F66" transform="rotate(-12 0 30)" />
+          <rect x="8" y="29" width="3" height="4" fill="#E3AE31" transform="rotate(-12 0 30)" />
+        </Person>
+      </g>
+    </Svg>
+  );
+}
+
+/* ---------------- Padma Bridge at dawn ---------------- */
+
+export function PadmaScene() {
+  return (
+    <Svg>
+      <Defs id="pd" />
+      <defs>
+        <linearGradient id="pd-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2C6C9A" />
+          <stop offset="0.5" stopColor="#E8A06A" />
+          <stop offset="1" stopColor="#FFD9A0" />
+        </linearGradient>
+        <linearGradient id="pd-river" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#E9A06A" />
+          <stop offset="1" stopColor="#2A6E86" />
+        </linearGradient>
+      </defs>
+      <rect width="400" height="200" fill="url(#pd-sky)" />
+      <circle cx="230" cy="112" r="26" fill="#FFF0C6" />
+      <circle cx="230" cy="112" r="60" fill="#FFF0C6" opacity="0.25" />
+
+      <rect y="122" width="400" height="78" fill="url(#pd-river)" />
+      <rect x="210" y="124" width="40" height="3" fill="#FFF0C6" opacity="0.6" />
+      <rect x="200" y="132" width="60" height="2.5" fill="#FFF0C6" opacity="0.4" />
+
+      {/* the bridge: steel truss on tall piers */}
+      <rect y="112" width="400" height="6" fill="#26323A" />
+      {Array.from({ length: 16 }).map((_, i) => (
+        <g key={i}>
+          <path d={`M${i * 26 - 8} 112 L ${i * 26 + 5} 92 L ${i * 26 + 18} 112`} fill="none" stroke="#26323A" strokeWidth="2.2" strokeLinejoin="round" />
+        </g>
+      ))}
+      <path d="M-10 92 L 410 92" stroke="#26323A" strokeWidth="2.2" />
+      {[26, 104, 182, 260, 338].map((x) => (
+        <g key={x}>
+          <rect x={x} y="118" width="7" height="44" fill="#2D3A43" />
+          <rect x={x} y="162" width="7" height="3" fill="#E9A06A" opacity="0.6" />
+        </g>
+      ))}
+      {[40, 90, 150, 215, 300, 360].map((x) => (
+        <rect key={x} x={x} y="107" width="6" height="3" rx="1" fill="#FFE08A" />
+      ))}
+
+      <path d="M200 200 Q 300 164 400 168 L 400 200 Z" fill="#5E9A4D" />
+      <path d="M240 200 Q 330 178 400 182 L 400 200 Z" fill="#497F3D" />
+
+      <g filter="url(#pd-st)">
+        <Person x={334} y={104} s={1.15} skin={SKIN[0]} top="#E3AE31" bottom="#1F2A44" hair="#1B1410" />
+        <Person x={372} y={112} s={0.9} skin={SKIN[2]} top="#0B7F66" bottom="#F1E7D0" hair="#2A1A12" long />
+      </g>
+    </Svg>
+  );
+}
+
+/* ---------------- Port, factory and the economy ---------------- */
+
+export function EconomyScene() {
+  const boxes = ["#D8362F", "#2B6FB5", "#E3AE31", "#0B7F66", "#E88A3C", "#7A5AA6"];
+
+  return (
+    <Svg>
+      <Defs id="ec" />
+      <defs>
+        <linearGradient id="ec-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1B4F7A" />
+          <stop offset="0.7" stopColor="#E89B58" />
+          <stop offset="1" stopColor="#F7C37A" />
+        </linearGradient>
+      </defs>
+      <rect width="400" height="200" fill="url(#ec-sky)" />
+      <circle cx="170" cy="118" r="24" fill="#FFF0C6" opacity="0.9" />
+
+      {/* factory with a saw-tooth roof and chimneys */}
+      <g transform="translate(18 92)">
+        <rect x="0" y="22" width="120" height="56" fill="#2B3A46" />
+        {[0, 1, 2, 3].map((i) => (
+          <path key={i} d={`M${i * 30} 22 L ${i * 30} 6 L ${i * 30 + 30} 22 Z`} fill="#1F2B35" />
+        ))}
+        <rect x="128" y="-8" width="9" height="86" fill="#34434F" />
+        <rect x="142" y="6" width="9" height="72" fill="#34434F" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <rect key={i} x={8 + i * 19} y="34" width="10" height="8" fill="#FFD27A" opacity="0.9" />
+        ))}
+        <circle cx="134" cy="-16" r="8" fill="#fff" opacity="0.25" />
+        <circle cx="146" cy="-26" r="10" fill="#fff" opacity="0.18" />
+      </g>
+
+      {/* container cranes */}
+      {[176, 226].map((x) => (
+        <g key={x} transform={`translate(${x} 74)`} stroke="#E8573F" strokeWidth="3" fill="none" strokeLinejoin="round">
+          <path d="M0 76 L 8 0 L 24 0 L 32 76" />
+          <path d="M-18 8 L 46 8" />
+          <path d="M8 0 L -18 8 M24 0 L 46 8" strokeWidth="2" />
+          <path d="M12 8 L 12 30 M28 8 L 28 30" strokeWidth="1.5" stroke="#2B3A46" />
+        </g>
+      ))}
+
+      <rect y="150" width="400" height="50" fill="#26323A" />
+      <rect y="150" width="400" height="3" fill="#E89B58" opacity="0.6" />
+
+      {boxes.map((c, i) => (
+        <g key={i}>
+          <rect x={150 + i * 17} y="134" width="16" height="16" fill={c} />
+          {i % 2 === 0 && <rect x={150 + i * 17} y="118" width="16" height="16" fill={boxes[(i + 2) % 6]} />}
+          <path d={`M${152 + i * 17} 134 v16 M${156 + i * 17} 134 v16 M${160 + i * 17} 134 v16`} stroke="#00000030" strokeWidth="1" />
+        </g>
+      ))}
+
+      <g filter="url(#ec-st)">
+        <Person x={290} y={94} s={1.14} skin={SKIN[0]} top="#E8A12B" bottom="#2A3A55" hair="#1B1410">
+          <path d="M-13 -8 Q 0 -26 13 -8 Z" fill="#F7D24A" />
+          <rect x="-14" y="-9" width="28" height="3" rx="1.5" fill="#E3AE31" />
+          <rect x="-2" y="24" width="20" height="14" rx="1.5" fill="#F4EFE2" />
+          <rect x="1" y="27" width="14" height="2" fill="#0B7F66" />
+        </Person>
+        <Person x={346} y={100} s={1.02} skin={SKIN[3]} top="#0B7F66" bottom="#2A3A55" hair="#2A1A12" bun long>
+          <path d="M-14 24 L 14 24 L 14 28 L -14 28 Z" fill="#fff" opacity="0.6" />
+        </Person>
+      </g>
+    </Svg>
+  );
+}
+
+/* ---------------- A calm river at sunset ---------------- */
+
+export function RiverScene() {
+  return (
+    <Svg>
+      <Defs id="rv" />
+      <defs>
+        <linearGradient id="rv-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#2B6C8F" />
+          <stop offset="0.55" stopColor="#F0A25E" />
+          <stop offset="1" stopColor="#FFD79A" />
+        </linearGradient>
+        <linearGradient id="rv-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#F2B06A" />
+          <stop offset="1" stopColor="#2A6F84" />
+        </linearGradient>
+        <radialGradient id="rv-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFF3CE" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#FFF3CE" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="400" height="200" fill="url(#rv-sky)" />
+      <circle cx="230" cy="106" r="70" fill="url(#rv-sun)" />
+      <circle cx="230" cy="106" r="20" fill="#FFF6D8" />
+      {[
+        [70, 40], [96, 30], [118, 44],
+      ].map(([x, y], i) => (
+        <path key={i} d={`M${x} ${y} q 5 -5 10 0 q 5 -5 10 0`} fill="none" stroke="#1B3B4A" strokeWidth="1.4" opacity="0.7" />
+      ))}
+
+      <path d="M0 112 Q 60 98 120 110 T 260 108 T 400 110 L 400 124 L 0 124 Z" fill="#1F5A3F" />
+      <rect y="122" width="400" height="78" fill="url(#rv-water)" />
+      <rect x="190" y="124" width="80" height="3" fill="#FFF3CE" opacity="0.6" />
+      <rect x="205" y="132" width="50" height="2.5" fill="#FFF3CE" opacity="0.45" />
+      {[30, 110, 330].map((x, i) => (
+        <path key={x} d={`M${x} ${140 + i * 8} q 10 -4 20 0 t 20 0`} fill="none" stroke="#FFF3CE" strokeWidth="1.4" opacity="0.5" />
+      ))}
+
+      {/* a country boat with its arched cover */}
+      <g transform="translate(120 128)">
+        <path d="M-8 14 Q 40 34 90 14 L 80 4 L 2 4 Z" fill="#4A2C17" />
+        <path d="M20 4 Q 46 -22 72 4 Z" fill="#7A5230" />
+        <path d="M24 4 Q 46 -16 68 4" fill="none" stroke="#4A2C17" strokeWidth="1.5" />
+        <rect x="-10" y="-6" width="2.4" height="20" fill="#3B2A1C" transform="rotate(-18 -9 4)" />
+        <path d="M-6 -6 L 12 -2 L -2 4 Z" fill="#FFF3D6" />
+      </g>
+
+      <path d="M240 200 Q 320 168 400 170 L 400 200 Z" fill="#4A8A45" />
+      {[250, 268, 286, 380].map((x, i) => (
+        <path key={x} d={`M${x} 196 q ${i % 2 ? 4 : -4} -22 ${i % 2 ? 2 : -2} -34`} fill="none" stroke="#2E6B35" strokeWidth="2" />
+      ))}
+
+      <g filter="url(#rv-st)">
+        <Person x={318} y={108} s={1.12} skin={SKIN[3]} top="#F1E7D0" bottom="#C9252B" hair="#D9D9D9">
+          <rect x="-16" y="9" width="32" height="6" rx="3" fill="#E3AE31" opacity="0.9" />
+          <rect x="18" y="-10" width="2" height="54" fill="#5A3A1E" />
+        </Person>
+        <Person x={364} y={116} s={0.86} skin={SKIN[2]} top="#0B7F66" bottom="#2A2F4F" hair="#2A1A12" />
+      </g>
+    </Svg>
+  );
+}

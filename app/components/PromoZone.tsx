@@ -6,7 +6,11 @@ import { ChevronRight } from "lucide-react";
 
 import {
   DhakaScene,
+  EconomyScene,
+  FarmScene,
   HalkhataScene,
+  PadmaScene,
+  RiverScene,
   SomitiScene,
   StMartinScene,
 } from "@/app/components/promo/scenes";
@@ -35,8 +39,11 @@ const SLIDES: Slide[] = [
   {
     href: "/budget",
     service: { en: "Budget", bn: "বাজেট" },
-    photo: "/covers/budget-banner.jpg",
-    textless: true,
+    scene: <FarmScene />,
+    top: { en: "Plowing", bn: "টাকার জন্য" },
+    big: { en: "new ground", bn: "নতুন জমি" },
+    line: { en: "for your Taka. Smart budgeting for Bangladesh.", bn: "বাংলাদেশের জন্য স্মার্ট বাজেট। প্রতিটি টাকার হিসাব রাখুন।" },
+    mark: "🌱",
   },
   {
     href: "/recurring",
@@ -87,15 +94,30 @@ const SLIDES: Slide[] = [
     mark: "🤝",
   },
   {
+    href: "/goals",
+    service: { en: "Goals", bn: "লক্ষ্য" },
+    scene: <PadmaScene />,
+    top: { en: "Build your bridge", bn: "গড়ুন আপনার সেতু" },
+    big: { en: "to tomorrow", bn: "আগামীর পথে" },
+    line: { en: "Set a goal and watch it grow, one deposit at a time.", bn: "একটি লক্ষ্য ঠিক করুন, প্রতিটি জমায় তা বড় হতে দেখুন।" },
+    mark: "🌉",
+  },
+  {
+    href: "/investments",
+    service: { en: "Investments", bn: "বিনিয়োগ" },
+    scene: <EconomyScene />,
+    top: { en: "Made in Bangladesh,", bn: "মেড ইন বাংলাদেশ" },
+    big: { en: "grown by you", bn: "বাড়ুক আপনার হাতে" },
+    line: { en: "Track your DPS, sanchayapatra and shares in one place.", bn: "ডিপিএস, সঞ্চয়পত্র আর শেয়ার, সব এক জায়গায় দেখুন।" },
+    mark: "📈",
+  },
+  {
     href: "/retire",
     service: { en: "Retirement", bn: "অবসর" },
-    photo: "/covers/bangladesh-paddy.jpg",
+    scene: <RiverScene />,
     top: { en: "Calm waters", bn: "শান্ত নদীর মতো" },
     big: { en: "ahead", bn: "নিশ্চিন্ত ভবিষ্যৎ" },
-    line: {
-      en: "Know how much to save each month for a peaceful life.",
-      bn: "শান্তির জীবনের জন্য প্রতি মাসে কত জমাবেন, জেনে নিন।",
-    },
+    line: { en: "Know how much to save each month for a peaceful life.", bn: "শান্তির জীবনের জন্য প্রতি মাসে কত জমাবেন, জেনে নিন।" },
     mark: "🌾",
   },
 ];
