@@ -4,7 +4,7 @@
 
 export type TaxGroup = "general" | "woman65" | "disabled" | "fighter";
 
-export const TAX_CHECKED = "2026-12-12";
+export const TAX_CHECKED = "2026-12-15";
 
 export const FREE_LIMIT: Record<TaxGroup, number> = {
   general: 400_000,

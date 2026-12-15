@@ -61,8 +61,8 @@ const TEXT = {
     remindWhat: "We will remind you to:",
     remindList: [
       "Set money aside for tax, on the 1st of each month",
-      "Get your papers ready, on 16 November",
-      "File your return, on 30 November (check NBR for the real date)",
+      "Get your papers ready, on 1 December",
+      "File your return, on 15 December (check the last date on NBR)",
     ],
     remMonthly: "Set aside {a} for income tax",
     remPapers: "Get your tax papers ready",
@@ -98,10 +98,10 @@ const TEXT = {
     ],
     listNote: "A usual list. The form may ask for more.",
     dueTitle: "Return date",
-    due: "The usual last date is 30 November. NBR has moved it before (last year to 31 January), so check the date on the NBR site. Late returns pay 2% interest a month.",
+    due: "Under the Finance Act 2026 the old 30 November date is gone, and NBR can no longer extend the date. For income from 1 Jul 2025 to 30 Jun 2026, published summaries say to file by 31 December 2026 to avoid extra tax. After that, extra tax applies. Confirm the exact date and charges on the NBR site.",
     file: "Open NBR tax return site",
     sources:
-      "These rates are for tax year 2026-27 (income from 1 Jul 2025 to 30 Jun 2026). Checked on {d} from published summaries, not from NBR's own text. Check with NBR or a tax lawyer before you file.",
+      "These rates are for tax year 2026-27 (income from 1 Jul 2025 to 30 Jun 2026). Checked on {d} from published summaries, not from NBR's own text. Check with NBR or a tax lawyer before you file. This is a guide, not tax advice, and the app is not connected to NBR.",
     notIncluded:
       "Not included: tax rebates for savings and investment, and special cases.",
   },
@@ -144,8 +144,8 @@ const TEXT = {
     remindWhat: "আমরা মনে করিয়ে দেব:",
     remindList: [
       "প্রতি মাসের ১ তারিখে করের জন্য টাকা আলাদা রাখতে",
-      "১৬ নভেম্বর কাগজপত্র তৈরি রাখতে",
-      "৩০ নভেম্বর রিটার্ন দিতে (আসল তারিখ এনবিআরে দেখে নিন)",
+      "১ ডিসেম্বর কাগজপত্র তৈরি রাখতে",
+      "১৫ ডিসেম্বর রিটার্ন দিতে (শেষ তারিখ এনবিআরে দেখে নিন)",
     ],
     remMonthly: "আয়করের জন্য {a} আলাদা রাখুন",
     remPapers: "কর রিটার্নের কাগজপত্র তৈরি রাখুন",
@@ -181,10 +181,10 @@ const TEXT = {
     ],
     listNote: "সাধারণ তালিকা। ফর্মে আরও চাইতে পারে।",
     dueTitle: "রিটার্নের তারিখ",
-    due: "সাধারণ শেষ তারিখ ৩০ নভেম্বর। এনবিআর আগেও তারিখ বাড়িয়েছে (গত বছর ৩১ জানুয়ারি পর্যন্ত), তাই এনবিআরের সাইটে তারিখ দেখে নিন। দেরিতে দিলে মাসে ২% সুদ।",
+    due: "অর্থ আইন ২০২৬ অনুযায়ী আগের ৩০ নভেম্বরের তারিখ আর নেই, আর এনবিআর তারিখ বাড়াতে পারে না। ১ জুলাই ২০২৫ থেকে ৩০ জুন ২০২৬ এর আয়ের জন্য প্রকাশিত সারসংক্ষেপ বলছে বাড়তি কর এড়াতে ৩১ ডিসেম্বর ২০২৬ এর মধ্যে রিটার্ন দিতে হবে। এরপর বাড়তি কর প্রযোজ্য। সঠিক তারিখ ও হার এনবিআরের সাইটে মিলিয়ে নিন।",
     file: "এনবিআরের রিটার্ন সাইট খুলুন",
     sources:
-      "এই হার ২০২৬-২৭ কর বছরের (১ জুলাই ২০২৫ থেকে ৩০ জুন ২০২৬ এর আয়)। {d} তারিখে প্রকাশিত সারসংক্ষেপ থেকে দেখা, এনবিআরের নিজস্ব পাঠ থেকে নয়। রিটার্ন দেওয়ার আগে এনবিআর বা কর আইনজীবীর কাছে মিলিয়ে নিন।",
+      "এই হার ২০২৬-২৭ কর বছরের (১ জুলাই ২০২৫ থেকে ৩০ জুন ২০২৬ এর আয়)। {d} তারিখে প্রকাশিত সারসংক্ষেপ থেকে দেখা, এনবিআরের নিজস্ব পাঠ থেকে নয়। রিটার্ন দেওয়ার আগে এনবিআর বা কর আইনজীবীর কাছে মিলিয়ে নিন। এটি একটি নির্দেশিকা, কর পরামর্শ নয়, আর অ্যাপটি এনবিআরের সাথে যুক্ত নয়।",
     notIncluded: "ধরা হয়নি: সঞ্চয় ও বিনিয়োগের কর রেয়াত এবং বিশেষ ক্ষেত্র।",
   },
 };
@@ -505,12 +505,12 @@ export default function TaxPage() {
                     },
                     {
                       title: x.remPapers,
-                      date: `${y}-11-16`,
+                      date: `${y}-12-01`,
                       repeat: "yearly" as const,
                     },
                     {
                       title: x.remFile,
-                      date: `${y}-11-30`,
+                      date: `${y}-12-15`,
                       repeat: "yearly" as const,
                     },
                   ];

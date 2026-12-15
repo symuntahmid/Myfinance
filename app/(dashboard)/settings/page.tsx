@@ -1039,6 +1039,11 @@ const [passcodeConfirm, setPasscodeConfirm] =
         <AppLogo size={56} className="shadow-md" />
         <p className="text-sm font-bold">MyFinance</p>
         {CONTACT_EMAIL && <p className="text-xs text-[var(--muted)]">{CONTACT_EMAIL}</p>}
+        <p className="max-w-xs text-[11px] leading-relaxed text-[var(--muted)]">
+          {languageCode === "bn"
+            ? "এই অ্যাপ কোনো ব্যাংক বা সরকারি সংস্থার সাথে যুক্ত নয়। এখানকার হিসাব আনুমানিক, আর্থিক বা কর পরামর্শ নয়।"
+            : "This app is not connected to any bank or government body. Its numbers are estimates, not financial or tax advice."}
+        </p>
       </div>
 
     </div>
