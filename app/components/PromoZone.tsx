@@ -29,7 +29,6 @@ type Slide = {
   top?: Text;
   big?: Text;
   line?: Text;
-  mark?: string;
   /* the picture already has its own words (no title on top) */
   textless?: boolean;
 };
@@ -38,87 +37,94 @@ type Slide = {
 const SLIDES: Slide[] = [
   {
     href: "/budget",
-    service: { en: "Budget", bn: "বাজেট" },
+    service: { en: "Plan my month", bn: "মাসের পরিকল্পনা করুন" },
     scene: <FarmScene />,
-    top: { en: "Plowing", bn: "টাকার জন্য" },
-    big: { en: "new ground", bn: "নতুন জমি" },
-    line: { en: "for your Taka. Smart budgeting for Bangladesh.", bn: "বাংলাদেশের জন্য স্মার্ট বাজেট। প্রতিটি টাকার হিসাব রাখুন।" },
-    mark: "🌱",
+    top: { en: "Budget", bn: "বাজেট" },
+    big: { en: "Give every taka a job", bn: "প্রতিটি টাকার হিসাব রাখুন" },
+    line: {
+      en: "Set a limit for food, rent and bills. See what is left each day.",
+      bn: "খাবার, ভাড়া আর বিলের সীমা ঠিক করুন। প্রতিদিন দেখুন কত বাকি।",
+    },
   },
   {
     href: "/recurring",
-    service: { en: "Recurring", bn: "নিয়মিত" },
+    service: { en: "Set up repeats", bn: "নিয়মিত যোগ করুন" },
     scene: <DhakaScene />,
-    top: { en: "Modern Dhaka", bn: "আধুনিক ঢাকা" },
-    big: { en: "runs on routine", bn: "চলে নিয়মে" },
+    top: { en: "Recurring", bn: "নিয়মিত" },
+    big: { en: "Add it once, never again", bn: "একবার যোগ করুন, বারবার নয়" },
     line: {
-      en: "Add salary, rent and bills once. They repeat on time.",
-      bn: "বেতন, ভাড়া আর বিল একবার যোগ করুন। সময়মতো নিজে থেকেই হবে।",
+      en: "Salary, rent and bills are added for you on the right day.",
+      bn: "বেতন, ভাড়া আর বিল ঠিক দিনে নিজে থেকেই যোগ হবে।",
     },
-    mark: "⏱️",
   },
   {
     href: "/trip-split",
-    service: { en: "Trip split", bn: "ট্রিপ হিসাব" },
+    service: { en: "Start a trip", bn: "ট্রিপ শুরু করুন" },
     scene: <StMartinScene />,
-    top: { en: "Dream trip to", bn: "স্বপ্নের ভ্রমণ" },
-    big: { en: "Saint Martin", bn: "সেন্ট মার্টিন" },
-    line: {
-      en: "Travel with friends. Split every taka fairly.",
-      bn: "বন্ধুদের সাথে ঘুরুন, প্রতিটি টাকা ন্যায্যভাবে ভাগ করুন।",
+    top: { en: "Trip split", bn: "ট্রিপ হিসাব" },
+    big: {
+      en: "Travel together, split fairly",
+      bn: "একসাথে ঘুরুন, ভাগ করুন ন্যায্যভাবে",
     },
-    mark: "🏝️",
+    line: {
+      en: "Track what each friend paid and settle up in a few taps.",
+      bn: "কে কত দিল তা লিখুন, কয়েক ট্যাপে হিসাব মিটিয়ে ফেলুন।",
+    },
   },
   {
     href: "/tax",
-    service: { en: "Tax and e-TIN", bn: "কর ও ই-টিআইএন" },
+    service: { en: "Check my tax", bn: "আমার কর দেখুন" },
     scene: <HalkhataScene />,
-    top: { en: "Like Halkhata,", bn: "হালখাতার মতো" },
-    big: { en: "a fresh ledger", bn: "নতুন খাতা" },
+    top: { en: "Tax and e-TIN", bn: "কর ও ই-টিআইএন" },
+    big: { en: "Tax, made simple", bn: "কর এখন সহজ" },
     line: {
-      en: "Know your tax, get your e-TIN, file with confidence.",
-      bn: "আয়কর জানুন, ই-টিআইএন নিন, আত্মবিশ্বাসে রিটার্ন দিন।",
+      en: "Estimate your income tax, get your e-TIN steps and a return checklist.",
+      bn: "আয়কর হিসাব করুন, ই-টিআইএনের ধাপ আর রিটার্নের তালিকা দেখুন।",
     },
-    mark: "📒",
   },
   {
     href: "/somiti",
-    service: { en: "Somiti", bn: "সমিতি" },
+    service: { en: "Open somiti", bn: "সমিতি খুলুন" },
     scene: <SomitiScene />,
-    top: { en: "Together we", bn: "সবাই মিলে" },
-    big: { en: "save more", bn: "জমাই বেশি" },
+    top: { en: "Somiti", bn: "সমিতি" },
+    big: { en: "Your somiti, in your pocket", bn: "আপনার সমিতি, আপনার পকেটে" },
     line: {
-      en: "Members, deposits and turns, all in one place.",
-      bn: "সদস্য, জমা আর পালা, সব এক জায়গায়।",
+      en: "Members, monthly deposits and who gets the turn, all in one place.",
+      bn: "সদস্য, মাসিক জমা আর কার পালা, সব এক জায়গায়।",
     },
-    mark: "🤝",
   },
   {
     href: "/goals",
-    service: { en: "Goals", bn: "লক্ষ্য" },
+    service: { en: "Make a goal", bn: "লক্ষ্য ঠিক করুন" },
     scene: <PadmaScene />,
-    top: { en: "Build your bridge", bn: "গড়ুন আপনার সেতু" },
-    big: { en: "to tomorrow", bn: "আগামীর পথে" },
-    line: { en: "Set a goal and watch it grow, one deposit at a time.", bn: "একটি লক্ষ্য ঠিক করুন, প্রতিটি জমায় তা বড় হতে দেখুন।" },
-    mark: "🌉",
+    top: { en: "Goals", bn: "লক্ষ্য" },
+    big: { en: "Save for what matters", bn: "যা জরুরি তার জন্য জমান" },
+    line: {
+      en: "A new phone, Hajj, a wedding. Watch each goal fill up.",
+      bn: "নতুন ফোন, হজ, বিয়ে। প্রতিটি লক্ষ্য ভরে উঠতে দেখুন।",
+    },
   },
   {
     href: "/investments",
-    service: { en: "Investments", bn: "বিনিয়োগ" },
+    service: { en: "See my investments", bn: "আমার বিনিয়োগ দেখুন" },
     scene: <EconomyScene />,
-    top: { en: "Made in Bangladesh,", bn: "মেড ইন বাংলাদেশ" },
-    big: { en: "grown by you", bn: "বাড়ুক আপনার হাতে" },
-    line: { en: "Track your DPS, sanchayapatra and shares in one place.", bn: "ডিপিএস, সঞ্চয়পত্র আর শেয়ার, সব এক জায়গায় দেখুন।" },
-    mark: "📈",
+    top: { en: "Investments", bn: "বিনিয়োগ" },
+    big: { en: "Watch your savings grow", bn: "আপনার সঞ্চয় বাড়তে দেখুন" },
+    line: {
+      en: "Track your DPS, sanchayapatra and shares in one place.",
+      bn: "ডিপিএস, সঞ্চয়পত্র আর শেয়ার, সব এক জায়গায় দেখুন।",
+    },
   },
   {
     href: "/retire",
-    service: { en: "Retirement", bn: "অবসর" },
+    service: { en: "Try the calculator", bn: "হিসাব করে দেখুন" },
     scene: <RiverScene />,
-    top: { en: "Calm waters", bn: "শান্ত নদীর মতো" },
-    big: { en: "ahead", bn: "নিশ্চিন্ত ভবিষ্যৎ" },
-    line: { en: "Know how much to save each month for a peaceful life.", bn: "শান্তির জীবনের জন্য প্রতি মাসে কত জমাবেন, জেনে নিন।" },
-    mark: "🌾",
+    top: { en: "Retirement", bn: "অবসর" },
+    big: { en: "Know your number", bn: "আপনার লক্ষ্যসংখ্যা জানুন" },
+    line: {
+      en: "How much to save each month for a calm life later.",
+      bn: "নিশ্চিন্ত ভবিষ্যতের জন্য প্রতি মাসে কত জমাতে হবে।",
+    },
   },
 ];
 
@@ -222,12 +228,11 @@ export default function PromoZone() {
 
               {!slide.textless && (
                 <div className="absolute inset-y-0 left-0 flex w-[62%] flex-col justify-center pl-5 text-white sm:pl-9">
-                  <p className="text-[15px] font-bold leading-tight [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-2xl">
+                  <p className="text-[13px] font-bold leading-tight text-[#F4C95D] [text-shadow:0_2px_10px_rgba(0,0,0,0.45)] sm:text-xl">
                     {slide.top?.[lang]}
                   </p>
-                  <h3 className="mt-0.5 text-[28px] font-extrabold leading-[1.05] tracking-tight [text-shadow:0_3px_14px_rgba(0,0,0,0.5)] sm:text-5xl">
-                    {slide.big?.[lang]}{" "}
-                    <span className="text-2xl sm:text-4xl">{slide.mark}</span>
+                  <h3 className="mt-0.5 text-[24px] font-extrabold leading-[1.1] tracking-tight [text-shadow:0_3px_14px_rgba(0,0,0,0.5)] sm:text-4xl">
+                    {slide.big?.[lang]}
                   </h3>
                   <p className="mt-2 max-w-[17rem] text-[12px] font-medium leading-snug text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)] sm:max-w-md sm:text-base">
                     {slide.line?.[lang]}
