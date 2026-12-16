@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Pause, Play, Plus, Trash2, X } from "lucide-react";
+import { CalendarSync, Pause, Play, Plus, Trash2, X } from "lucide-react";
 
 import RecurringSheet, { INCOME_CATEGORIES } from "@/app/components/RecurringSheet";
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -192,9 +192,16 @@ export default function RecurringPage() {
 
           <span className="min-w-0 flex-1">
             <b className="block truncate text-sm font-semibold">{label}</b>
-            <span className="block truncate text-xs text-[var(--muted)]">
-              {x.every[rule.frequency]}
-              {next && rule.active ? ` · ${showDate(next, bn)}` : ""}
+            <span className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
+              <CalendarSync
+                aria-hidden
+                strokeWidth={2.4}
+                className={`h-4 w-4 shrink-0 ${rule.active && next ? "text-[var(--primary)]" : ""}`}
+              />
+              <span className="truncate">
+                {x.every[rule.frequency]}
+                {next && rule.active ? ` · ${showDate(next, bn)}` : ""}
+              </span>
             </span>
           </span>
 
