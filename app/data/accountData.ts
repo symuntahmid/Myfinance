@@ -195,18 +195,58 @@ export async function importMyFinanceData(
       throw new Error("The backup is empty.");
     }
 
-    // Replace the current data with the backup.
-    for (let i = localStorage.length - 1; i >= 0; i -= 1) {
-      const key = localStorage.key(i);
+    // A value that looks like JSON must really be JSON, so a broken or
+    // tampered file cannot crash the app later.
+    for (const [key, value] of entries) {
+      const text = (value as string).trim();
 
-      if (key && key.startsWith("myfinance-")) {
-        localStorage.removeItem(key);
+      if (text.startsWith("[") || text.startsWith("{")) {
+        try {
+          JSON.parse(text);
+        } catch {
+          throw new Error(`The backup is damaged (${key}).`);
+        }
       }
     }
 
-    entries.forEach(([key, value]) =>
-      localStorage.setItem(key, value as string)
-    );
+    // Keep a copy of the current data so we can put it back if anything fails.
+    const previous: Array<[string, string]> = [];
+
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      const value = key ? localStorage.getItem(key) : null;
+
+      if (key && value !== null && key.startsWith("myfinance-")) {
+        previous.push([key, value]);
+      }
+    }
+
+    const clearAll = () => {
+      for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+        const key = localStorage.key(i);
+
+        if (key && key.startsWith("myfinance-")) {
+          localStorage.removeItem(key);
+        }
+      }
+    };
+
+    try {
+      clearAll();
+      entries.forEach(([key, value]) => localStorage.setItem(key, value as string));
+    } catch {
+      // Storage is full or blocked: restore what was there before.
+      clearAll();
+      previous.forEach(([key, value]) => {
+        try {
+          localStorage.setItem(key, value);
+        } catch {
+          /* nothing more we can do */
+        }
+      });
+
+      throw new Error("Could not restore the backup. Your current data was kept.");
+    }
 
     // Reload so every screen reads the restored data.
     setTimeout(() => window.location.reload(), 300);

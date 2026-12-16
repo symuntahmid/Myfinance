@@ -5,7 +5,7 @@ import { Lock } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { deleteAllAccountData } from "@/app/data/accountData";
-import { hashPasscode, isUnlocked, markUnlocked } from "@/app/data/passcode";
+import { isUnlocked, markUnlocked, verifyPasscode } from "@/app/data/passcode";
 import { getSettings, updateSettings } from "@/app/data/settings";
 
 /* The real PIN lock. Shows a PIN screen on open, and again when you come
@@ -14,6 +14,32 @@ import { getSettings, updateSettings } from "@/app/data/settings";
 const AWAY_MS = 60_000;
 const MAX_TRIES = 5;
 const COOLDOWN_MS = 30_000;
+const GUARD_KEY = "myfinance-lock-guard";
+
+/* Wrong tries are remembered across reloads, so refreshing the page
+   does not give an onlooker fresh attempts. Each block lasts longer. */
+function readGuard(): { tries: number; until: number; blocks: number } {
+  try {
+    const raw = JSON.parse(localStorage.getItem(GUARD_KEY) || "{}");
+
+    return {
+      tries: Number(raw.tries) || 0,
+      until: Number(raw.until) || 0,
+      blocks: Number(raw.blocks) || 0,
+    };
+  } catch {
+    return { tries: 0, until: 0, blocks: 0 };
+  }
+}
+
+function writeGuard(guard: { tries: number; until: number; blocks: number } | null) {
+  try {
+    if (guard) localStorage.setItem(GUARD_KEY, JSON.stringify(guard));
+    else localStorage.removeItem(GUARD_KEY);
+  } catch {
+    /* fine */
+  }
+}
 
 const TEXT = {
   en: {
@@ -61,8 +87,6 @@ export default function AppLock({ children }: { children: ReactNode }) {
   const [forgot, setForgot] = useState(false);
   const [sure, setSure] = useState(false);
 
-  const tries = useRef(0);
-  const blockedUntil = useRef(0);
   const awaySince = useRef(0);
 
   const lockNow = useCallback(() => {
@@ -112,17 +136,21 @@ export default function AppLock({ children }: { children: ReactNode }) {
   }, [lockNow]);
 
   const unlock = async () => {
-    if (Date.now() < blockedUntil.current) {
+    const guard = readGuard();
+
+    if (Date.now() < guard.until) {
       setError("wait");
 
       return;
     }
 
     const settings = getSettings();
-    const hash = await hashPasscode(pin);
+    const result = await verifyPasscode(pin, settings.passcodeHash);
 
-    if (hash === settings.passcodeHash) {
-      tries.current = 0;
+    if (result.ok) {
+      if (result.upgrade) updateSettings({ passcodeHash: result.upgrade });
+
+      writeGuard(null);
       markUnlocked(true);
       setPin("");
       setError(null);
@@ -131,14 +159,21 @@ export default function AppLock({ children }: { children: ReactNode }) {
       return;
     }
 
-    tries.current += 1;
+    const tries = guard.tries + 1;
+
     setPin("");
 
-    if (tries.current >= MAX_TRIES) {
-      tries.current = 0;
-      blockedUntil.current = Date.now() + COOLDOWN_MS;
+    if (tries >= MAX_TRIES) {
+      const blocks = guard.blocks + 1;
+
+      writeGuard({
+        tries: 0,
+        blocks,
+        until: Date.now() + COOLDOWN_MS * 2 ** Math.min(blocks - 1, 6),
+      });
       setError("wait");
     } else {
+      writeGuard({ ...guard, tries });
       setError("wrong");
     }
   };
