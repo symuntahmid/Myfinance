@@ -13,6 +13,7 @@ import {
   RiverScene,
   SomitiScene,
   StMartinScene,
+  ZakatScene,
 } from "@/app/components/promo/scenes";
 import { useLanguage } from "@/app/context/LanguageContext";
 
@@ -80,6 +81,17 @@ const SLIDES: Slide[] = [
     line: {
       en: "Estimate your income tax, get your e-TIN steps and a return checklist.",
       bn: "আয়কর হিসাব করুন, ই-টিআইএনের ধাপ আর রিটার্নের তালিকা দেখুন।",
+    },
+  },
+  {
+    href: "/zakat",
+    service: { en: "Calculate Zakat", bn: "যাকাত হিসাব করুন" },
+    scene: <ZakatScene />,
+    top: { en: "Zakat", bn: "যাকাত" },
+    big: { en: "Give with confidence", bn: "নিশ্চিন্তে যাকাত দিন" },
+    line: {
+      en: "Add what you own and see your Zakat, with every step shown.",
+      bn: "যা আছে লিখুন, প্রতিটি ধাপসহ যাকাতের হিসাব দেখুন।",
     },
   },
   {

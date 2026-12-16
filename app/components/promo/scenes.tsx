@@ -617,3 +617,81 @@ export function RiverScene() {
     </Svg>
   );
 }
+
+/* ---------------- Zakat: a village mosque at dusk, neighbours giving ---------------- */
+
+export function ZakatScene() {
+  return (
+    <Svg>
+      <Defs id="zk" />
+      <defs>
+        <linearGradient id="zk-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#12395A" />
+          <stop offset="0.55" stopColor="#C9825A" />
+          <stop offset="1" stopColor="#FFD08A" />
+        </linearGradient>
+        <mask id="zk-cres">
+          <rect width="400" height="200" fill="white" />
+          <circle cx="309" cy="40" r="13" fill="black" />
+        </mask>
+      </defs>
+      <rect width="400" height="200" fill="url(#zk-sky)" />
+
+      {[[34, 26], [92, 44], [146, 18], [186, 56], [58, 70], [212, 24]].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.3" fill="#FFF0C6" opacity="0.85" />
+      ))}
+
+      {/* the crescent moon */}
+      <circle cx="302" cy="42" r="16" fill="#FFF0C6" mask="url(#zk-cres)" />
+      <circle cx="302" cy="42" r="34" fill="#FFF0C6" opacity="0.12" />
+
+      {/* far fields */}
+      <path d="M0 150 Q 120 138 220 150 T 400 146 L 400 200 L 0 200 Z" fill="#3F7A45" />
+
+      {/* the mosque: two minarets, a green dome, warm windows */}
+      <g transform="translate(22 0)">
+        {[192, 282].map((x) => (
+          <g key={x}>
+            <rect x={x} y="86" width="10" height="66" fill="#EAD7AE" />
+            <rect x={x - 2} y="98" width="14" height="3" fill="#C9A66B" />
+            <path d={`M${x - 1} 86 Q ${x + 5} 70 ${x + 11} 86 Z`} fill="#0B7F66" />
+            <rect x={x + 4.4} y="64" width="1.6" height="8" fill="#E3AE31" />
+            <rect x={x + 3} y="108" width="4" height="7" rx="2" fill="#FFE08A" />
+          </g>
+        ))}
+        <rect x="206" y="120" width="72" height="32" fill="#F0DFB8" />
+        <rect x="206" y="146" width="72" height="6" fill="#D9C08A" />
+        <path d="M214 120 A 28 28 0 0 1 270 120 Z" fill="#0B7F66" />
+        <rect x="241" y="86" width="2" height="10" fill="#E3AE31" />
+        <circle cx="242" cy="84" r="2.6" fill="#E3AE31" />
+        <path d="M232 152 v-14 a10 10 0 0 1 20 0 v14 z" fill="#FFE08A" />
+        <path d="M232 152 v-14 a10 10 0 0 1 20 0 v14 z" fill="none" stroke="#8A5A2B" strokeWidth="1.6" />
+        {[216, 262].map((x) => (
+          <path key={x} d={`M${x} 142 v-8 a4 4 0 0 1 8 0 v8 z`} fill="#FFE08A" />
+        ))}
+      </g>
+
+      {/* a few trees */}
+      {[160, 316].map((x) => (
+        <g key={x}>
+          <rect x={x} y="134" width="3" height="18" fill="#5A3E26" />
+          <circle cx={x + 1.5} cy="128" r="11" fill="#2F6B3C" />
+        </g>
+      ))}
+
+      <path d="M170 200 Q 290 168 400 172 L 400 200 Z" fill="#5E9A4D" />
+      <path d="M230 200 Q 330 182 400 186 L 400 200 Z" fill="#497F3D" />
+
+      {/* two neighbours, a coin passing between their hands */}
+      <g filter="url(#zk-st)">
+        <Person x={332} y={104} s={1.1} skin={SKIN[0]} top="#E3AE31" bottom="#1F2A44" hair="#1B1410" />
+        <Person x={368} y={108} s={1.0} skin={SKIN[2]} top="#0B7F66" bottom="#F1E7D0" hair="#2A1A12" long />
+      </g>
+      <circle cx="350" cy="151" r="6.5" fill="#E3AE31" stroke="#FFF0C6" strokeWidth="1.5" />
+      <circle cx="350" cy="151" r="3.4" fill="none" stroke="#B8841C" strokeWidth="1.2" />
+      {[[341, 142], [360, 141], [350, 138]].map(([x, y], i) => (
+        <path key={i} d={`M${x} ${y - 3} v6 M${x - 3} ${y} h6`} stroke="#FFF0C6" strokeWidth="1.2" strokeLinecap="round" />
+      ))}
+    </Svg>
+  );
+}
