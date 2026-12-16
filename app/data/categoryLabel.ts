@@ -13,6 +13,7 @@ const SYSTEM: Record<string, { en: string; bn: string }> = {
   Shopping: { en: "Shopping", bn: "কেনাকাটা" },
   Travel: { en: "Travel", bn: "ভ্রমণ" },
   Subscriptions: { en: "Subscriptions", bn: "সাবস্ক্রিপশন" },
+  Zakat: { en: "Zakat", bn: "যাকাত" },
 };
 
 /* A readable name for a stored category, in the person's language. */

@@ -33,6 +33,7 @@ import {
   Calculator,
   CalendarOff,
   Repeat,
+  HandCoins,
 } from "lucide-react";
 
 
@@ -121,6 +122,7 @@ setRefresh(
       items: [
         { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },
         { href: "/tax", name: bn ? "কর ও ই-টিআইএন" : "Tax and e-TIN", icon: FileText },
+        { href: "/zakat", name: bn ? "যাকাত" : "Zakat", icon: HandCoins },
         { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
         { href: "/trip-split", name: bn ? "ট্রিপ হিসাব" : "Trip split", icon: Users },
       ],

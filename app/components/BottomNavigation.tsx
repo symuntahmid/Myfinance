@@ -39,6 +39,7 @@ import {
   CalendarOff,
   LayoutGrid,
   Repeat,
+  HandCoins,
 } from "lucide-react";
 
 import { getSettings } from "@/app/data/settings";
@@ -128,6 +129,7 @@ export default function BottomNavigation() {
 
   const moreTiles = [
     { href: "/tax", name: bn ? "কর ও ই-টিআইএন" : "Tax and e-TIN", icon: FileText },
+    { href: "/zakat", name: bn ? "যাকাত" : "Zakat", icon: HandCoins },
     { href: "/trip-split", name: bn ? "ট্রিপ হিসাব" : "Trip split", icon: Users },
     { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
     { href: "/profile", name: t("profile"), icon: User },
