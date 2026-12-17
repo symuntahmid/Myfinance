@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -141,10 +142,7 @@ export default function OccasionsPage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <header>
-        <h1 className="text-xl font-bold">{x.title}</h1>
-        <p className="text-sm text-[var(--muted)]">{x.sub}</p>
-      </header>
+      <PageHeader title={x.title} sub={x.sub} />
 
       <ul className="space-y-3">
         {occasions.map((item) => {

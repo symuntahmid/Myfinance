@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import EmptyState from "@/app/components/EmptyState";
 import { SomitiScene } from "@/app/components/promo/scenes";
 import { useEffect, useState } from "react";
@@ -457,10 +458,7 @@ export default function SomitiPage() {
   /* ---------- List ---------- */
   return (
     <div className="space-y-4 pb-24">
-      <header>
-        <h1 className="text-xl font-bold">{x.title}</h1>
-        <p className="text-sm text-[var(--muted)]">{x.sub}</p>
-      </header>
+      <PageHeader title={x.title} sub={x.sub} />
 
       {list.length === 0 ? (
         <EmptyState

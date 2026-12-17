@@ -1,5 +1,8 @@
 "use client";
 
+import EmptyState from "@/app/components/EmptyState";
+import { DhakaScene } from "@/app/components/promo/scenes";
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import { CalendarSync, Pause, Play, Plus, Trash2, X } from "lucide-react";
 
@@ -46,6 +49,7 @@ const TEXT = {
     expense: "Expense",
     expenseAbout: "Rent, bills, subscriptions",
     emptyTitle: "Nothing repeats yet",
+    addFirst: "Add your first repeat",
     emptyBody: "Add your salary or monthly rent once. We add it every time it is due.",
     prev: "Previous month",
     next: "Next month",
@@ -80,6 +84,7 @@ const TEXT = {
     expense: "খরচ",
     expenseAbout: "ভাড়া, বিল, সাবস্ক্রিপশন",
     emptyTitle: "এখনো কিছু নিয়মিত নেই",
+    addFirst: "প্রথম নিয়মিত যোগ করুন",
     emptyBody: "বেতন বা মাসিক ভাড়া একবার যোগ করুন। সময় হলেই আমরা যোগ করে দেব।",
     prev: "আগের মাস",
     next: "পরের মাস",
@@ -231,25 +236,27 @@ export default function RecurringPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5 pb-28">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">{x.title}</h1>
-
-        <button
-          type="button"
-          onClick={() => setSheet({ kind: "pick" })}
-          className="flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white active:scale-95"
-        >
-          <Plus size={16} />
-          {x.add}
-        </button>
-      </header>
+      <PageHeader
+        title={x.title}
+        action={
+          <button
+            type="button"
+            onClick={() => setSheet({ kind: "pick" })}
+            className="flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white active:scale-95"
+          >
+            <Plus size={16} />
+            {x.add}
+          </button>
+        }
+      />
 
       {rules.length === 0 ? (
-        <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
-          <p className="text-4xl">🔁</p>
-          <h2 className="mt-2 text-lg font-semibold">{x.emptyTitle}</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">{x.emptyBody}</p>
-        </section>
+        <EmptyState
+          scene={<DhakaScene />}
+          title={x.emptyTitle}
+          text={x.emptyBody}
+          action={{ label: x.addFirst, onClick: () => setSheet({ kind: "pick" }) }}
+        />
       ) : (
         <>
           {group(x.income, incomes)}

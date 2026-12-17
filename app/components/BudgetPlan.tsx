@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Copy, Plus, Trash2, X } from "lucide-react";
@@ -389,7 +390,7 @@ export default function BudgetPlan() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-20">
-      <h1 className="text-xl font-bold tracking-tight">{x.title}</h1>
+      <PageHeader title={x.title} />
 
       {planned > 0 ? (
         <>

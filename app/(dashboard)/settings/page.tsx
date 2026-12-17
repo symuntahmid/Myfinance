@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import AppLogo from "@/app/components/AppLogo";
 import CustomRemindersEditor from "@/app/components/CustomRemindersEditor";
 import {
@@ -377,7 +378,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-24">
-      <h1 className="text-xl font-bold tracking-tight">{t("settings")}</h1>
+      <PageHeader title={t("settings")} />
 
       {/* WHO YOU ARE */}
 

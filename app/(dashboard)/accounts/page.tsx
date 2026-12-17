@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import NearbyBank from "@/app/components/NearbyBank";
 import PageLinks from "@/app/components/PageLinks";
 import { useEffect, useState } from "react";
@@ -120,15 +121,7 @@ export default function AccountsPage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--foreground)]">
-          {t("accountsTitle")}
-        </h1>
-
-        <p className="text-sm text-[var(--muted)]">
-          {t("accountsSubtitle")}
-        </p>
-      </div>
+      <PageHeader title={t("accountsTitle")} sub={t("accountsSubtitle")} />
 
       <PageLinks items={[{ href: "/net-worth", en: "Net worth", bn: "মোট সম্পদ" }]} />
 

@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
@@ -110,15 +111,7 @@ export default function RemindersPage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--foreground)]">
-          {t("billsTitle")}
-        </h1>
-
-        <p className="text-sm text-[var(--muted)]">
-          {t("billsSubtitle")}
-        </p>
-      </div>
+      <PageHeader title={t("billsTitle")} sub={t("billsSubtitle")} />
 
       <div className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
         <p className="text-sm opacity-80">

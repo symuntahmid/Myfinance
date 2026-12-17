@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useState } from "react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -14,7 +15,7 @@ export default function TransactionsPage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <h1 className="text-xl font-bold">{t("txTitle")}</h1>
+      <PageHeader title={t("txTitle")} />
 
       <TransactionTable />
 

@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -123,7 +124,7 @@ export default function BankHolidaysPage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <h1 className="text-xl font-bold">{x.title}</h1>
+      <PageHeader title={x.title} />
 
       {/* today, and what is next */}
 

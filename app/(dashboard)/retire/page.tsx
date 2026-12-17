@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import RetireTab from "@/app/components/invest/RetireTab";
 import { useLanguage } from "@/app/context/LanguageContext";
 
@@ -9,9 +10,7 @@ export default function RetirePage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <header>
-        <h1 className="text-xl font-bold">{bn ? "অবসরের পরিকল্পনা" : "Retirement plan"}</h1>
-      </header>
+      <PageHeader title={bn ? "অবসরের পরিকল্পনা" : "Retirement plan"} />
 
       <RetireTab />
     </div>

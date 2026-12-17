@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useMemo, useState } from "react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -234,10 +235,7 @@ export default function TimeMachinePage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <header>
-        <h1 className="text-xl font-bold">{x.title}</h1>
-        <p className="text-sm text-[var(--muted)]">{x.sub}</p>
-      </header>
+      <PageHeader title={x.title} sub={x.sub} />
 
       <div className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
         <p className="text-xs font-semibold opacity-80">{x.next}</p>

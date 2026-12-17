@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import ReportTabs from "@/app/components/ReportTabs";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -93,10 +94,7 @@ export default function CoachPage() {
   return (
     <div className="space-y-4 pb-24">
       <ReportTabs />
-      <header>
-        <h1 className="text-xl font-bold">{x.title}</h1>
-        <p className="text-sm text-[var(--muted)]">{x.sub}</p>
-      </header>
+      <PageHeader title={x.title} sub={x.sub} />
 
       <div className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
         <p className="text-sm opacity-80">{x.safe}</p>

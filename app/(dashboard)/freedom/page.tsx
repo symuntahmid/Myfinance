@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronRight } from "lucide-react";
@@ -166,7 +167,7 @@ export default function FreedomPage() {
 
   return (
     <div className="space-y-3 pb-24">
-      <h1 className="text-xl font-bold">{t("fpTitle")}</h1>
+      <PageHeader title={t("fpTitle")} />
 
       {/* The river: how far you have come */}
 

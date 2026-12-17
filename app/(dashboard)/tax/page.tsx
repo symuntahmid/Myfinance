@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronDown, ChevronRight, ExternalLink } from "lucide-react";
@@ -282,10 +283,7 @@ export default function TaxPage() {
 
   return (
     <div className="space-y-4 pb-24">
-      <div>
-        <h1 className="text-xl font-bold">{x.title}</h1>
-        <p className="text-sm text-[var(--muted)]">{x.sub}</p>
-      </div>
+      <PageHeader title={x.title} sub={x.sub} />
 
       <Link
         href="/tax/summary"

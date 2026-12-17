@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
@@ -159,7 +160,7 @@ export default function VisionPage() {
 
   return (
     <div className="space-y-3 pb-24">
-      <h1 className="text-xl font-bold">{x.title}</h1>
+      <PageHeader title={x.title} />
 
       {/* The big number */}
 
