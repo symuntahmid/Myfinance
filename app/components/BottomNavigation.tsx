@@ -159,7 +159,7 @@ export default function BottomNavigation() {
 
     {
       key: "investments",
-      name: t("investments"),
+      name: bn ? "বিনিয়োগ" : "Invest",
       href: "/investments",
       icon: LineChart,
     },

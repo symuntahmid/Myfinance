@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyState from "@/app/components/EmptyState";
+import { SomitiScene } from "@/app/components/promo/scenes";
 import { useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Copy, Trash2 } from "lucide-react";
 
@@ -461,7 +463,11 @@ export default function SomitiPage() {
       </header>
 
       {list.length === 0 ? (
-        <p className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm">{x.empty}</p>
+        <EmptyState
+          scene={<SomitiScene />}
+          text={x.empty}
+          action={{ label: x.make, onClick: () => setCreating(true) }}
+        />
       ) : (
         <ul className="space-y-3">
           {list.map((s) => {
@@ -493,13 +499,15 @@ export default function SomitiPage() {
         </ul>
       )}
 
-      <button
-        type="button"
-        onClick={() => setCreating(true)}
-        className="w-full rounded-full bg-[var(--primary)] py-3 text-sm font-semibold text-white"
-      >
-        {x.make}
-      </button>
+      {list.length > 0 && (
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          className="w-full rounded-full bg-[var(--primary)] py-3 text-sm font-semibold text-white"
+        >
+          {x.make}
+        </button>
+      )}
 
       <p className="text-xs text-[var(--muted)]">{x.note}</p>
     </div>

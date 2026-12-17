@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyState from "@/app/components/EmptyState";
+import { EconomyScene } from "@/app/components/promo/scenes";
 import { BalanceChart, CompareBars, MixBar } from "@/app/components/invest/InvestCharts";
 import { getPortfolioHistory, type PortfolioSnapshot } from "@/app/data/portfolioHistory";
 import { useEffect, useState } from "react";
@@ -77,22 +79,12 @@ export default function PortfolioTab() {
   return (
     <div className="space-y-4">
       {items.length === 0 ? (
-        <section className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-6 text-center">
-          <p className="text-lg font-bold">{t("ivNoneTitle")}</p>
-
-          <p className="mt-1 text-sm text-[var(--muted)]">{t("ivNoneText")}</p>
-
-          <div className="mt-4 flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => setAdding(true)}
-              className="rounded-full bg-[var(--primary)] py-3 text-sm font-bold text-white"
-            >
-              {t("ivAdd")}
-            </button>
-
-          </div>
-        </section>
+        <EmptyState
+          scene={<EconomyScene />}
+          title={t("ivNoneTitle")}
+          text={t("ivNoneText")}
+          action={{ label: t("ivAdd"), onClick: () => setAdding(true) }}
+        />
       ) : (
         <>
           <BalanceChart

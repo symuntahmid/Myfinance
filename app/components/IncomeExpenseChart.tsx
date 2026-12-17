@@ -238,11 +238,8 @@ export default function IncomeExpenseChart() {
           <p
             className="
               font-body
-              text-xs
-              font-medium
-              uppercase
-              tracking-[0.12em]
-              text-[var(--muted)]
+              text-sm
+              font-bold
             "
           >
             {t("cashFlowOverview")}

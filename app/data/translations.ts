@@ -1031,9 +1031,9 @@ en: {
   expensesHigherIncome:
     "Warning: Expenses are higher than your income.",
 
-  netWorthTrend: "Net Worth Trend",
+  netWorthTrend: "Net worth trend",
   growingSteadily: "Growing steadily",
-  cashFlowOverview: "Cash Flow Overview",
+  cashFlowOverview: "Cash flow overview",
   incomeVsExpenses: "Income vs Expenses",
   compareMonthlyMoneyFlow:
     "Compare your monthly money flow",

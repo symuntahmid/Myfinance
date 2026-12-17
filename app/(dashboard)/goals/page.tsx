@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyState from "@/app/components/EmptyState";
+import { PadmaScene } from "@/app/components/promo/scenes";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
@@ -275,17 +277,11 @@ export default function GoalsPage() {
       {/* Goals */}
 
       {list.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[var(--border)] bg-[var(--card)] p-6 text-center">
-          <p className="text-sm text-[var(--muted)]">{t(TEXT[active][2])}</p>
-
-          <button
-            type="button"
-            onClick={() => setAddOpen(true)}
-            className="mt-4 rounded-full bg-[var(--primary)] px-5 py-2 text-sm font-semibold text-white"
-          >
-            {t("gtAddHere")}
-          </button>
-        </div>
+        <EmptyState
+          scene={<PadmaScene />}
+          text={t(TEXT[active][2])}
+          action={{ label: t("gtAddHere"), onClick: () => setAddOpen(true) }}
+        />
       ) : (
         <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4">
           {list.map((goal) => {

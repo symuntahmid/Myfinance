@@ -181,13 +181,18 @@ const TEXT = {
   },
 } as const;
 
+/* One colour for each group, taken from the app's own palette. */
+const LOANS = "#1F6F8B";
+const SAVINGS = "#0B7F66";
+const TRAVEL = "#C8962E";
+
 const TILES: { kind: Kind; icon: LucideIcon; color: string; section: "loans" | "savings" | "travel" }[] = [
-  { kind: "emi", icon: HandCoins, color: "#4C7DD9", section: "loans" },
-  { kind: "compare", icon: Scale, color: "#8A5CD6", section: "loans" },
-  { kind: "dps", icon: PiggyBank, color: "#D9A441", section: "savings" },
-  { kind: "fdr", icon: Landmark, color: "#2FA67A", section: "savings" },
-  { kind: "goal", icon: Target, color: "#E0676F", section: "savings" },
-  { kind: "trip", icon: Plane, color: "#2BA3C4", section: "travel" },
+  { kind: "emi", icon: HandCoins, color: LOANS, section: "loans" },
+  { kind: "compare", icon: Scale, color: LOANS, section: "loans" },
+  { kind: "dps", icon: PiggyBank, color: SAVINGS, section: "savings" },
+  { kind: "fdr", icon: Landmark, color: SAVINGS, section: "savings" },
+  { kind: "goal", icon: Target, color: SAVINGS, section: "savings" },
+  { kind: "trip", icon: Plane, color: TRAVEL, section: "travel" },
 ];
 
 const tint = (color: string) => `color-mix(in srgb, ${color} 16%, var(--card))`;
@@ -413,7 +418,7 @@ export default function CalculatorsPage() {
           type="button"
           onClick={() => open("emi")}
           className="flex w-full items-center gap-4 rounded-3xl p-4 text-left active:scale-[0.99]"
-          style={{ background: tint("#4C7DD9") }}
+          style={{ background: tint(LOANS) }}
         >
           <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--card)] text-3xl">💰</span>
 
