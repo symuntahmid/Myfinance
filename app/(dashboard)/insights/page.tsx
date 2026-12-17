@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import ReportTabs from "@/app/components/ReportTabs";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Download, Eye, EyeOff, Share2 } from "lucide-react";
@@ -547,25 +548,21 @@ export default function InsightsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-3 overflow-x-clip pb-6">
       <ReportTabs />
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
-            {t("pgTitle")}
-          </h1>
-
-          <p className="mt-0.5 text-sm text-[var(--muted)]">{t("pgSub")}</p>
-        </div>
-
-        <button
-          type="button"
-          onClick={toggleHide}
-          aria-label={hide ? t("fxShow") : t("fxHide")}
-          className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]"
-        >
-          {hide ? <EyeOff size={13} /> : <Eye size={13} />}
-          {hide ? t("fxShow") : t("fxHide")}
-        </button>
-      </div>
+      <PageHeader
+        title={t("pgTitle")}
+        sub={t("pgSub")}
+        action={
+          <button
+            type="button"
+            onClick={toggleHide}
+            aria-label={hide ? t("fxShow") : t("fxHide")}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)]"
+          >
+            {hide ? <EyeOff size={13} /> : <Eye size={13} />}
+            {hide ? t("fxShow") : t("fxHide")}
+          </button>
+        }
+      />
 
       {stories.length > 0 && (
         <StoryCards

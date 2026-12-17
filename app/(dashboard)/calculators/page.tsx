@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
@@ -409,10 +410,7 @@ export default function CalculatorsPage() {
 
     return (
       <div className="space-y-5 pb-24">
-        <div>
-          <p className="text-sm text-[var(--muted)]">{x.welcome}</p>
-          <h1 className="text-2xl font-bold">{x.title}</h1>
-        </div>
+        <PageHeader title={x.title} sub={x.welcome} />
 
         <button
           type="button"

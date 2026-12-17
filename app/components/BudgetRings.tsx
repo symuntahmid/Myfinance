@@ -23,6 +23,8 @@ type Ring = {
 const TEXT = {
   en: {
     set: "Set a budget",
+    none: "No budget yet",
+    noneHint: "Set a limit for food, rent and bills.",
     over: "{name} is {x} over budget. Spend less here.",
     overMany: "{n} budgets are over, {name} the most.",
     left: "left",
@@ -30,6 +32,8 @@ const TEXT = {
   },
   bn: {
     set: "বাজেট দিন",
+    none: "এখনো বাজেট নেই",
+    noneHint: "খাবার, ভাড়া আর বিলের সীমা ঠিক করুন।",
     over: "{name} এ বাজেটের চেয়ে {x} বেশি। এখানে খরচ কমান।",
     overMany: "{n}টি বাজেট ছাড়িয়েছে, সবচেয়ে বেশি {name}।",
     left: "বাকি",
@@ -125,6 +129,31 @@ export default function BudgetRings() {
 
   const pctText = (pct: number) =>
     `${Math.round(pct).toLocaleString("en-US")}%`;
+
+  if (rings.length === 0) {
+    return (
+      <Link
+        href="/money"
+        className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 active:scale-[0.99]"
+      >
+        <span
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg"
+          style={{ background: "color-mix(in srgb, var(--gold) 16%, var(--card))" }}
+        >
+          🎯
+        </span>
+
+        <span className="min-w-0 flex-1">
+          <b className="block text-sm">{x.none}</b>
+          <span className="block truncate text-xs text-[var(--muted)]">{x.noneHint}</span>
+        </span>
+
+        <span className="shrink-0 rounded-full bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white">
+          {x.set}
+        </span>
+      </Link>
+    );
+  }
 
   return (
     <section aria-label="Budgets" className="space-y-1.5">

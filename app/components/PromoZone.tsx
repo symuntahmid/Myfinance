@@ -37,7 +37,7 @@ type Slide = {
 /* Each slide shows one side of Bangladesh and opens one service. */
 const SLIDES: Slide[] = [
   {
-    href: "/budget",
+    href: "/money",
     service: { en: "Plan my month", bn: "মাসের পরিকল্পনা করুন" },
     scene: <FarmScene />,
     top: { en: "Budget", bn: "বাজেট" },

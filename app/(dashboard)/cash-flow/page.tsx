@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useMemo, useState } from "react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -152,15 +153,7 @@ export default function CashFlowPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 pb-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
-          {t("cfTitle")}
-        </h1>
-
-        <p className="mt-0.5 text-sm text-[var(--muted)]">
-          {t("cfSubtitle")}
-        </p>
-      </div>
+      <PageHeader title={t("cfTitle")} sub={t("cfSubtitle")} />
 
       {/* RANGE */}
       <div className="grid grid-cols-4 gap-1.5">

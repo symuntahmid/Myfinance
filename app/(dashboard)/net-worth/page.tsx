@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
@@ -102,16 +103,8 @@ export default function NetWorthPage() {
   );
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-4 pb-32 pt-6 md:px-0">
-      <div>
-        <h1 className="text-3xl font-bold text-[var(--foreground)]">
-          {t("netWorthTitle")}
-        </h1>
-
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          {t("netWorthSubtitle")}
-        </p>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-5 pb-24">
+      <PageHeader title={t("netWorthTitle")} sub={t("netWorthSubtitle")} />
 
       <div
         className={`rounded-3xl p-6 text-white ${

@@ -1,5 +1,6 @@
 "use client";
 
+import PageHeader, { headerButton } from "@/app/components/PageHeader";
 import EmptyState from "@/app/components/EmptyState";
 import { PadmaScene } from "@/app/components/promo/scenes";
 import { useEffect, useMemo, useState } from "react";
@@ -200,19 +201,20 @@ export default function GoalsPage() {
 
   return (
     <div className="space-y-5 pb-24">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{t("goalsTitle")}</h1>
-
-        <button
-          type="button"
-          onClick={() => setAddOpen(true)}
-          aria-label={t("addGoal")}
-          title={t("addGoal")}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] active:scale-95"
-        >
-          <Plus size={22} />
-        </button>
-      </div>
+      <PageHeader
+        title={t("goalsTitle")}
+        action={
+          <button
+            type="button"
+            onClick={() => setAddOpen(true)}
+            aria-label={t("addGoal")}
+            title={t("addGoal")}
+            className={headerButton}
+          >
+            <Plus size={22} />
+          </button>
+        }
+      />
 
       {/* The goal closest to done */}
       {featured && (
