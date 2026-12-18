@@ -1,42 +1,35 @@
 "use client";
 
-import PageHeader from "@/app/components/PageHeader";
 import Link from "next/link";
-import {
-  BadgeCheck,
-  ChevronRight,
-  Moon,
-  Sunset,
-  Mountain,
-  Target,
-  Users,
-} from "lucide-react";
+import { BadgeCheck, Mountain, Moon, Sunset, Target, Users } from "lucide-react";
 
+import PageHeader from "@/app/components/PageHeader";
 import { useLanguage } from "@/app/context/LanguageContext";
 
+/* Plan ahead: one big, easy tile for each planner. */
 const TEXT = {
   en: {
     title: "Plan ahead",
     sub: "Decide where your money goes, and see where it takes you.",
     items: [
-      { href: "/vision", icon: Mountain, name: "My Vision", about: "Your big dream, your pictures, and one small step a day." },
-      { href: "/goals", icon: Target, name: "Savings goals", about: "Save for a trip, a phone, or anything you want." },
-      { href: "/occasions", icon: Moon, name: "Eid and festivals", about: "Put aside a little each month for the big days." },
-      { href: "/debt-plan", icon: BadgeCheck, name: "Debt free", about: "Pay off what you owe, in the smartest order." },
-      { href: "/somiti", icon: Users, name: "Somiti", about: "Track who paid and whose turn it is." },
-      { href: "/retire", icon: Sunset, name: "Retirement plan", about: "How much you need to live well after work." },
+      { href: "/vision", icon: Mountain, name: "My Vision", about: "Your dream, one small step a day" },
+      { href: "/goals", icon: Target, name: "Savings goals", about: "A trip, a phone, anything you want" },
+      { href: "/occasions", icon: Moon, name: "Eid and festivals", about: "Put aside for the big days" },
+      { href: "/debt-plan", icon: BadgeCheck, name: "Debt free", about: "Pay off what you owe, smartly" },
+      { href: "/somiti", icon: Users, name: "Somiti", about: "Who paid, and whose turn" },
+      { href: "/retire", icon: Sunset, name: "Retirement plan", about: "Live well after work" },
     ],
   },
   bn: {
     title: "সামনের পরিকল্পনা",
     sub: "টাকা কোথায় যাবে ঠিক করুন, আর দেখুন সামনে কী হতে পারে।",
     items: [
-      { href: "/vision", icon: Mountain, name: "আমার স্বপ্ন", about: "আপনার বড় স্বপ্ন, ছবি, আর প্রতিদিনের একটি ছোট ধাপ।" },
-      { href: "/goals", icon: Target, name: "সঞ্চয়ের লক্ষ্য", about: "ভ্রমণ, ফোন বা যা চান তার জন্য জমান।" },
-      { href: "/occasions", icon: Moon, name: "ঈদ ও উৎসব", about: "বড় দিনের জন্য প্রতি মাসে অল্প অল্প আলাদা করুন।" },
-      { href: "/debt-plan", icon: BadgeCheck, name: "দেনামুক্ত", about: "যা ধার আছে, সবচেয়ে বুদ্ধিমানের ক্রমে শোধ করুন।" },
-      { href: "/somiti", icon: Users, name: "সমিতি", about: "কে দিল আর কার পালা, হিসাব রাখুন।" },
-      { href: "/retire", icon: Sunset, name: "অবসরের পরিকল্পনা", about: "কাজ ছাড়ার পরও ভালো থাকতে কত লাগবে।" },
+      { href: "/vision", icon: Mountain, name: "আমার স্বপ্ন", about: "বড় স্বপ্ন, প্রতিদিন এক ধাপ" },
+      { href: "/goals", icon: Target, name: "সঞ্চয়ের লক্ষ্য", about: "ভ্রমণ, ফোন, যা চান" },
+      { href: "/occasions", icon: Moon, name: "ঈদ ও উৎসব", about: "বড় দিনের জন্য আলাদা করুন" },
+      { href: "/debt-plan", icon: BadgeCheck, name: "দেনামুক্ত", about: "দেনা শোধ করুন বুদ্ধি করে" },
+      { href: "/somiti", icon: Users, name: "সমিতি", about: "কে দিল, কার পালা" },
+      { href: "/retire", icon: Sunset, name: "অবসরের পরিকল্পনা", about: "কাজের পরে ভালো থাকুন" },
     ],
   },
 } as const;
@@ -44,73 +37,32 @@ const TEXT = {
 export default function AheadPage() {
   const { language } = useLanguage();
   const x = TEXT[language === "bn" ? "bn" : "en"];
-  const firstHrefs = ["/vision", "/goals", "/occasions", "/somiti", "/debt-plan"];
-  const main = x.items.filter((item) => firstHrefs.includes(item.href));
-  const later = x.items.filter((item) => !firstHrefs.includes(item.href));
 
   return (
     <div className="space-y-4 pb-24">
       <PageHeader title={x.title} sub={x.sub} />
 
-      <ul className="space-y-3">
-        {main.map((item) => {
+      <ul className="grid grid-cols-2 gap-3">
+        {x.items.map((item) => {
           const Icon = item.icon;
 
           return (
-            <li key={item.href}>
+            <li key={item.href} className="min-w-0">
               <Link
                 href={item.href}
-                className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
+                className="flex h-full min-h-[11rem] flex-col rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-[0_1px_0_rgba(11,42,63,0.04)] transition-transform active:scale-[0.98]"
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-[var(--primary)]">
-                  <Icon size={22} />
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--background)] text-[var(--primary)]">
+                  <Icon size={26} strokeWidth={1.9} aria-hidden="true" />
                 </span>
 
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold">{item.name}</span>
-                  <span className="block text-xs text-[var(--muted)]">{item.about}</span>
-                </span>
-
-                <ChevronRight size={18} className="text-[var(--muted)]" />
+                <b className="mt-4 block text-base font-bold leading-snug">{item.name}</b>
+                <span className="mt-1 block text-sm leading-snug text-[var(--muted)]">{item.about}</span>
               </Link>
             </li>
           );
         })}
       </ul>
-
-      <details className="group">
-        <summary className="cursor-pointer list-none rounded-full border border-[var(--border)] bg-[var(--card)] py-2.5 text-center text-sm font-semibold">
-          {language === "bn" ? "বড় স্বপ্ন ও লম্বা পরিকল্পনা" : "Big dreams and long-term plans"}
-        </summary>
-
-        <div className="mt-3">
-      <ul className="space-y-3">
-        {later.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
-              >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-[var(--primary)]">
-                  <Icon size={22} />
-                </span>
-
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold">{item.name}</span>
-                  <span className="block text-xs text-[var(--muted)]">{item.about}</span>
-                </span>
-
-                <ChevronRight size={18} className="text-[var(--muted)]" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-        </div>
-      </details>
     </div>
   );
 }
