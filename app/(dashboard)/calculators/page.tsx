@@ -184,7 +184,7 @@ const TEXT = {
 
 /* One colour for each group, taken from the app's own palette. */
 const LOANS = "#1F6F8B";
-const SAVINGS = "#0B7F66";
+const SAVINGS = "var(--primary)";
 const TRAVEL = "#C8962E";
 
 const TILES: { kind: Kind; icon: LucideIcon; color: string; section: "loans" | "savings" | "travel" }[] = [

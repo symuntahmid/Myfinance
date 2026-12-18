@@ -16,6 +16,7 @@ import { CONTACT_EMAIL, FEEDBACK_ENABLED } from "@/app/data/appInfo";
 import { requestNotificationPermission } from "@/app/services/browserNotification";
 
 import { countries, countryLabel } from "@/app/data/countries";
+import { ACCENTS } from "@/app/data/themes";
 import {
   useTheme,
 } from "@/app/context/ThemeContext";
@@ -27,6 +28,7 @@ import { Globe2,
   Moon,
   MessageSquare,
   ShieldCheck,
+  Check,
   FileText,
   Download,
   Upload,
@@ -215,6 +217,8 @@ const { t, language: languageCode } = useLanguage();
   const {
   theme,
   toggleTheme,
+  accent,
+  setAccent,
 } = useTheme();
 
   const [passcodeStep, setPasscodeStep] =
@@ -469,6 +473,47 @@ const [passcodeConfirm, setPasscodeConfirm] =
             </span>
           }
         />
+      </SettingGroup>
+
+      {/* COLOR THEME */}
+
+      <SettingGroup title={languageCode === "bn" ? "রঙের থিম" : "Color theme"}>
+        <div className="px-4 py-4">
+          <p className="mb-3 text-xs text-[var(--muted)]">
+            {languageCode === "bn" ? "আপনার অ্যাপের রং বেছে নিন।" : "Pick the color of your app."}
+          </p>
+
+          <ul className="grid grid-cols-5 gap-2">
+            {ACCENTS.map((item) => {
+              const picked = accent === item.id;
+
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-pressed={picked}
+                    onClick={() => setAccent(item.id)}
+                    className="flex w-full flex-col items-center gap-1.5 active:scale-95"
+                  >
+                    <span
+                      className="relative flex h-12 w-12 items-center justify-center rounded-full"
+                      style={{
+                        background: `linear-gradient(135deg, ${item.swatch[0]} 55%, ${item.swatch[1]} 55%)`,
+                        boxShadow: picked ? `0 0 0 3px var(--card), 0 0 0 5px ${item.swatch[0]}` : "inset 0 0 0 1px rgba(0,0,0,.08)",
+                      }}
+                    >
+                      {picked && <Check size={20} strokeWidth={3} className="text-white" aria-hidden="true" />}
+                    </span>
+
+                    <span className={`text-[11px] ${picked ? "font-bold" : "font-medium text-[var(--muted)]"}`}>
+                      {languageCode === "bn" ? item.bn : item.en}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </SettingGroup>
 
       {/* SECURITY AND BACKUP */}

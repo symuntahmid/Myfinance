@@ -7,6 +7,8 @@ import {
   useState,
 } from "react";
 
+import { ACCENT_KEY, isAccent, type Accent } from "@/app/data/themes";
+
 
 type Theme = "light" | "dark";
 
@@ -18,6 +20,10 @@ type ThemeContextType = {
   toggleTheme: () => void;
 
   setTheme: (theme: Theme) => void;
+
+  accent: Accent;
+
+  setAccent: (accent: Accent) => void;
 
 };
 
@@ -32,6 +38,30 @@ const ThemeContext =
 
 const STORAGE_KEY =
   "myfinance-theme";
+
+
+
+
+
+function applyAccent(value: Accent) {
+
+  const root =
+    document.documentElement;
+
+  if(value === "forest"){
+
+    root.removeAttribute("data-accent");
+
+  } else {
+
+    root.setAttribute(
+      "data-accent",
+      value
+    );
+
+  }
+
+}
 
 
 
@@ -76,6 +106,10 @@ export function ThemeProvider({
     useState<Theme>("light");
 
 
+  const [accent,setAccentState] =
+    useState<Accent>("forest");
+
+
   const [mounted,setMounted] =
     useState(false);
 
@@ -110,6 +144,25 @@ export function ThemeProvider({
 
     applyTheme(
       currentTheme
+    );
+
+
+    const savedAccent =
+      localStorage.getItem(
+        ACCENT_KEY
+      );
+
+    const currentAccent: Accent =
+      isAccent(savedAccent)
+      ? savedAccent
+      : "forest";
+
+    setAccentState(
+      currentAccent
+    );
+
+    applyAccent(
+      currentAccent
     );
 
 
@@ -149,6 +202,42 @@ export function ThemeProvider({
       value
     );
 
+
+  };
+
+
+
+
+
+
+
+  /* ===============================
+     COLOUR THEME
+  =============================== */
+
+
+  const setAccent = (
+    value: Accent
+  ) => {
+
+    setAccentState(
+      value
+    );
+
+    try {
+
+      localStorage.setItem(
+        ACCENT_KEY,
+        value
+      );
+
+    } catch {
+      /* the colour still changes for now */
+    }
+
+    applyAccent(
+      value
+    );
 
   };
 
@@ -202,6 +291,8 @@ export function ThemeProvider({
         theme,
         toggleTheme,
         setTheme,
+        accent,
+        setAccent,
       }}
 
     >

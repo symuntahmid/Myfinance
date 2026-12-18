@@ -493,4 +493,130 @@ h3 {
 /* In dark mode the green is bright, and white text on it is hard to read (about 2:1).
    Anything with the green fill and white text gets dark text instead. */
 .dark .bg-\[var\(--primary\)\].text-white,
-.dark .bg-\[var\(--primary\)\] .text-white { color: #04231C; }
+.dark .bg-\[var\(--primary\)\] .text-white { color: #06141C; }
+
+
+/* ==========================================
+   COLOUR THEMES
+
+   The green above is the default ("forest").
+   Each theme below swaps the main colours; light and dark
+   each have their own set. The data-accent attribute is
+   set on <html> by ThemeContext.
+========================================== */
+
+html[data-accent="ocean"] {
+  --background: #ECF2FB;
+  --foreground: #0C1F3A;
+  --primary: #1D63C9;
+  --primary-dark: #164C9E;
+  --border: #D5E1F2;
+  --muted: #5A6B80;
+  --aura-1: #BBD3F2;
+  --aura-2: #C5E3F5;
+  --forest: #0A1F44;
+  --on-forest: #EAF2FF;
+  --forest-grad: linear-gradient(135deg, #0A1F44 0%, #0B3B7A 55%, #1D74D6 100%);
+  --ai-blue: #1D63C9;
+}
+html[data-accent="ocean"].dark {
+  --background: #060F1D;
+  --foreground: #E6EEF8;
+  --primary: #5AA2FF;
+  --primary-dark: #3F86E0;
+  --card: #0C1A2D;
+  --border: #172B45;
+  --muted: #8FA3BD;
+  --aura-1: #12305A;
+  --aura-2: #0F3550;
+  --forest: #0A1B33;
+  --forest-grad: linear-gradient(135deg, #0A1630 0%, #0B3566 55%, #1E63B8 100%);
+  --ai-blue: #5AA2FF;
+}
+
+html[data-accent="royal"] {
+  --background: #F1EDFA;
+  --foreground: #1D1536;
+  --primary: #6D3FC2;
+  --primary-dark: #54309B;
+  --border: #E0D7F2;
+  --muted: #675C80;
+  --aura-1: #D6C8F2;
+  --aura-2: #E8C8F0;
+  --forest: #24104A;
+  --on-forest: #F3EDFF;
+  --forest-grad: linear-gradient(135deg, #1E0F45 0%, #4A2A99 55%, #7E4FD6 100%);
+  --ai-blue: #6D3FC2;
+}
+html[data-accent="royal"].dark {
+  --background: #0E0818;
+  --foreground: #EEE8FA;
+  --primary: #A98BF5;
+  --primary-dark: #8B6AE0;
+  --card: #17102A;
+  --border: #2A1F47;
+  --muted: #A599C0;
+  --aura-1: #2D1B58;
+  --aura-2: #3A1B4F;
+  --forest: #1A0E36;
+  --forest-grad: linear-gradient(135deg, #150B30 0%, #3A1F7A 55%, #6B3FC4 100%);
+  --ai-blue: #A98BF5;
+}
+
+html[data-accent="sunset"] {
+  --background: #FBF1EA;
+  --foreground: #2B170D;
+  --primary: #C2410C;
+  --primary-dark: #9A3412;
+  --border: #F0DDD0;
+  --muted: #7A6254;
+  --aura-1: #F7D4BC;
+  --aura-2: #F9E3B8;
+  --forest: #3B1405;
+  --on-forest: #FFF1E6;
+  --forest-grad: linear-gradient(135deg, #2E1004 0%, #7C2D12 55%, #D9591A 100%);
+  --ai-blue: #C2410C;
+}
+html[data-accent="sunset"].dark {
+  --background: #140A05;
+  --foreground: #F6EBE2;
+  --primary: #FB923C;
+  --primary-dark: #EA7A1F;
+  --card: #1F130B;
+  --border: #3A2416;
+  --muted: #BFA593;
+  --aura-1: #4A230F;
+  --aura-2: #4A3A12;
+  --forest: #2B1006;
+  --forest-grad: linear-gradient(135deg, #240D05 0%, #6A260E 55%, #C2500F 100%);
+  --ai-blue: #FB923C;
+}
+
+html[data-accent="rose"] {
+  --background: #FBEEF3;
+  --foreground: #2B1020;
+  --primary: #C2185B;
+  --primary-dark: #9C1049;
+  --border: #F0D8E2;
+  --muted: #7A5C6B;
+  --aura-1: #F6C6DA;
+  --aura-2: #F3D3EE;
+  --forest: #3D0A24;
+  --on-forest: #FFEAF3;
+  --forest-grad: linear-gradient(135deg, #35081F 0%, #8A1650 55%, #D6397C 100%);
+  --ai-blue: #C2185B;
+}
+html[data-accent="rose"].dark {
+  --background: #14060E;
+  --foreground: #F8E8F0;
+  --primary: #F472B6;
+  --primary-dark: #E0509C;
+  --card: #1F0F18;
+  --border: #3A1A2A;
+  --muted: #C0A0B2;
+  --aura-1: #4A1530;
+  --aura-2: #3F1A4A;
+  --forest: #2A0A1B;
+  --forest-grad: linear-gradient(135deg, #230818 0%, #6A1240 55%, #B8286E 100%);
+  --ai-blue: #F472B6;
+}
