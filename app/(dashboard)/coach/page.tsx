@@ -103,10 +103,10 @@ export default function CoachPage() {
       <PageHeader title={x.title} sub={x.sub} />
 
       <div className="flex items-end gap-3 pt-2">
-        <CoachCharacter mood={mood} size={104} className="shrink-0" />
+        <CoachCharacter mood={mood} size={150} className="shrink-0" />
         <p
           role="status"
-          className="relative mb-6 min-w-0 flex-1 rounded-2xl rounded-bl-sm border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm font-semibold"
+          className="relative mb-12 min-w-0 flex-1 rounded-2xl rounded-bl-sm border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm font-semibold"
         >
           {x.hi[mood]}
         </p>

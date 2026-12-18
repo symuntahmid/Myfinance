@@ -1,90 +1,144 @@
 "use client";
 
-/* Coin Coach: a small original character (a friendly gold coin) that
-   waves, blinks and bobs. The mood changes what it does:
-   happy = wave, alert = shake and look worried, cheer = jump.
-   All motion is CSS and stops for people who prefer reduced motion. */
+/* Money Coach: a friendly line-drawn advisor (glasses, bow tie, tablet)
+   with a coin, a chart and a calculator floating around. One accent colour
+   follows the app theme. Moods: happy = wave, alert = shake and worry,
+   cheer = jump and sparkle. Motion is CSS and stops for reduced motion.
+   `face` shows only the head, for small buttons. */
 
 export type CoachMood = "happy" | "alert" | "cheer";
+
+const INK = "var(--foreground)";
+const PAPER = "var(--card)";
+const ACCENT = "var(--primary)";
+
+function Sleeve({ d }: { d: string }) {
+  return (
+    <>
+      <path d={d} stroke={INK} strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d={d} stroke={PAPER} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  );
+}
 
 export default function CoachCharacter({
   mood = "happy",
   size = 96,
+  face = false,
   className = "",
 }: {
   mood?: CoachMood;
   size?: number;
+  face?: boolean;
   className?: string;
 }) {
+  const box = face ? [70, 38, 100, 112] : [0, 0, 240, 262];
+
   return (
     <svg
-      viewBox="0 0 120 130"
+      viewBox={box.join(" ")}
       width={size}
-      height={(size * 130) / 120}
+      height={(size * box[3]) / box[2]}
       aria-hidden="true"
       className={`coach-char coach-${mood} ${className}`}
+      fill="none"
+      stroke={INK}
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <defs>
-        <radialGradient id="coachCoin" cx="35%" cy="28%" r="80%">
-          <stop offset="0%" stopColor="#FFE9A3" />
-          <stop offset="55%" stopColor="#F5B73B" />
-          <stop offset="100%" stopColor="#D98E12" />
-        </radialGradient>
-      </defs>
+      {!face && (
+        <>
+          {/* floating money things */}
+          <g className="coach-float" style={{ animationDelay: "0s" }}>
+            <circle cx="42" cy="70" r="20" fill={PAPER} />
+            <circle cx="42" cy="70" r="15" strokeDasharray="2 3" />
+            <text x="42" y="77" textAnchor="middle" fontSize="20" fontWeight="700" fill={INK} stroke="none">৳</text>
+          </g>
+          <g className="coach-float" style={{ animationDelay: "-1.2s" }}>
+            <rect x="148" y="14" width="56" height="42" rx="3" fill={PAPER} />
+            <rect x="158" y="36" width="7" height="12" fill={ACCENT} stroke="none" />
+            <rect x="170" y="30" width="7" height="18" fill={ACCENT} stroke="none" />
+            <rect x="182" y="24" width="7" height="24" fill={ACCENT} stroke="none" />
+            <path d="M156 32 L170 22 L178 26 L194 18" stroke={INK} />
+          </g>
+          <g className="coach-float" style={{ animationDelay: "-2.2s" }}>
+            <g transform="translate(-186 74) rotate(-10 208 90)">
+              <rect x="190" y="68" width="36" height="46" rx="4" fill={PAPER} />
+              <rect x="195" y="73" width="26" height="9" rx="1.5" />
+              <path d="M197 92h4M208 92h4M219 92h0M197 102h4M208 102h4M219 102h0" strokeWidth="3.2" />
+            </g>
+          </g>
+          <path className="coach-spark" d="M92 30v8M88 34h8M24 118v7M20.5 121.5h7M228 150v7M224.5 153.5h7" strokeWidth="1.8" />
 
-      <ellipse className="coach-shadow" cx="60" cy="123" rx="28" ry="5" fill="#000" opacity="0.18" />
+          <ellipse className="coach-shadow" cx="120" cy="258" rx="52" ry="4" fill={INK} opacity="0.12" stroke="none" />
+        </>
+      )}
 
       <g className="coach-body">
-        {/* waving arm (behind the coin edge) */}
-        <g className="coach-arm">
-          <path d="M96 66 Q112 58 110 40" stroke="#D98E12" strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="110" cy="37" r="7" fill="#FFD36B" stroke="#D98E12" strokeWidth="2" />
+        {!face && (
+          <>
+            {/* torso */}
+            <path d="M58 256 Q58 178 106 152 L120 168 L134 152 Q182 178 182 256" fill={PAPER} />
+            <path d="M120 168 V256" strokeDasharray="5 6" strokeWidth="1.6" />
+            {/* collar and bow tie */}
+            <path d="M106 150 L120 168 L110 172 L98 158Z M134 150 L120 168 L130 172 L142 158Z" fill={PAPER} />
+            <path d="M120 168 L106 160 L106 178Z M120 168 L134 160 L134 178Z" fill={ACCENT} />
+            <circle cx="120" cy="168" r="3.4" fill={ACCENT} />
+
+            {/* left arm holds a tablet */}
+            <Sleeve d="M70 188 Q64 214 94 222" />
+            <g transform="rotate(-8 112 222)">
+              <rect x="88" y="198" width="54" height="42" rx="5" fill={PAPER} />
+              <rect x="94" y="204" width="42" height="6" rx="2" fill={ACCENT} stroke="none" />
+              <path d="M95 218h30M95 226h22" strokeWidth="2" />
+            </g>
+            <circle cx="96" cy="226" r="6.5" fill={PAPER} />
+
+            {/* right arm waves */}
+            <g className="coach-arm">
+              <Sleeve d="M172 190 Q196 176 198 140" />
+              <circle cx="198" cy="132" r="9" fill={PAPER} />
+              <path d="M193 126 V117 M198 124 V114 M203 126 V117" strokeWidth="2.2" />
+            </g>
+
+            {/* neck */}
+            <path d="M108 138 V152 M132 138 V152" />
+          </>
+        )}
+
+        {/* head */}
+        <ellipse cx="82" cy="100" rx="5" ry="7" fill={PAPER} />
+        <ellipse cx="158" cy="100" rx="5" ry="7" fill={PAPER} />
+        <ellipse cx="120" cy="98" rx="38" ry="42" fill={PAPER} />
+
+        {/* hair: short, side parted */}
+        <path d="M82 92 Q76 50 118 48 Q162 46 158 92 Q150 70 130 66 Q100 64 82 92Z" fill={INK} />
+        <path d="M118 49 Q126 58 142 62" stroke={PAPER} strokeWidth="1.6" />
+
+        {/* eyes + glasses */}
+        <g className="coach-eyes" stroke="none" fill={INK}>
+          <ellipse cx="106" cy="100" rx="3.2" ry="4.2" />
+          <ellipse cx="134" cy="100" rx="3.2" ry="4.2" />
         </g>
-        <path d="M24 70 Q10 74 12 90" stroke="#D98E12" strokeWidth="7" strokeLinecap="round" fill="none" />
-        <circle cx="12" cy="92" r="7" fill="#FFD36B" stroke="#D98E12" strokeWidth="2" />
+        <circle cx="106" cy="100" r="11" strokeWidth="2.2" />
+        <circle cx="134" cy="100" r="11" strokeWidth="2.2" />
+        <path d="M117 99 Q120 96 123 99 M95 98 L84 96 M145 98 L156 96" strokeWidth="2" />
 
-        {/* feet */}
-        <ellipse cx="46" cy="116" rx="9" ry="5" fill="#D98E12" />
-        <ellipse cx="74" cy="116" rx="9" ry="5" fill="#D98E12" />
-
-        {/* coin */}
-        <circle cx="60" cy="66" r="42" fill="url(#coachCoin)" stroke="#C47F0C" strokeWidth="3" />
-        <circle cx="60" cy="66" r="34" fill="none" stroke="#C47F0C" strokeWidth="1.5" strokeDasharray="3 4" opacity="0.6" />
-
-        {/* sprout */}
-        <path d="M60 24 Q60 14 60 10" stroke="#1F8A5B" strokeWidth="3" strokeLinecap="round" fill="none" />
-        <path className="coach-leaf" d="M60 12 Q74 4 80 14 Q68 20 60 12Z" fill="#2FB373" />
-        <path className="coach-leaf" d="M60 14 Q47 8 41 17 Q52 22 60 14Z" fill="#1F8A5B" />
-
-        {/* face */}
-        <g className="coach-eyes">
-          <ellipse cx="46" cy="62" rx="5" ry="6.5" fill="#3A2504" />
-          <ellipse cx="74" cy="62" rx="5" ry="6.5" fill="#3A2504" />
-          <circle cx="47.5" cy="60" r="1.7" fill="#fff" />
-          <circle cx="75.5" cy="60" r="1.7" fill="#fff" />
-        </g>
-        <circle cx="36" cy="75" r="5" fill="#F48C6B" opacity="0.45" />
-        <circle cx="84" cy="75" r="5" fill="#F48C6B" opacity="0.45" />
+        <circle cx="94" cy="118" r="5" fill="#F48C8C" opacity="0.5" stroke="none" />
+        <circle cx="146" cy="118" r="5" fill="#F48C8C" opacity="0.5" stroke="none" />
+        <path d="M122 106 Q118 112 122 114" strokeWidth="1.8" />
 
         {mood === "alert" ? (
           <>
-            <path d="M39 50 L52 54 M81 50 L68 54" stroke="#3A2504" strokeWidth="3" strokeLinecap="round" />
-            <ellipse cx="60" cy="80" rx="5" ry="6" fill="#3A2504" />
+            <path d="M96 84 L112 88 M144 84 L128 88" strokeWidth="2.6" />
+            <ellipse cx="120" cy="127" rx="5" ry="6" fill={INK} />
+            <path className="coach-sweat" d="M160 80 Q166 90 160 94 Q154 90 160 80Z" fill="#7CC4F2" stroke="none" />
           </>
         ) : mood === "cheer" ? (
-          <path d="M44 74 Q60 96 76 74 Z" fill="#3A2504" stroke="#3A2504" strokeWidth="2" strokeLinejoin="round" />
+          <path d="M104 122 Q120 142 136 122Z" fill={INK} />
         ) : (
-          <path d="M47 76 Q60 88 73 76" stroke="#3A2504" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-        )}
-
-        {mood === "cheer" && (
-          <g className="coach-sparks" fill="#FFD36B">
-            <path d="M12 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" />
-            <path d="M104 16 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" />
-          </g>
-        )}
-        {mood === "alert" && (
-          <path className="coach-sweat" d="M92 42 Q98 52 92 56 Q86 52 92 42Z" fill="#7CC4F2" />
+          <path d="M107 124 Q120 135 133 124" strokeWidth="2.8" />
         )}
       </g>
     </svg>

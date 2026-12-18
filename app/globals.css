@@ -645,6 +645,10 @@ html[data-accent="rose"].dark {
 @keyframes coach-drip { 0% { transform: translateY(-3px); opacity: 0 } 30% { opacity: 1 } 100% { transform: translateY(10px); opacity: 0 } }
 @keyframes coach-attn { 0%,78%,100% { transform: rotate(0) } 82% { transform: rotate(-14deg) } 88% { transform: rotate(12deg) } 94% { transform: rotate(-8deg) } }
 .coach-attn { animation: coach-attn 4s ease-in-out infinite; }
+@keyframes coach-floaty { 0%,100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-6px) rotate(3deg) } }
+.coach-char .coach-float { transform-box: fill-box; transform-origin: center; animation: coach-floaty 3.4s ease-in-out infinite; }
+.coach-char.coach-cheer .coach-float { animation-duration: 1.2s; }
+.coach-char .coach-spark { animation: coach-twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) {
   .coach-char *, .coach-attn { animation: none !important; }
 }

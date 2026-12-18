@@ -61,7 +61,7 @@ export default function HeaderActions({ onDark = false, coachOnly = false }: { o
         className={button}
       >
         <span className={coachDot ? "coach-attn flex" : "flex"}>
-          <CoachCharacter mood={coachDot ? "alert" : "happy"} size={22} />
+          <CoachCharacter mood={coachDot ? "alert" : "happy"} size={26} face />
         </span>
 
         {coachDot && (
