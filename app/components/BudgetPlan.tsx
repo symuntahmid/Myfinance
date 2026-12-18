@@ -141,7 +141,7 @@ function monthTitle(month: string, language: "en" | "bn"): string {
   const [year, m] = month.split("-").map(Number);
 
   return new Date(year, m - 1, 1).toLocaleDateString(
-    "en-US",
+    language === "bn" ? "bn-BD-u-nu-latn" : "en-US",
     { month: "long", year: "numeric" }
   );
 }
@@ -380,7 +380,7 @@ export default function BudgetPlan() {
   const monthRange = (() => {
     const [yy, mm] = month.split("-").map(Number);
     const last = new Date(yy, mm, 0).getDate();
-    const short = new Date(yy, mm - 1, 1).toLocaleDateString("en-US", { month: "short" });
+    const short = new Date(yy, mm - 1, 1).toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : "en-US", { month: "short" });
 
     return `1 – ${last} ${short} ${yy}`;
   })();

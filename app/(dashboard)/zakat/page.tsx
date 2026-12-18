@@ -293,7 +293,7 @@ function Badge({
         {emoji}
       </span>
       <span
-        className="-mt-2 rounded-full bg-[var(--card)] px-2.5 py-0.5 text-[9px] font-bold tracking-wider shadow"
+        className="-mt-2 rounded-full bg-[var(--card)] px-2.5 py-0.5 text-[9px] font-bold shadow"
         style={{ color: ACCENT, outline: `1px solid color-mix(in srgb, ${ACCENT} 45%, transparent)` }}
       >
         {label}
@@ -443,7 +443,7 @@ function Hero({
       </div>
 
       {/* words */}
-      <p className="text-xs font-medium tracking-[0.18em]" style={{ color: ACCENT }}>
+      <p className={`text-xs font-medium ${bn ? "" : "tracking-[0.18em]"}`} style={{ color: ACCENT }}>
         {bn ? x.eyebrow : x.eyebrow.toUpperCase()}
       </p>
 

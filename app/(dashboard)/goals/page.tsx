@@ -399,7 +399,7 @@ export default function GoalsPage() {
                       <p>
                         {gx.finish.replace(
                           "{d}",
-                          plan.finish.toLocaleDateString("en-US", { month: "short", year: "numeric" })
+                          plan.finish.toLocaleDateString(language === "bn" ? "bn-BD-u-nu-latn" : "en-US", { month: "short", year: "numeric" })
                         )}
                         {plan.status === "risk" ? ` · ${gx.riskHint}` : ""}
                       </p>

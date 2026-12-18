@@ -489,3 +489,8 @@ h3 {
 
 /* ---------- Colour grade: deep navy to teal to green on every dark hero surface ---------- */
 .bg-\[var\(--forest\)\] { background-image: var(--forest-grad); }
+
+/* In dark mode the green is bright, and white text on it is hard to read (about 2:1).
+   Anything with the green fill and white text gets dark text instead. */
+.dark .bg-\[var\(--primary\)\].text-white,
+.dark .bg-\[var\(--primary\)\] .text-white { color: #04231C; }

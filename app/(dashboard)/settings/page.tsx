@@ -15,7 +15,7 @@ import { hashPasscode, markUnlocked } from "@/app/data/passcode";
 import { CONTACT_EMAIL, FEEDBACK_ENABLED } from "@/app/data/appInfo";
 import { requestNotificationPermission } from "@/app/services/browserNotification";
 
-import { countries } from "@/app/data/countries";
+import { countries, countryLabel } from "@/app/data/countries";
 import {
   useTheme,
 } from "@/app/context/ThemeContext";
@@ -414,7 +414,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
         <SettingRow
           icon={<Globe2 size={18} />}
           title={t("country")}
-          value={settings.country}
+          value={countryLabel(settings.country, languageCode === "bn" ? "bn" : "en")}
           href="/settings/country"
         />
 
@@ -553,7 +553,7 @@ const [passcodeConfirm, setPasscodeConfirm] =
       </SettingGroup>
 
       <p className="pt-2 text-center text-[11px] text-[var(--muted)]">
-        ShorolMoney · Your Personal CFO
+        {languageCode === "bn" ? "সরলমানি · আপনার ব্যক্তিগত সিএফও" : "ShorolMoney · Your Personal CFO"}
       </p>
 
       {/* ======================================

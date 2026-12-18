@@ -145,3 +145,18 @@ export const countries: Country[] = [
   { code: "ZM", name: "Zambia", flag: "🇿🇲" },
   { code: "ZW", name: "Zimbabwe", flag: "🇿🇼" },
 ];
+
+/* A country name in the person's language (the list itself stays in English). */
+export function countryLabel(name: string, lang: "en" | "bn"): string {
+  if (lang !== "bn") return name;
+
+  const found = countries.find((item) => item.name === name);
+
+  if (!found) return name;
+
+  try {
+    return new Intl.DisplayNames(["bn"], { type: "region" }).of(found.code) || name;
+  } catch {
+    return name;
+  }
+}

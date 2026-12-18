@@ -6,15 +6,19 @@ export default function PageHeader({
   title,
   sub,
   action,
+  onTitleClick,
 }: {
   title: string;
   sub?: string;
   action?: ReactNode;
+  onTitleClick?: () => void;
 }) {
   return (
     <header className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-xl font-bold tracking-tight text-[var(--foreground)]">{title}</h1>
+        <h1 onClick={onTitleClick} className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+          {title}
+        </h1>
         {sub && <p className="mt-0.5 text-sm text-[var(--muted)]">{sub}</p>}
       </div>
 

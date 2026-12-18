@@ -131,7 +131,7 @@ export function BalanceChart({
 
     return {
       top: String(d.getDate()),
-      bottom: d.toLocaleDateString("en-US", range === "1w" ? { weekday: "short" } : { month: "short" }),
+      bottom: d.toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : "en-US", range === "1w" ? { weekday: "short" } : { month: "short" }),
     };
   };
 

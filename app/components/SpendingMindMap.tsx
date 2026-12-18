@@ -213,7 +213,7 @@ export default function SpendingMindMap() {
   const diff = active.amount - active.last;
 
   const when = (tx: Transaction) =>
-    new Date(`${dayOf(tx.date)}T12:00:00`).toLocaleDateString(loc, { day: "numeric", month: "short" });
+    new Date(`${dayOf(tx.date)}T12:00:00`).toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : loc, { day: "numeric", month: "short" });
 
   return (
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5">

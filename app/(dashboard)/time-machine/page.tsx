@@ -176,7 +176,7 @@ export default function TimeMachinePage() {
       : 4 + Math.sqrt(Math.min(months, horizon) / horizon) * 91;
 
   const dateText = (months: number) =>
-    addMonths(months).toLocaleDateString("en-US", {
+    addMonths(months).toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : "en-US", {
       month: "short",
       year: "numeric",
     });

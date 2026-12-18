@@ -14,6 +14,21 @@ const SYSTEM: Record<string, { en: string; bn: string }> = {
   Travel: { en: "Travel", bn: "ভ্রমণ" },
   Subscriptions: { en: "Subscriptions", bn: "সাবস্ক্রিপশন" },
   Zakat: { en: "Zakat", bn: "যাকাত" },
+  Freelancing: { en: "Freelancing", bn: "ফ্রিল্যান্সিং" },
+  "Pocket Money": { en: "Pocket money", bn: "হাতখরচ" },
+  Bonus: { en: "Bonus", bn: "বোনাস" },
+  Interest: { en: "Interest", bn: "সুদ" },
+  Refund: { en: "Refund", bn: "ফেরত" },
+  "Rental Income": { en: "Rental income", bn: "ভাড়া থেকে আয়" },
+  Dividend: { en: "Dividend", bn: "লভ্যাংশ" },
+  Bank: { en: "Bank", bn: "ব্যাংক" },
+  Stocks: { en: "Stocks", bn: "শেয়ার" },
+  Bonds: { en: "Bonds", bn: "বন্ড" },
+  Crypto: { en: "Crypto", bn: "ক্রিপ্টো" },
+  ETF: { en: "ETF", bn: "ইটিএফ" },
+  Gold: { en: "Gold", bn: "সোনা" },
+  "Mutual Fund": { en: "Mutual fund", bn: "মিউচুয়াল ফান্ড" },
+  "Real Estate": { en: "Real estate", bn: "জমি ও বাড়ি" },
 };
 
 /* A readable name for a stored category, in the person's language. */

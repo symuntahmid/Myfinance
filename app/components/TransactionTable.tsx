@@ -6,7 +6,8 @@ import { ChevronLeft, ChevronRight, Pencil, Search, Trash2 } from "lucide-react"
 import EditTransactionModal from "./EditTransactionModal";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
-import { quickExpenseCategories } from "@/app/data/quickAdd";
+import { quickExpenseCategories, quickSources } from "@/app/data/quickAdd";
+import { categoryLabel } from "@/app/data/categoryLabel";
 import {
   deleteTransaction,
   getTransactions,
@@ -92,14 +93,21 @@ export default function TransactionTable() {
       : {
           emoji:
             item.type === "Income" ? "💰" : item.type === "Investment" ? "📈" : "💸",
-          text: strip(raw),
+          text: categoryLabel(raw, language === "bn" ? "bn" : "en"),
         };
+  };
+
+  // Account names in the person's language (Cash, bKash / Nagad, Bank).
+  const sourceName = (source: string) => {
+    const found = quickSources.find((item) => item.value === source);
+
+    return found ? found[language === "bn" ? "bn" : "en"] : strip(source);
   };
 
   const subOf = (item: Transaction) =>
     item.type === "Transfer"
-      ? `${strip(item.source)} → ${strip(item.destination ?? "")}`
-      : [strip(item.source), item.note].filter(Boolean).join(" · ");
+      ? `${sourceName(item.source)} → ${sourceName(item.destination ?? "")}`
+      : [sourceName(item.source), item.note].filter(Boolean).join(" · ");
 
   // Everything in the chosen month (or all time), newest first.
   const inMonth = useMemo(
