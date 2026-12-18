@@ -9,6 +9,7 @@ import QuickAddSheet from "@/app/components/QuickAddSheet";
 
 
 import BudgetRings from "@/app/components/BudgetRings";
+import ServicesGrid from "@/app/components/ServicesGrid";
 
 import BackupNudge from "@/app/components/BackupNudge";
 import InstallPrompt from "@/app/components/InstallPrompt";
@@ -32,6 +33,8 @@ export default function Dashboard() {
         <HomeHero />
 
         <BudgetRings />
+
+        <ServicesGrid />
 
         <RecentTransactions />
 
