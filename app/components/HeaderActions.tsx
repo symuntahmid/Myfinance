@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, Sparkles, Wallet } from "lucide-react";
+import { ArrowLeftRight, Wallet } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
+import CoachCharacter from "@/app/components/CoachCharacter";
 import { buildCoach } from "@/app/data/coach";
 
 /* Three quiet shortcuts in the top bar: Coach, Cash flow, Accounts.
@@ -59,7 +60,9 @@ export default function HeaderActions({ onDark = false, coachOnly = false }: { o
         title={x.coach}
         className={button}
       >
-        <Sparkles size={18} aria-hidden="true" />
+        <span className={coachDot ? "coach-attn flex" : "flex"}>
+          <CoachCharacter mood={coachDot ? "alert" : "happy"} size={22} />
+        </span>
 
         {coachDot && (
           <span

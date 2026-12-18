@@ -1,6 +1,7 @@
 "use client";
 
 import PageHeader from "@/app/components/PageHeader";
+import CoachCharacter, { type CoachMood } from "@/app/components/CoachCharacter";
 import ReportTabs from "@/app/components/ReportTabs";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -25,6 +26,7 @@ const TEXT = {
     more: "See {n} more",
     less: "Show fewer",
     note: "A simple guide from your own numbers, not financial advice.",
+    hi: { happy: "Hi! Here is your day.", alert: "Hey, one thing needs you.", cheer: "Great job! Keep it up." },
   },
   bn: {
     title: "মানি কোচ",
@@ -40,6 +42,7 @@ const TEXT = {
     more: "আরও {n}টি দেখুন",
     less: "কম দেখান",
     note: "আপনার নিজের হিসাব থেকে সহজ দিকনির্দেশ, আর্থিক পরামর্শ নয়।",
+    hi: { happy: "হ্যালো! এই যে আপনার আজকের হিসাব।", alert: "একটু খেয়াল করুন, একটা বিষয় জরুরি।", cheer: "দারুণ! এভাবেই চালিয়ে যান।" },
   },
 } as const;
 
@@ -77,6 +80,9 @@ export default function CoachPage() {
 
   if (!state) return null;
 
+  const first = state.tips[0]?.tone;
+  const mood: CoachMood = first === "warn" ? "alert" : first === "win" ? "cheer" : "happy";
+
   const answer = asked ? state.afford(Number(amount)) : null;
 
   const verdictStyle = {
@@ -95,6 +101,16 @@ export default function CoachPage() {
     <div className="space-y-4 pb-24">
       <ReportTabs />
       <PageHeader title={x.title} sub={x.sub} />
+
+      <div className="flex items-end gap-3 pt-2">
+        <CoachCharacter mood={mood} size={104} className="shrink-0" />
+        <p
+          role="status"
+          className="relative mb-6 min-w-0 flex-1 rounded-2xl rounded-bl-sm border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm font-semibold"
+        >
+          {x.hi[mood]}
+        </p>
+      </div>
 
       <div className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
         <p className="text-sm opacity-80">{x.safe}</p>
