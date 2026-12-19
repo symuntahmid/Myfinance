@@ -652,3 +652,16 @@ html[data-accent="rose"].dark {
 @media (prefers-reduced-motion: reduce) {
   .coach-char *, .coach-attn { animation: none !important; }
 }
+
+/* ===== GOAL CLIMBER ===== */
+.goal-climber { overflow: visible; }
+.goal-climber .goal-person { transition: transform 1s cubic-bezier(.3,1.35,.5,1); }
+.goal-climber .goal-flag { transform-box: fill-box; transform-origin: 0% 50%; animation: goal-wave 1.8s ease-in-out infinite; }
+.goal-climber.goal-done .goal-hop { animation: coach-jump 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.goal-climber .coach-float { transform-box: fill-box; transform-origin: center; animation: coach-floaty 3.4s ease-in-out infinite; }
+.goal-climber .coach-spark { transform-box: fill-box; transform-origin: center; animation: coach-twinkle 1.6s ease-in-out infinite; }
+.goal-climber .coach-eyes { transform-box: fill-box; transform-origin: center; animation: coach-blink 4.2s infinite; }
+@keyframes goal-wave { 0%,100% { transform: skewY(0) scaleX(1) } 50% { transform: skewY(-6deg) scaleX(.9) } }
+@media (prefers-reduced-motion: reduce) {
+  .goal-climber *, .goal-climber { animation: none !important; transition: none !important; }
+}

@@ -2,8 +2,8 @@
 
 import PageHeader, { headerButton } from "@/app/components/PageHeader";
 import EmptyState from "@/app/components/EmptyState";
-import { PadmaScene } from "@/app/components/promo/scenes";
-import { useEffect, useMemo, useState } from "react";
+import GoalClimber from "@/app/components/GoalClimber";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 
@@ -92,9 +92,23 @@ export default function GoalsPage() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const [, bump] = useState(0);
+  const [celebrate, setCelebrate] = useState<Goal | null>(null);
+  const doneIds = useRef<Set<string> | null>(null);
 
   useEffect(() => {
-    const refresh = () => setGoals(getGoals());
+    const refresh = () => {
+      const next = getGoals();
+      const doneNow = new Set(next.filter((g) => g.targetAmount > 0 && g.savedAmount >= g.targetAmount).map((g) => g.id));
+
+      // After the first load, a goal that just reached its target gets a small celebration.
+      if (doneIds.current) {
+        const fresh = next.find((g) => doneNow.has(g.id) && !doneIds.current?.has(g.id));
+        if (fresh) setCelebrate(fresh);
+      }
+
+      doneIds.current = doneNow;
+      setGoals(next);
+    };
     const money = () => bump((v) => v + 1);
 
     refresh();
@@ -216,9 +230,43 @@ export default function GoalsPage() {
         }
       />
 
+      {celebrate && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-6"
+          onClick={() => setCelebrate(null)}
+        >
+          <div className="w-full max-w-sm rounded-3xl bg-[var(--card)] p-5 text-center" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-center">
+              <GoalClimber progress={100} done size={260} />
+            </div>
+            <h2 className="mt-1 text-xl font-bold">{celebrate.emoji} {celebrate.title}</h2>
+            <p className="mt-1 text-sm font-semibold text-[var(--primary)]">✨ {t("goalReached")}</p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setCelebrate(null)}
+              className="mt-4 w-full rounded-full bg-[var(--primary)] py-3 text-sm font-bold text-white"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* The goal closest to done */}
       {featured && (
-        <section className="grid grid-cols-[96px_1fr] items-center gap-4 rounded-3xl bg-[var(--forest)] p-[18px] text-[var(--on-forest)]">
+        <section className="rounded-3xl bg-[var(--forest)] p-[18px] text-[var(--on-forest)]">
+          <div className="flex justify-center pb-2">
+            <GoalClimber
+              onDark
+              size={250}
+              progress={percent(featured.savedAmount, featured.targetAmount)}
+            />
+          </div>
+
+          <div className="grid grid-cols-[96px_1fr] items-center gap-4">
           {ring(
             percent(featured.savedAmount, featured.targetAmount),
             96,
@@ -243,6 +291,7 @@ export default function GoalsPage() {
             >
               {isLinked(featured) ? gx.saveMore : gx.update}
             </button>
+          </div>
           </div>
         </section>
       )}
@@ -280,7 +329,7 @@ export default function GoalsPage() {
 
       {list.length === 0 ? (
         <EmptyState
-          scene={<PadmaScene />}
+          scene={<div className="flex h-full items-end justify-center"><GoalClimber progress={0} size={230} /></div>}
           text={t(TEXT[active][2])}
           action={{ label: t("gtAddHere"), onClick: () => setAddOpen(true) }}
         />
@@ -406,7 +455,10 @@ export default function GoalsPage() {
                     )}
 
                     {done ? (
-                      <p className="pt-1 font-semibold text-[var(--primary)]">✨ {t("goalReached")}</p>
+                      <div className="flex flex-col items-center pt-1">
+                        <GoalClimber progress={100} done size={220} />
+                        <p className="font-semibold text-[var(--primary)]">✨ {t("goalReached")}</p>
+                      </div>
                     ) : (
                       <button
                         type="button"
