@@ -26,7 +26,7 @@ const DEFAULTS: Record<string, Bucket> = {
   "🚌 Transport": "needs",
   "🏥 Health": "needs",
   "📚 Education": "needs",
-  "🍔 Food": "wants",
+  "🍔 Food": "needs",
   "🎮 Entertainment": "wants",
   "📦 Others": "wants",
 };
