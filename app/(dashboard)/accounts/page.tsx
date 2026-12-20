@@ -4,7 +4,8 @@ import PageHeader from "@/app/components/PageHeader";
 import NearbyBank from "@/app/components/NearbyBank";
 import PageLinks from "@/app/components/PageLinks";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, Plus, Trash2 } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, Plus, Trash2, X } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
@@ -24,6 +25,37 @@ const field =
 
 const button =
   "rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40";
+
+const SHADES = [
+  "var(--primary)",
+  "var(--gold)",
+  "color-mix(in srgb, var(--primary) 55%, var(--card))",
+  "color-mix(in srgb, var(--gold) 55%, var(--card))",
+  "color-mix(in srgb, var(--primary) 30%, var(--card))",
+];
+
+/* A bottom sheet, declared once outside the page. */
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-[1000]">
+      <button type="button" aria-label="close" onClick={onClose} className="absolute inset-0 bg-black/40" />
+
+      <div
+        className="absolute bottom-0 left-0 right-0 max-h-[88dvh] overflow-y-auto rounded-t-[32px] bg-[var(--card)] p-5"
+        style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <p className="text-lg font-bold">{title}</p>
+          <button type="button" aria-label="close" onClick={onClose} className="rounded-full p-2 text-[var(--muted)]">
+            <X size={20} />
+          </button>
+        </div>
+
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function cleanNumber(value: string): string {
   return value.replace(/[^\d.]/g, "");
@@ -119,113 +151,48 @@ export default function AccountsPage() {
     setPanel("none");
   }
 
-  return (
-    <div className="space-y-4 pb-24">
-      <PageHeader title={t("accountsTitle")} sub={t("accountsSubtitle")} />
+  const positive = accounts.reduce((sum, item) => sum + Math.max(balances[item.id] ?? 0, 0), 0);
+  const share = (id: string) => (positive > 0 ? Math.max(balances[id] ?? 0, 0) / positive : 0);
 
-      <PageLinks items={[{ href: "/net-worth", en: "Net worth", bn: "মোট সম্পদ" }]} />
+  const sheetTitle = panel === "add" ? t("addAccount") : t("transferMoney");
 
-      <NearbyBank />
-
-      <div className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
-        <p className="text-sm opacity-80">{t("totalBalance")}</p>
-
-        <p className="mt-1 text-3xl font-bold">
-          {formatCurrency(total)}
-        </p>
-      </div>
-
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={openMove}
-          className={`${button} flex flex-1 items-center justify-center gap-2`}
-        >
-          <ArrowLeftRight size={16} />
-          {t("transferMoney")}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setName("");
-            setOpening("");
-            setPanel("add");
-          }}
-          className="flex flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-2.5 text-sm font-semibold text-[var(--foreground)]"
-        >
-          <Plus size={16} />
-          {t("addAccount")}
-        </button>
-      </div>
-
+  const form = (
+    <>
       {panel === "add" && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <div>
           <div className="grid grid-cols-[4rem_1fr] gap-3">
             <label className="text-xs text-[var(--muted)]">
               &nbsp;
-              <input
-                value={emoji}
-                maxLength={2}
-                onChange={(e) => setEmoji(e.target.value)}
-                className={`${field} text-center`}
-              />
+              <input value={emoji} maxLength={2} onChange={(e) => setEmoji(e.target.value)} className={`${field} text-center`} />
             </label>
 
             <label className="text-xs text-[var(--muted)]">
               {t("accountNameLabel")}
-              <input
-                value={name}
-                maxLength={30}
-                placeholder={t("accountNamePlaceholder")}
-                onChange={(e) => setName(e.target.value)}
-                className={field}
-              />
+              <input value={name} maxLength={30} placeholder={t("accountNamePlaceholder")} onChange={(e) => setName(e.target.value)} className={field} />
             </label>
           </div>
 
           <label className="mt-3 block text-xs text-[var(--muted)]">
             {t("currentBalanceLabel")}
-            <input
-              inputMode="decimal"
-              value={opening}
-              onChange={(e) =>
-                setOpening(cleanNumber(e.target.value))
-              }
-              className={field}
-            />
+            <input inputMode="decimal" value={opening} onChange={(e) => setOpening(cleanNumber(e.target.value))} className={field} />
           </label>
 
-          <div className="mt-4 flex gap-3">
-            <button
-              type="button"
-              disabled={!name.trim()}
-              onClick={() => {
-                addAccount({
-                  name,
-                  emoji: emoji.trim() || "💼",
-                  openingBalance: Number(opening) || 0,
-                });
-                setPanel("none");
-              }}
-              className={button}
-            >
-              {t("saveLabel")}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPanel("none")}
-              className="text-sm text-[var(--muted)]"
-            >
-              {t("cancelLabel")}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={!name.trim()}
+            onClick={() => {
+              addAccount({ name, emoji: emoji.trim() || "💼", openingBalance: Number(opening) || 0 });
+              setPanel("none");
+            }}
+            className={`${button} mt-5 w-full`}
+          >
+            {t("saveLabel")}
+          </button>
         </div>
       )}
 
       {panel === "move" && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <div>
           <div className="grid grid-cols-2 gap-3">
             {(
               [
@@ -233,16 +200,9 @@ export default function AccountsPage() {
                 ["transferToLabel", toId, setToId],
               ] as const
             ).map(([label, value, setter]) => (
-              <label
-                key={label}
-                className="text-xs text-[var(--muted)]"
-              >
+              <label key={label} className="text-xs text-[var(--muted)]">
                 {t(label)}
-                <select
-                  value={value}
-                  onChange={(e) => setter(e.target.value)}
-                  className={field}
-                >
+                <select value={value} onChange={(e) => setter(e.target.value)} className={field}>
                   {accounts.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.emoji} {accountName(item, language)}
@@ -256,140 +216,151 @@ export default function AccountsPage() {
           <div className="mt-3 grid grid-cols-2 gap-3">
             <label className="text-xs text-[var(--muted)]">
               {t("transferAmountLabel")}
-              <input
-                inputMode="decimal"
-                value={amount}
-                onChange={(e) =>
-                  setAmount(cleanNumber(e.target.value))
-                }
-                className={field}
-              />
+              <input inputMode="decimal" value={amount} onChange={(e) => setAmount(cleanNumber(e.target.value))} className={field} />
             </label>
 
             <label className="text-xs text-[var(--muted)]">
               {t("transferFeeLabel")}
-              <input
-                inputMode="decimal"
-                value={fee}
-                onChange={(e) =>
-                  setFee(cleanNumber(e.target.value))
-                }
-                className={field}
-              />
+              <input inputMode="decimal" value={fee} onChange={(e) => setFee(cleanNumber(e.target.value))} className={field} />
             </label>
           </div>
 
-          {error && (
-            <p className="mt-3 text-sm text-red-500">{error}</p>
-          )}
+          {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
 
-          <div className="mt-4 flex gap-3">
-            <button
-              type="button"
-              onClick={saveMove}
-              className={button}
-            >
-              {t("transferMoney")}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPanel("none")}
-              className="text-sm text-[var(--muted)]"
-            >
-              {t("cancelLabel")}
-            </button>
-          </div>
+          <button type="button" onClick={saveMove} className={`${button} mt-5 w-full`}>
+            {t("transferMoney")}
+          </button>
         </div>
       )}
+    </>
+  );
 
-      <div className="space-y-3">
-        {accounts.map((item) => (
-          <div
-            key={item.id}
-            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--background)] text-2xl">{item.emoji}</span>
+  return (
+    <div className="space-y-4 pb-24">
+      <PageHeader title={t("accountsTitle")} sub={t("accountsSubtitle")} />
 
-                <p className="truncate font-semibold text-[var(--foreground)]">
-                  {accountName(item, language)}
-                </p>
-              </div>
+      {/* total, and how it is spread across the accounts */}
+      <section className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
+        <p className="text-sm opacity-80">{t("totalBalance")}</p>
+        <p className="mt-1 text-3xl font-bold [font-variant-numeric:tabular-nums]">{formatCurrency(total)}</p>
 
-              <p
-                className={`shrink-0 text-lg font-bold ${
-                  (balances[item.id] ?? 0) < 0
-                    ? "text-red-500"
-                    : "text-[var(--foreground)]"
-                }`}
-              >
-                {formatCurrency(balances[item.id] ?? 0)}
-              </p>
-            </div>
-
-            {fixId === item.id ? (
-              <div className="mt-3 flex items-center gap-2">
-                <input
-                  inputMode="decimal"
-                  autoFocus
-                  value={fixValue}
-                  onChange={(e) =>
-                    setFixValue(
-                      e.target.value.replace(/[^\d.-]/g, "")
-                    )
-                  }
-                  className={`${field} mt-0`}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (fixValue !== "" && !isNaN(Number(fixValue))) {
-                      setCurrentBalance(item.id, Number(fixValue));
-                    }
-                    setFixId(null);
-                  }}
-                  className={button}
-                >
-                  {t("saveLabel")}
-                </button>
-              </div>
-            ) : (
-              <div className="mt-3 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFixId(item.id);
-                    setFixValue(String(balances[item.id] ?? 0));
-                  }}
-                  className="text-xs font-semibold text-[var(--primary)]"
-                >
-                  {t("fixBalance")}
-                </button>
-
-                <button
-                  type="button"
-                  aria-label="delete"
-                  onClick={() => {
-                    if (window.confirm(t("deleteAccountConfirm"))) {
-                      deleteAccount(item.id);
-                    }
-                  }}
-                  className="text-red-500"
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
+        {positive > 0 && (
+          <div className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+            {accounts.map((item, index) =>
+              share(item.id) > 0 ? (
+                <span key={item.id} style={{ width: `${share(item.id) * 100}%`, background: SHADES[index % SHADES.length] }} />
+              ) : null
             )}
           </div>
-        ))}
-      </div>
+        )}
 
-      <p className="text-xs leading-5 text-[var(--muted)]">
-        {t("accountsHint")}
-      </p>
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={openMove}
+            disabled={accounts.length < 2}
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+          >
+            <ArrowLeftRight size={16} />
+            {t("transferMoney")}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setName("");
+              setOpening("");
+              setPanel("add");
+            }}
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[var(--forest)]"
+          >
+            <Plus size={16} />
+            {t("addAccount")}
+          </button>
+        </div>
+      </section>
+
+      {/* one list, one row per account; tap a row for its actions */}
+      <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+        {accounts.map((item, index) => {
+          const open = fixId === item.id;
+          const bal = balances[item.id] ?? 0;
+
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => {
+                  setFixId(open ? null : item.id);
+                  setFixValue(String(bal));
+                }}
+                className="flex w-full items-center gap-3 p-4 text-left"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--background)] text-2xl">{item.emoji}</span>
+
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{accountName(item, language)}</span>
+
+                  <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden="true">
+                    <span className="block h-full rounded-full" style={{ width: `${Math.round(share(item.id) * 100)}%`, background: SHADES[index % SHADES.length] }} />
+                  </span>
+                </span>
+
+                <span className={`shrink-0 text-base font-bold [font-variant-numeric:tabular-nums] ${bal < 0 ? "text-red-500" : ""}`}>{formatCurrency(bal)}</span>
+
+                <ChevronDown size={16} className={`shrink-0 text-[var(--muted)] transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+              </button>
+
+              {open && (
+                <div className="flex items-center gap-2 bg-[var(--background)] px-4 py-3">
+                  <input
+                    inputMode="decimal"
+                    autoFocus
+                    value={fixValue}
+                    onChange={(e) => setFixValue(e.target.value.replace(/[^\d.-]/g, ""))}
+                    className={`${field} mt-0 min-w-0 flex-1`}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (fixValue !== "" && !isNaN(Number(fixValue))) setCurrentBalance(item.id, Number(fixValue));
+                      setFixId(null);
+                    }}
+                    className={button}
+                  >
+                    {t("fixBalance")}
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label="delete"
+                    onClick={() => {
+                      if (window.confirm(t("deleteAccountConfirm"))) deleteAccount(item.id);
+                    }}
+                    className="rounded-full p-2.5 text-red-500"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      <p className="text-xs leading-5 text-[var(--muted)]">{t("accountsHint")}</p>
+
+      <PageLinks items={[{ href: "/net-worth", en: "Net worth", bn: "মোট সম্পদ" }]} />
+
+      <NearbyBank />
+
+      {panel !== "none" && (
+        <Sheet title={sheetTitle} onClose={() => setPanel("none")}>
+          {form}
+        </Sheet>
+      )}
     </div>
   );
 }
