@@ -13,6 +13,7 @@ import {
   ChevronUp,
   FileText,
   HandCoins,
+  Lightbulb,
   Handshake,
   Landmark,
   Moon,
@@ -54,6 +55,7 @@ const ITEMS: Item[] = [
   { href: "/occasions", icon: Moon, en: "Festivals", bn: "উৎসব" },
   { href: "/debt-plan", icon: BadgeCheck, en: "Debt free", bn: "দেনামুক্ত" },
   { href: "/retire", icon: Sunset, en: "Retirement", bn: "অবসর" },
+  { href: "/opportunities", icon: Lightbulb, en: "Opportunities", bn: "সুযোগ" },
   { href: "/bank-holidays", icon: CalendarOff, en: "Bank holidays", bn: "ব্যাংক ছুটি" },
   { href: "/settings", icon: Settings, en: "Settings", bn: "সেটিংস" },
 ];

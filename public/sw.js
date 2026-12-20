@@ -8,7 +8,7 @@
      so a page you never opened still opens offline.
    Bump VERSION to clear old copies. */
 
-const VERSION = "v8";
+const VERSION = "v11";
 const STATIC = `myfinance-static-${VERSION}`;
 const PAGES = `myfinance-pages-${VERSION}`;
 const STAMP = "/__precache-stamp";
@@ -22,7 +22,7 @@ const ROUTES = [
   "/profile/badges", "/profile/edit", "/recurring", "/reminders", "/reports",
   "/retire", "/settings", "/settings/country", "/settings/currency",
   "/settings/language", "/somiti", "/tax", "/tax/summary", "/terms", "/trip-split", "/zakat",
-  "/vision",
+  "/vision", "/opportunities",
 ];
 
 /* A redirected answer cannot be used for a page load later, so rebuild it plain. */
