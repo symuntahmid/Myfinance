@@ -18,7 +18,6 @@ import { recordJourney } from "@/app/data/journey";
 import { highestReached } from "@/app/data/dreamRoad";
 import { getNetWorthNow } from "@/app/data/overview";
 import {
-  DREAM_CHOICES,
   getVision,
   milestones,
   nextMilestone,
@@ -33,6 +32,8 @@ const TEXT = {
     askDream: "How much do you dream of building?",
     askHint: "Pick one or type your own number in taka.",
     custom: "Your own number",
+    know: "I already know my number",
+    cancel: "Cancel",
     start: "Set my dream",
     dreamLabel: "My dream",
     edit: "Change",
@@ -69,6 +70,8 @@ const TEXT = {
     askDream: "আপনি কত টাকা গড়ার স্বপ্ন দেখেন?",
     askHint: "একটা বেছে নিন, অথবা নিজের সংখ্যা টাকায় লিখুন।",
     custom: "নিজের সংখ্যা",
+    know: "আমি আমার সংখ্যা জানি",
+    cancel: "বাতিল",
     start: "স্বপ্ন ঠিক করুন",
     dreamLabel: "আমার স্বপ্ন",
     edit: "বদলান",
@@ -120,6 +123,7 @@ export default function VisionPage() {
   const [more, setMore] = useState(false);
   const [replan, setReplan] = useState(false);
   const [calc, setCalc] = useState(false);
+  const [know, setKnow] = useState(false);
   const [board, setBoard] = useState(false);
 
   useEffect(() => {
@@ -183,51 +187,59 @@ export default function VisionPage() {
         />
       )}
 
-      {picking ? (
-        <section className={card}>
-          <h2 className="text-base font-bold">{x.askDream}</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">{x.askHint}</p>
-
-          <div className="mt-3 flex flex-wrap gap-2">
-            {DREAM_CHOICES.map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => choose(value)}
-                className="rounded-full border border-[var(--border)] bg-[var(--background)] px-4 py-2 text-sm font-bold active:scale-95"
-              >
-                ৳ {sayAmount(value, lang)}
-              </button>
-            ))}
-          </div>
-
-          <label className="mt-4 block">
-            <span className="text-sm font-semibold">{x.custom}</span>
-            <input
-              inputMode="numeric"
-              value={custom}
-              onChange={(e) => setCustom(e.target.value.replace(/[^\d]/g, ""))}
-              placeholder="50000000"
-              className={`${field} h-11`}
-            />
-          </label>
-
-          {customValue > 0 && (
-            <p className="mt-2 text-sm font-semibold text-[var(--primary)]">
-              ৳ {sayAmount(customValue, lang)}
-            </p>
-          )}
-
+      {picking && (
+        <section className={card + " !p-0"}>
           <button
             type="button"
-            disabled={customValue <= 0}
-            onClick={() => choose(customValue)}
-            className="mt-4 w-full rounded-full bg-[var(--primary)] px-4 py-3 text-sm font-bold text-white disabled:opacity-40"
+            aria-expanded={know}
+            onClick={() => setKnow(!know)}
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-bold"
           >
-            {x.start}
+            {x.know}
+            <ChevronDown size={18} aria-hidden="true" className={`transition ${know ? "rotate-180" : ""}`} />
           </button>
+
+          {know && (
+            <div className="border-t border-[var(--border)] p-4">
+              <label className="block">
+                <span className="text-sm font-semibold">{x.custom}</span>
+                <input
+                  inputMode="numeric"
+                  value={custom}
+                  onChange={(e) => setCustom(e.target.value.replace(/[^\d]/g, ""))}
+                  placeholder="50000000"
+                  className={`${field} h-11`}
+                />
+              </label>
+
+              {customValue > 0 && (
+                <p className="mt-2 text-sm font-semibold text-[var(--primary)]">
+                  ৳ {sayAmount(customValue, lang)}
+                </p>
+              )}
+
+              <button
+                type="button"
+                disabled={customValue <= 0}
+                onClick={() => choose(customValue)}
+                className="mt-4 w-full rounded-full bg-[var(--primary)] px-4 py-3 text-sm font-bold text-white disabled:opacity-40"
+              >
+                {x.start}
+              </button>
+            </div>
+          )}
         </section>
-      ) : null}
+      )}
+
+      {picking && dream !== null && (
+        <button
+          type="button"
+          onClick={() => setChanging(false)}
+          className="w-full rounded-full border border-[var(--border)] py-3 text-sm font-semibold"
+        >
+          {x.cancel}
+        </button>
+      )}
 
       {dream !== null && !picking && (
         <>
