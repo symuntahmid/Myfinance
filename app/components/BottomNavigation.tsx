@@ -19,27 +19,13 @@ import {
   LayoutDashboard,
   Wallet,
   LineChart,
-  FileText,
   Ellipsis,
   User,
   Landmark,
   Bell,   
-  Sparkles,
   Compass, 
   Settings,
   X,
-  TrendingUp,
-  ArrowLeftRight,
-  Target,
-  CreditCard,
-  Users,
-  Mountain,
-  Sunrise,
-  Calculator,
-  CalendarOff,
-  LayoutGrid,
-  Repeat,
-  HandCoins,
 } from "lucide-react";
 
 import { getSettings } from "@/app/data/settings";
@@ -63,9 +49,6 @@ export default function BottomNavigation() {
     useState(0);
 
   const [moreOpen, setMoreOpen] =
-    useState(false);
-
-  const [showAll, setShowAll] =
     useState(false);
 
 
@@ -117,21 +100,9 @@ export default function BottomNavigation() {
 
   const bn = getSettings().language === "bn";
 
-  const mainTiles = [
-    { href: "/reports", name: t("reports"), icon: FileText },
-    { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
-    { href: "/recurring", name: bn ? "নিয়মিত" : "Recurring", icon: Repeat },
-    { href: "/reminders", name: t("billsTitle"), icon: Bell },
-    { href: "/cash-flow", name: t("cashFlow"), icon: ArrowLeftRight },
-    { href: "/net-worth", name: bn ? "মোট সম্পদ" : "Net worth", icon: TrendingUp },
-    { href: "/calculators", name: bn ? "ক্যালকুলেটর" : "Calculators", icon: Calculator },
-  ];
-
+  // The More menu is only for the person: accounts, profile and settings.
   const moreTiles = [
-    { href: "/tax", name: bn ? "কর ও ই-টিআইএন" : "Tax and e-TIN", icon: FileText },
-    { href: "/zakat", name: bn ? "যাকাত" : "Zakat", icon: HandCoins },
-    { href: "/trip-split", name: bn ? "ট্রিপ হিসাব" : "Trip split", icon: Users },
-    { href: "/bank-holidays", name: bn ? "ব্যাংক ছুটি" : "Bank holidays", icon: CalendarOff },
+    { href: "/accounts", name: t("accountsTitle"), icon: Landmark },
     { href: "/profile", name: t("profile"), icon: User },
     { href: "/settings", name: t("settings"), icon: Settings },
   ];
@@ -395,8 +366,8 @@ export default function BottomNavigation() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-x-1 gap-y-4">
-                {[...mainTiles, ...(showAll ? moreTiles : [])].map((entry) => {
+              <div className="grid grid-cols-3 gap-x-1 gap-y-4">
+                {moreTiles.map((entry) => {
                   const EntryIcon = entry.icon;
 
                   return (
@@ -405,7 +376,6 @@ export default function BottomNavigation() {
                       href={entry.href}
                       onClick={() => {
                         setMoreOpen(false);
-                        setShowAll(false);
                       }}
                       className="flex min-w-0 flex-col items-center gap-1.5 text-center"
                     >
@@ -420,20 +390,6 @@ export default function BottomNavigation() {
                   );
                 })}
 
-                <button
-                  type="button"
-                  onClick={() => setShowAll((v) => !v)}
-                  aria-expanded={showAll}
-                  className="flex min-w-0 flex-col items-center gap-1.5 text-center"
-                >
-                  <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full border border-[var(--border)] bg-[var(--primary)]/10 text-[var(--primary)]">
-                    <LayoutGrid size={24} />
-                  </span>
-
-                  <span className="text-[11.5px] font-medium leading-tight text-[var(--foreground)]">
-                    {bn ? (showAll ? "কম" : "সব") : showAll ? "Less" : "All"}
-                  </span>
-                </button>
               </div>
             </div>
           </div>,
