@@ -68,8 +68,6 @@ const TEXT = {
     save: "Save more",
     saveBody: "Add {x} a month and you reach it on time.",
     saveOk: "Your monthly saving is enough.",
-    earn: "Earn more",
-    earnBody: "New income makes saving easier.",
     cut: "Spend less",
     cutBody: "Every {a} you cut a month lowers what you need by about {b}.",
     later: "Take more time",
@@ -115,8 +113,6 @@ const TEXT = {
     save: "বেশি জমান",
     saveBody: "মাসে আরও {x} যোগ করলে সময়মতো পৌঁছাবেন।",
     saveOk: "আপনার মাসিক সঞ্চয় যথেষ্ট।",
-    earn: "আয় বাড়ান",
-    earnBody: "নতুন আয় থাকলে জমানো সহজ হয়।",
     cut: "খরচ কমান",
     cutBody: "মাসে প্রতি {a} কমালে দরকারি অঙ্ক প্রায় {b} কমে।",
     later: "আরেকটু সময় নিন",
@@ -436,15 +432,6 @@ export default function RetirePlan() {
             </span>
           </li>
 
-          <li>
-            <Link href="/opportunities" className="flex items-center gap-3 p-3">
-              <span className="min-w-0 flex-1">
-                <b className="block text-sm">{x.earn}</b>
-                <span className="block text-xs text-[var(--muted)]">{x.earnBody}</span>
-              </span>
-              <ChevronRight size={16} className="text-[var(--muted)]" aria-hidden="true" />
-            </Link>
-          </li>
 
           <li>
             <Link href="/money" className="flex items-center gap-3 p-3">
