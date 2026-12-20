@@ -20,10 +20,10 @@ export const NISAB_SILVER_VORI = 52.5; // 612.36 g
 export const NISAB_GOLD_VORI = 7.5; // 87.48 g
 export const ZAKAT_RATE = 0.025;
 
-/* Sample BAJUS market rates per vori, effective 11 Dec 2026
+/* Sample BAJUS market rates per vori, effective 19 Dec 2026
    (read from bajus.info). Update them to today's rate. */
-export const PRICES_DATE = "2026-12-11";
-export const DEFAULT_GOLD_22K = 206803;
+export const PRICES_DATE = "2026-12-19";
+export const DEFAULT_GOLD_22K = 203653;
 export const DEFAULT_SILVER = 1983;
 
 export type Basis = "silver" | "gold";
