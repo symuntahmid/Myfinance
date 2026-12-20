@@ -12,6 +12,7 @@ import { getTransactions } from "@/app/data/transactions";
 import { getAccounts, getBalances } from "@/app/data/accounts";
 import { quickExpenseCategories } from "@/app/data/quickAdd";
 import { categoryLabel } from "@/app/data/categoryLabel";
+import { bucketOf, setBucket, type Bucket } from "@/app/data/budgetRule";
 import {
   addCustomCategory,
   computePlan,
@@ -29,6 +30,14 @@ const TEXT = {
     title: "Budget",
     attention: "Needs attention",
     onTrack: "On track",
+    needs: "Needs",
+    wants: "Wants",
+    needsSub: "Things you must pay",
+    wantsSub: "Things you can choose",
+    bucketLabel: "This is a",
+    needOne: "Need",
+    wantOne: "Want",
+    groupSum: "Planned {p} · Spent {s}",
     noBudgetTitle: "No budget yet",
     perDay: "{x} a day is safe",
     add: "Add budget",
@@ -81,6 +90,14 @@ const TEXT = {
     title: "বাজেট",
     attention: "মনোযোগ দরকার",
     onTrack: "ঠিক পথে",
+    needs: "প্রয়োজন",
+    wants: "চাহিদা",
+    needsSub: "যা না দিলেই নয়",
+    wantsSub: "যা আপনি বেছে নিতে পারেন",
+    bucketLabel: "এটি একটি",
+    needOne: "প্রয়োজন",
+    wantOne: "চাহিদা",
+    groupSum: "পরিকল্পনা {p} · খরচ {s}",
     noBudgetTitle: "এখনো বাজেট নেই",
     perDay: "দিনে {x} খরচ নিরাপদ",
     add: "বাজেট যোগ",
@@ -171,6 +188,16 @@ export default function BudgetPlan() {
   const [newName, setNewName] = useState("");
   const [newEmoji, setNewEmoji] = useState("🎯");
   const [error, setError] = useState("");
+  const [, setTick] = useState(0);
+
+  // A Need or Want choice changed somewhere else: draw the groups again.
+  useEffect(() => {
+    const again = () => setTick((n) => n + 1);
+
+    window.addEventListener("budgetRuleUpdated", again);
+
+    return () => window.removeEventListener("budgetRuleUpdated", again);
+  }, []);
 
   useEffect(() => {
     const refresh = () => {
@@ -300,14 +327,6 @@ export default function BudgetPlan() {
   const daysLeftNow = daysInMonth - today.getDate() + 1;
   const perDay = isNow && left > 0 ? left / daysLeftNow : 0;
 
-  const attention = budgeted.filter((row) => {
-    const had = row.spent + Math.max(row.available, 0);
-
-    return row.available < 0 || (row.available > 0 && had > 0 && row.spent / had >= 0.8);
-  });
-  const onTrack = budgeted.filter((row) => !attention.includes(row));
-  const noBudget = shown.filter((row) => row.assigned <= 0);
-
   const ringColor = left < 0 ? "#ef4444" : usedPct >= 0.85 ? "var(--gold)" : "var(--primary)";
 
   const renderRow = (row: (typeof rows)[number]) => {
@@ -366,16 +385,34 @@ export default function BudgetPlan() {
     );
   };
 
-  const group = (title: string, list: typeof rows) =>
-    list.length > 0 && (
-      <section className="space-y-1.5">
-        <h2 className="text-[13px] font-semibold text-[var(--muted)]">{title}</h2>
+  // Needs and Wants: what you must pay and what you choose. Each shows its own totals.
+  const bucketGroup = (bucket: Bucket, title: string, sub: string) => {
+    const list = shown.filter((row) => bucketOf(row.category) === bucket);
+
+    if (list.length === 0) return null;
+
+    const plannedHere = list.reduce((sum, row) => sum + Math.max(row.assigned, 0), 0);
+    const spentHere = list.reduce((sum, row) => sum + row.spent, 0);
+
+    return (
+      <section key={bucket} className="space-y-1.5">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold">{title}</h2>
+            <p className="text-[11px] text-[var(--muted)]">{sub}</p>
+          </div>
+
+          <p className="shrink-0 text-right text-[11px] text-[var(--muted)] [font-variant-numeric:tabular-nums]">
+            {x.groupSum.replace("{p}", money(plannedHere)).replace("{s}", money(spentHere))}
+          </p>
+        </div>
 
         <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4">
           {list.map(renderRow)}
         </ul>
       </section>
     );
+  };
 
   const monthRange = (() => {
     const [yy, mm] = month.split("-").map(Number);
@@ -545,9 +582,8 @@ export default function BudgetPlan() {
       )}
 
       {/* Categories, the ones that need a look first */}
-      {group(x.attention, attention)}
-      {group(x.onTrack, onTrack)}
-      {group(x.noBudgetTitle, noBudget)}
+      {bucketGroup("needs", x.needs, x.needsSub)}
+      {bucketGroup("wants", x.wants, x.wantsSub)}
 
       {planned > 0 && <p className="text-[11px] text-[var(--muted)]">{x.hint}</p>}
 
@@ -588,6 +624,31 @@ export default function BudgetPlan() {
 
             {sheet.kind === "edit" && (
               <>
+                <div className="mb-3">
+                  <p className="mb-1 text-xs font-semibold text-[var(--muted)]">{x.bucketLabel}</p>
+                  <div className="grid grid-cols-2 gap-2" role="group" aria-label={x.bucketLabel}>
+                    {(["needs", "wants"] as Bucket[]).map((bucket) => {
+                      const on = bucketOf(sheet.category) === bucket;
+
+                      return (
+                        <button
+                          key={bucket}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setBucket(sheet.category, bucket)}
+                          className={`rounded-xl border py-2.5 text-sm font-semibold ${
+                            on
+                              ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                              : "border-[var(--border)] bg-[var(--card)]"
+                          }`}
+                        >
+                          {bucket === "needs" ? x.needOne : x.wantOne}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <label className="block text-xs font-semibold text-[var(--muted)]">
                   {x.amount}
                   <input
