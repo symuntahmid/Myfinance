@@ -141,14 +141,14 @@ const FAKE = {
     "Asks you to pay first to earn, or to \"activate\" a job",
     "Promises fixed, very high or guaranteed returns",
     "Earns mainly by bringing in more members (pyramid or MLM)",
-    "Cannot show a licence: banks and finance companies come under Bangladesh Bank, share market firms under BSEC, insurance under IDRA, cooperatives under the Cooperatives Department",
+    "Cannot show a licence: banks and finance companies come under Bangladesh Bank, share market firms under BSEC, insurance under IDRA, cooperatives under the Cooperatives Department, NGO microcredit under MRA",
     "Pushes you to decide today, or to keep it secret from family",
   ],
   bn: [
     "আয় করতে বা কাজ \"চালু\" করতে আগে টাকা দিতে বলে",
     "নির্দিষ্ট, অনেক বেশি বা নিশ্চিত মুনাফার কথা বলে",
     "আয় মূলত আরও সদস্য আনার ওপর নির্ভর করে (পিরামিড বা এমএলএম)",
-    "লাইসেন্স দেখাতে পারে না: ব্যাংক ও আর্থিক প্রতিষ্ঠান বাংলাদেশ ব্যাংকের, শেয়ারবাজারের প্রতিষ্ঠান বিএসইসির, বিমা আইডিআরএর, সমবায় সমিতি সমবায় অধিদপ্তরের অধীনে",
+    "লাইসেন্স দেখাতে পারে না: ব্যাংক ও আর্থিক প্রতিষ্ঠান বাংলাদেশ ব্যাংকের, শেয়ারবাজারের প্রতিষ্ঠান বিএসইসির, বিমা আইডিআরএর, সমবায় সমিতি সমবায় অধিদপ্তরের, এনজিও ক্ষুদ্রঋণ এমআরএর অধীনে",
     "আজই সিদ্ধান্ত নিতে চাপ দেয়, বা পরিবারের কাছ থেকে গোপন রাখতে বলে",
   ],
 } as const;
