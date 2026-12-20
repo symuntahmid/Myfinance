@@ -9,6 +9,8 @@ import CheckIn from "@/app/components/vision/CheckIn";
 import MonthFocus from "@/app/components/vision/MonthFocus";
 import TrackTab from "@/app/components/vision/TrackTab";
 import ManifestBoard from "@/app/components/vision/ManifestBoard";
+import EmptyState from "@/app/components/EmptyState";
+import { FarmScene } from "@/app/components/promo/scenes";
 import ProgressLine from "@/app/components/vision/ProgressLine";
 import ClarityCalculator from "@/app/components/vision/ClarityCalculator";
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -33,6 +35,9 @@ const TEXT = {
     askHint: "Pick one or type your own number in taka.",
     custom: "Your own number",
     know: "I already know my number",
+    emptyTitle: "No vision yet",
+    emptyText: "Your vision is the number you are building toward. Answer three simple questions and we will help you find it.",
+    create: "Create my vision",
     cancel: "Cancel",
     start: "Set my dream",
     dreamLabel: "My dream",
@@ -71,6 +76,9 @@ const TEXT = {
     askHint: "একটা বেছে নিন, অথবা নিজের সংখ্যা টাকায় লিখুন।",
     custom: "নিজের সংখ্যা",
     know: "আমি আমার সংখ্যা জানি",
+    emptyTitle: "এখনো কোনো স্বপ্ন নেই",
+    emptyText: "আপনার স্বপ্ন হলো যে সংখ্যার দিকে আপনি এগোচ্ছেন। তিনটি সহজ প্রশ্নের উত্তর দিন, আমরা সংখ্যাটি খুঁজে পেতে সাহায্য করব।",
+    create: "আমার স্বপ্ন তৈরি করুন",
     cancel: "বাতিল",
     start: "স্বপ্ন ঠিক করুন",
     dreamLabel: "আমার স্বপ্ন",
@@ -124,6 +132,7 @@ export default function VisionPage() {
   const [replan, setReplan] = useState(false);
   const [calc, setCalc] = useState(false);
   const [know, setKnow] = useState(false);
+  const [started, setStarted] = useState(false);
   const [board, setBoard] = useState(false);
 
   useEffect(() => {
@@ -160,7 +169,7 @@ export default function VisionPage() {
   if (!vision) return <div className="min-h-[60vh]" />;
 
   const dream = vision.dream;
-  const picking = dream === null || changing;
+  const picking = dream === null ? started : changing;
   const celebrate = celebratedNow !== null && topReached > celebratedNow ? topReached : 0;
 
   const choose = (value: number) => {
@@ -177,6 +186,28 @@ export default function VisionPage() {
       <PageHeader title={x.title} />
 
       {/* The big number */}
+
+      {dream === null && !started && (
+        <div className="space-y-3">
+          <EmptyState
+            scene={<FarmScene />}
+            title={x.emptyTitle}
+            text={x.emptyText}
+            action={{ label: x.create, onClick: () => setStarted(true) }}
+          />
+
+          <button
+            type="button"
+            onClick={() => {
+              setStarted(true);
+              setKnow(true);
+            }}
+            className="w-full text-center text-sm font-semibold text-[var(--primary)]"
+          >
+            {x.know}
+          </button>
+        </div>
+      )}
 
       {picking && (
         <ClarityCalculator
@@ -231,10 +262,13 @@ export default function VisionPage() {
         </section>
       )}
 
-      {picking && dream !== null && (
+      {picking && (
         <button
           type="button"
-          onClick={() => setChanging(false)}
+          onClick={() => {
+            setChanging(false);
+            setStarted(false);
+          }}
           className="w-full rounded-full border border-[var(--border)] py-3 text-sm font-semibold"
         >
           {x.cancel}
