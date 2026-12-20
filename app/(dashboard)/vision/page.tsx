@@ -2,13 +2,15 @@
 
 import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import DreamRoad from "@/app/components/vision/DreamRoad";
 import CheckIn from "@/app/components/vision/CheckIn";
 import MonthFocus from "@/app/components/vision/MonthFocus";
 import TrackTab from "@/app/components/vision/TrackTab";
 import ManifestBoard from "@/app/components/vision/ManifestBoard";
+import ProgressLine from "@/app/components/vision/ProgressLine";
+import ClarityCalculator from "@/app/components/vision/ClarityCalculator";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { getPhotos, manifestYear } from "@/app/data/visionPhotos";
 import { milestoneCard, shareOrSave } from "@/app/utils/shareCard";
@@ -38,6 +40,9 @@ const TEXT = {
     next: "Next stop: {a}",
     reached: "You have reached your dream. Dream bigger?",
     ladder: "The way up",
+    boardTitle: "Vision board",
+    calcOpen: "Recalculate my number",
+    pathTitle: "Where you are and where to go",
     hereTitle: "Where you are",
     ofDream: "of ৳ {d}",
     toGo: "৳ {a} to go",
@@ -71,6 +76,9 @@ const TEXT = {
     next: "পরের ধাপ: {a}",
     reached: "আপনি স্বপ্নে পৌঁছে গেছেন। আরও বড় স্বপ্ন দেখবেন?",
     ladder: "ওঠার সিঁড়ি",
+    boardTitle: "ভিশন বোর্ড",
+    calcOpen: "আমার সংখ্যা আবার হিসাব করুন",
+    pathTitle: "আপনি এখন কোথায়, কোথায় যাবেন",
     hereTitle: "আপনি এখন কোথায়",
     ofDream: "৳ {d}-এর মধ্যে",
     toGo: "আরও ৳ {a} বাকি",
@@ -111,6 +119,8 @@ export default function VisionPage() {
   const [custom, setCustom] = useState("");
   const [more, setMore] = useState(false);
   const [replan, setReplan] = useState(false);
+  const [calc, setCalc] = useState(false);
+  const [board, setBoard] = useState(false);
 
   useEffect(() => {
     const load = () => {
@@ -163,6 +173,15 @@ export default function VisionPage() {
       <PageHeader title={x.title} />
 
       {/* The big number */}
+
+      {picking && (
+        <ClarityCalculator
+          lang={lang}
+          onUse={(value) => {
+            choose(value);
+          }}
+        />
+      )}
 
       {picking ? (
         <section className={card}>
@@ -254,69 +273,56 @@ export default function VisionPage() {
             </section>
           )}
 
-          {/* 1. the dream picture */}
-
-          <ManifestBoard
-            dream={dream}
-            worth={worth}
-            identity={vision.identity}
-            hidden={vision.hideNumbers}
-            onChange={() => setChanging(true)}
-          />
-
-          {/* 2. where you are, on one line */}
+          {/* 1. the dream and where you are on the way to it, one slim row */}
 
           <section className={card}>
-            <h2 className="text-base font-bold">{x.hereTitle}</h2>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[var(--muted)]">{x.dreamLabel}</p>
+                <p className="text-2xl font-bold [font-variant-numeric:tabular-nums]">
+                  {vision.hideNumbers ? "৳ •••" : `৳ ${sayAmount(dream, lang)}`}
+                </p>
+              </div>
 
-            <div className="mt-2 flex items-baseline justify-between gap-3">
-              <p className="text-2xl font-bold [font-variant-numeric:tabular-nums]">
-                {vision.hideNumbers ? "৳ •••" : `৳ ${Math.round(worth).toLocaleString("en-US")}`}
-              </p>
-
-              <p className="text-sm text-[var(--muted)]">
-                {x.ofDream.replace("{d}", vision.hideNumbers ? "•••" : sayAmount(dream, lang))}
-              </p>
+              <button
+                type="button"
+                onClick={() => setChanging(true)}
+                className="shrink-0 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-sm font-semibold active:scale-95"
+              >
+                {x.edit}
+              </button>
             </div>
 
-            <div className="mt-3 flex items-start overflow-x-auto pb-1">
-              {milestones(dream).map((step, index, all) => {
-                const reached = worth >= step;
-                const isNext = !reached && step === nextMilestone(dream, worth);
-
-                return (
-                  <div key={step} className="flex min-w-[56px] flex-1 flex-col items-center">
-                    <div className="flex w-full items-center">
-                      <span className={`h-0.5 flex-1 ${index === 0 ? "bg-transparent" : reached || isNext ? "bg-[var(--primary)]" : "bg-[var(--border)]"}`} />
-
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white ${
-                          reached
-                            ? "bg-[var(--primary)]"
-                            : isNext
-                              ? "border-2 border-[var(--gold)] bg-[var(--card)]"
-                              : "border-2 border-[var(--border)] bg-[var(--card)]"
-                        }`}
-                      >
-                        {reached && <Check size={13} aria-hidden="true" />}
-                      </span>
-
-                      <span className={`h-0.5 flex-1 ${index === all.length - 1 ? "bg-transparent" : reached ? "bg-[var(--primary)]" : "bg-[var(--border)]"}`} />
-                    </div>
-
-                    <span className={`mt-1 text-[10px] font-semibold ${reached || isNext ? "" : "text-[var(--muted)]"}`}>
-                      {vision.hideNumbers ? "•••" : sayAmount(step, lang)}
-                    </span>
-                  </div>
-                );
-              })}
+            <div className="mt-1">
+              <ProgressLine dream={dream} worth={worth} lang={lang} hidden={vision.hideNumbers} />
             </div>
 
             {!vision.hideNumbers && (
-              <p className="mt-2 text-sm font-semibold text-[var(--primary)]">
-                {x.next.replace("{a}", `৳ ${sayAmount(nextMilestone(dream, worth), lang)}`)} ·{" "}
-                {x.toGo.replace("{a}", Math.max(nextMilestone(dream, worth) - worth, 0).toLocaleString("en-US", { maximumFractionDigits: 0 }))}
+              <p className="text-sm font-semibold text-[var(--primary)]">
+                {worth >= dream
+                  ? x.reached
+                  : `${x.youAreAt.replace("{a}", `৳ ${Math.round(worth).toLocaleString("en-US")}`)} · ${x.next.replace("{a}", `৳ ${sayAmount(nextMilestone(dream, worth), lang)}`)} · ${x.toGo.replace("{a}", Math.max(nextMilestone(dream, worth) - worth, 0).toLocaleString("en-US", { maximumFractionDigits: 0 }))}`}
               </p>
+            )}
+          </section>
+
+          {/* 2. the clarity calculator, when you want to recalculate */}
+
+          <section className={card + " !p-0"}>
+            <button
+              type="button"
+              aria-expanded={calc}
+              onClick={() => setCalc(!calc)}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-bold"
+            >
+              {x.calcOpen}
+              <ChevronDown size={18} aria-hidden="true" className={`transition ${calc ? "rotate-180" : ""}`} />
+            </button>
+
+            {calc && (
+              <div className="border-t border-[var(--border)] p-2">
+                <ClarityCalculator lang={lang} onUse={(value) => choose(value)} />
+              </div>
             )}
           </section>
 
@@ -373,6 +379,32 @@ export default function VisionPage() {
                 <DreamRoad dream={dream} vision={vision} mode="details" />
 
                 {vision.road && <TrackTab road={vision.road} onPlan={() => setReplan(true)} hideFocus />}
+              </div>
+            )}
+          </section>
+
+          {/* 5. the picture board, kept out of the way until you open it */}
+
+          <section className={card + " !p-0"}>
+            <button
+              type="button"
+              aria-expanded={board}
+              onClick={() => setBoard(!board)}
+              className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left text-sm font-bold"
+            >
+              {x.boardTitle}
+              <ChevronDown size={18} aria-hidden="true" className={`transition ${board ? "rotate-180" : ""}`} />
+            </button>
+
+            {board && (
+              <div className="border-t border-[var(--border)] p-3">
+                <ManifestBoard
+                  dream={dream}
+                  worth={worth}
+                  identity={vision.identity}
+                  hidden={vision.hideNumbers}
+                  onChange={() => setChanging(true)}
+                />
               </div>
             )}
           </section>
