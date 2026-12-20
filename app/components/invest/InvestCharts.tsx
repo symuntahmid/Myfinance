@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { sayAmount } from "@/app/data/vision";
+import { sayAmount } from "@/app/data/format";
 import type { PortfolioSnapshot } from "@/app/data/portfolioHistory";
 import { TYPE_INFO } from "@/app/data/investLearn";
 import type { Investment } from "@/app/data/investments";

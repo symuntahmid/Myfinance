@@ -156,9 +156,6 @@ export default function CoachPage() {
             className={`mt-3 rounded-xl px-3 py-3 text-sm font-semibold ${verdictStyle[answer.verdict]}`}
           >
             {answer.text}
-            {answer.dream && (
-              <span className="mt-1 block text-xs font-medium opacity-80">{answer.dream}</span>
-            )}
           </p>
         )}
       </section>

@@ -8,7 +8,6 @@ import {
   CreditCard,
   FileText,
   LineChart,
-  Mountain,
   Plane,
   Sunrise,
   Target,
@@ -45,7 +44,6 @@ const RING_2: Item[] = [
 const RING_3: Item[] = [
   { Icon: LineChart, color: "#14B8A6", name: { en: "Portfolio", bn: "বিনিয়োগ" } },
   { Icon: Sunrise, color: "#F59E0B", name: { en: "Retirement", bn: "অবসর" } },
-  { Icon: Mountain, color: "#6366F1", name: { en: "Vision", bn: "স্বপ্ন" } },
   { Icon: CalendarOff, color: "#64748B", name: { en: "Bank holidays", bn: "ব্যাংক ছুটি" } },
 ];
 

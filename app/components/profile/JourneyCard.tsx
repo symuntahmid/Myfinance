@@ -12,7 +12,7 @@ const TEXT = {
   bn: { title: "আমার যাত্রা", empty: "আপনার গল্প শুরু হবে প্রথম হিসাব লেখা থেকে। আজই একটি লিখুন।" },
 } as const;
 
-const EVENTS = ["transactionsUpdated", "debtsUpdated", "visionUpdated", "journeyUpdated", "languageUpdated"];
+const EVENTS = ["transactionsUpdated", "debtsUpdated", "journeyUpdated", "languageUpdated"];
 
 export default function JourneyCard() {
   const { language } = useLanguage();

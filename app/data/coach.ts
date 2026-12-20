@@ -21,8 +21,6 @@ import { buildProgress } from "@/app/data/progress";
 import { formatCurrency } from "@/app/utils/currency";
 import { categoryLabel } from "@/app/data/categoryLabel";
 import { dayOf, todayLocal } from "@/app/utils/date";
-import { trackMonths } from "@/app/data/dreamRoad";
-import { getVision } from "@/app/data/vision";
 import { OCCASION_META, daysUntil, expectedSaved, upcomingOccasions } from "@/app/data/occasions";
 
 export type Lang = "en" | "bn";
@@ -38,8 +36,6 @@ export type CoachTip = {
 export type Afford = {
   verdict: "yes" | "tight" | "no";
   text: string;
-  // what this spend means for this month's saving target (My Vision), if there is a plan
-  dream: string | null;
 };
 
 export type CoachState = {
@@ -224,8 +220,8 @@ export function buildCoach(lang: Lang, now: Date = new Date()): CoachState {
         `Your cash covers about ${progress.runway} month of spending. Aim for 1 month first, then 3.`,
         `আপনার নগদ টাকা প্রায় ${progress.runway} মাসের খরচ চালাবে। আগে ১ মাস, তারপর ৩ মাসের লক্ষ্য রাখুন।`
       ),
-      href: "/vision",
-      cta: pick(lang, "Freedom path", "ফ্রিডম পাথ"),
+      href: "/retire",
+      cta: pick(lang, "Retirement plan", "অবসরের পরিকল্পনা"),
     });
   }
 
@@ -342,86 +338,15 @@ export function buildCoach(lang: Lang, now: Date = new Date()): CoachState {
     });
   }
 
-  /* 9. The dream: this month's saving target */
-  try {
-    const vision = getVision();
-
-    if (vision.road) {
-      const month = trackMonths(vision.road);
-      const target = vision.road.monthly;
-      const left = Math.max(target - month.saved, 0);
-
-      if (left <= 0) {
-        tips.push({
-          id: "dreamWin",
-          tone: "win",
-          text: pick(
-            lang,
-            `You met this month's saving target of ${money(target)}. A real step toward your dream.`,
-            `এই মাসের ${money(target)} জমানোর লক্ষ্য পূর্ণ হয়েছে। স্বপ্নের দিকে একটি সত্যিকারের ধাপ।`
-          ),
-          href: "/vision",
-          cta: pick(lang, "Open My Vision", "আমার স্বপ্ন দেখুন"),
-        });
-      } else if (now.getDate() >= 15 && month.saved < target * 0.5) {
-        tips.push({
-          id: "dreamBehind",
-          tone: "nudge",
-          text: pick(
-            lang,
-            `You have kept ${money(month.saved)} of this month's ${money(target)} target. ${money(left)} to go.`,
-            `এই মাসের ${money(target)} লক্ষ্যের মধ্যে ${money(month.saved)} জমেছে। আর ${money(left)} বাকি।`
-          ),
-          href: "/vision",
-          cta: pick(lang, "Open My Vision", "আমার স্বপ্ন দেখুন"),
-        });
-      }
-    } else if (vision.dream !== null) {
-      tips.push({
-        id: "dreamPlan",
-        tone: "nudge",
-        text: pick(
-          lang,
-          "You have a dream. Choose a plan to see what to save each month.",
-          "আপনার একটি স্বপ্ন আছে। প্রতি মাসে কত জমাবেন দেখতে একটি পরিকল্পনা বেছে নিন।"
-        ),
-        href: "/vision",
-        cta: pick(lang, "Choose a plan", "পরিকল্পনা বেছে নিন"),
-      });
-    }
-  } catch {
-    /* no vision yet */
-  }
-
   const order = { warn: 0, nudge: 1, win: 2 } as const;
 
   tips.sort((a, b) => order[a.tone] - order[b.tone]);
-
-  /* What a spend means for this month's saving target. */
-  const dreamNote = (amount: number): string | null => {
-    try {
-      const road = getVision().road;
-
-      if (!road || !(amount > 0) || road.monthly <= 0) return null;
-
-      const percent = Math.round((amount / road.monthly) * 100);
-
-      return pick(
-        lang,
-        `For your dream: this is ${percent}% of this month's saving target of ${money(road.monthly)}.`,
-        `আপনার স্বপ্নের জন্য: এটা এই মাসের ${money(road.monthly)} জমানোর লক্ষ্যের ${percent}%।`
-      );
-    } catch {
-      return null;
-    }
-  };
 
   const afford = (amount: number): Afford => {
     if (!(amount > 0)) {
       return {
         verdict: "no",
         text: pick(lang, "Type an amount first.", "আগে টাকার অঙ্ক লিখুন।"),
-        dream: null,
       };
     }
 
@@ -433,7 +358,6 @@ export function buildCoach(lang: Lang, now: Date = new Date()): CoachState {
           `No. You hold ${money(cash)}, which is ${money(amount - cash)} short.`,
           `না। আপনার কাছে ${money(cash)} আছে, ${money(amount - cash)} কম পড়ছে।`
         ),
-        dream: dreamNote(amount),
       };
     }
 
@@ -445,7 +369,6 @@ export function buildCoach(lang: Lang, now: Date = new Date()): CoachState {
           `You can pay it, but ${money(billsLeft)} of bills are still due this month. You would have only ${money(cash - amount)} left for them. Wait if you can.`,
           `দিতে পারবেন, কিন্তু এই মাসে ${money(billsLeft)} এর বিল বাকি। তখন বিলের জন্য মাত্র ${money(cash - amount)} থাকবে। পারলে অপেক্ষা করুন।`
         ),
-        dream: dreamNote(amount),
       };
     }
 
@@ -458,7 +381,6 @@ export function buildCoach(lang: Lang, now: Date = new Date()): CoachState {
         `Yes. After this you still have ${money(safe - amount)} free, about ${money(left)} a day.`,
         `হ্যাঁ। এরপরও ${money(safe - amount)} খরচের জন্য থাকবে, দিনে প্রায় ${money(left)}।`
       ),
-      dream: dreamNote(amount),
     };
   };
 

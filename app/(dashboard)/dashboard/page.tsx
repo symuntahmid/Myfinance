@@ -15,7 +15,6 @@ import BackupNudge from "@/app/components/BackupNudge";
 import InstallPrompt from "@/app/components/InstallPrompt";
 import FirstRunWelcome from "@/app/components/FirstRunWelcome";
 
-import VisionCard from "@/app/components/VisionCard";
 import PromoZone from "@/app/components/PromoZone";
 import RecentTransactions from "../../components/RecentTransactions";
 
@@ -38,7 +37,6 @@ export default function Dashboard() {
 
         <RecentTransactions />
 
-        <VisionCard />
 
         <PromoZone />
 

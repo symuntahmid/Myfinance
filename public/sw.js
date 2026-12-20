@@ -22,7 +22,7 @@ const ROUTES = [
   "/profile/badges", "/profile/edit", "/recurring", "/reminders", "/reports",
   "/retire", "/settings", "/settings/country", "/settings/currency",
   "/settings/language", "/somiti", "/tax", "/tax/summary", "/terms", "/trip-split", "/zakat",
-  "/vision", "/opportunities",
+  "/opportunities",
 ];
 
 /* A redirected answer cannot be used for a page load later, so rebuild it plain. */

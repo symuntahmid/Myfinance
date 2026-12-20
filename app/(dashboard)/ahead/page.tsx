@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BadgeCheck, Mountain, Moon, Sunset, Target, Users } from "lucide-react";
+import { BadgeCheck, Moon, Sunset, Target, Users } from "lucide-react";
 
 import PageHeader from "@/app/components/PageHeader";
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -12,7 +12,6 @@ const TEXT = {
     title: "Plan ahead",
     sub: "Decide where your money goes, and see where it takes you.",
     items: [
-      { href: "/vision", icon: Mountain, name: "My Vision", about: "Your dream, one small step a day" },
       { href: "/goals", icon: Target, name: "Savings goals", about: "A trip, a phone, anything you want" },
       { href: "/occasions", icon: Moon, name: "Eid and festivals", about: "Put aside for the big days" },
       { href: "/debt-plan", icon: BadgeCheck, name: "Debt free", about: "Pay off what you owe, smartly" },
@@ -24,7 +23,6 @@ const TEXT = {
     title: "সামনের পরিকল্পনা",
     sub: "টাকা কোথায় যাবে ঠিক করুন, আর দেখুন সামনে কী হতে পারে।",
     items: [
-      { href: "/vision", icon: Mountain, name: "আমার স্বপ্ন", about: "বড় স্বপ্ন, প্রতিদিন এক ধাপ" },
       { href: "/goals", icon: Target, name: "সঞ্চয়ের লক্ষ্য", about: "ভ্রমণ, ফোন, যা চান" },
       { href: "/occasions", icon: Moon, name: "ঈদ ও উৎসব", about: "বড় দিনের জন্য আলাদা করুন" },
       { href: "/debt-plan", icon: BadgeCheck, name: "দেনামুক্ত", about: "দেনা শোধ করুন বুদ্ধি করে" },

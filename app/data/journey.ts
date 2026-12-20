@@ -4,7 +4,7 @@
 import { getDebts } from "@/app/data/netWorth";
 import { buildProgress } from "@/app/data/progress";
 import { getTransactions } from "@/app/data/transactions";
-import { isoDay, sayAmount } from "@/app/data/vision";
+import { isoDay, sayAmount } from "@/app/data/format";
 
 export const JOURNEY_KEY = "myfinance-journey";
 

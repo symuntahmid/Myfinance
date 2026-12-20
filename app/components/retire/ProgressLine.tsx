@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 
-import { milestones, sayAmount } from "@/app/data/vision";
+import { milestones, sayAmount } from "@/app/data/format";
 
-/* A slim path to the dream: a dashed line, a pin for where you are, and the
+/* A slim path to the goal: a dashed line, a pin for where you are, and the
    stops on the way (1 lakh, 5 lakh, 10 lakh...). It replaces the big picture
    cards, so it takes one thin row. `compact` shows only the stops near you. */
 
