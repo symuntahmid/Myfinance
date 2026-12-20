@@ -10,6 +10,7 @@ import QuickAddSheet from "@/app/components/QuickAddSheet";
 
 import BudgetRings from "@/app/components/BudgetRings";
 import ServicesGrid from "@/app/components/ServicesGrid";
+import NextStepCard from "@/app/components/NextStepCard";
 
 import BackupNudge from "@/app/components/BackupNudge";
 import InstallPrompt from "@/app/components/InstallPrompt";
@@ -34,6 +35,8 @@ export default function Dashboard() {
         <BudgetRings />
 
         <ServicesGrid />
+
+        <NextStepCard />
 
         <RecentTransactions />
 
