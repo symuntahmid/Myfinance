@@ -260,6 +260,23 @@ const NEW = {
     freeBy: "Free by",
     owed: "left",
     youOwe: "You owe",
+    owedLabel: "Balance",
+    minLabel: "Minimum",
+    rateLabel: "Interest",
+    paidOffIn: "Paid off in {n} months",
+    paidOffNever: "Add a minimum payment to see when",
+    payFirst: "Pay extra here first",
+    yourDebtsSub: "Tap a debt to change it",
+    stratTitle: "How should the extra go?",
+    avalName: "Avalanche",
+    snowName: "Snowball",
+    advantage: "Advantage",
+    tactic: "Tactic",
+    avalAdv: "Pays the least interest",
+    avalTac: "Highest interest rate first",
+    snowAdv: "Quick wins keep you going",
+    snowTac: "Smallest balance first",
+    stratResult: "{n} months, {i} interest",
     pct: "{p}% paid",
     monthsTo: "months to go",
     freeOn: "Free by {d}",
@@ -291,6 +308,23 @@ const NEW = {
     freeBy: "মুক্ত হবেন",
     owed: "বাকি",
     youOwe: "আপনার ঋণ",
+    owedLabel: "বাকি",
+    minLabel: "ন্যূনতম",
+    rateLabel: "সুদ",
+    paidOffIn: "{n} মাসে শোধ হবে",
+    paidOffNever: "কবে শোধ হবে দেখতে ন্যূনতম কিস্তি দিন",
+    payFirst: "বাড়তি টাকা আগে এখানে",
+    yourDebtsSub: "বদলাতে ঋণে চাপ দিন",
+    stratTitle: "বাড়তি টাকা কোথায় যাবে?",
+    avalName: "সুদ আগে",
+    snowName: "ছোট আগে",
+    advantage: "সুবিধা",
+    tactic: "কৌশল",
+    avalAdv: "সবচেয়ে কম সুদ দিতে হয়",
+    avalTac: "বেশি সুদের ঋণ আগে",
+    snowAdv: "দ্রুত জয় এগিয়ে যেতে সাহস দেয়",
+    snowTac: "ছোট বাকি আগে",
+    stratResult: "{n} মাস, সুদ {i}",
     pct: "{p}% শোধ",
     monthsTo: "মাস বাকি",
     freeOn: "মুক্ত {d}",
@@ -511,6 +545,35 @@ function DebtSheet({
 }
 
 /* ---------- page ---------- */
+
+const HUES = ["#E0A526", "#E0568F", "#2BB5A0", "#7C5CE0", "#3B82C4"];
+
+/* A ring that fills as the debt is paid. */
+function DebtRing({ pct, hue }: { pct: number; hue: string }) {
+  const r = 30;
+  const c = 2 * Math.PI * r;
+  const clamped = Math.min(Math.max(pct, 0), 100);
+
+  return (
+    <svg viewBox="0 0 76 76" className="h-[76px] w-[76px] shrink-0" role="img" aria-label={`${clamped}%`}>
+      <circle cx="38" cy="38" r={r} fill="none" stroke={`color-mix(in srgb, ${hue} 22%, transparent)`} strokeWidth="9" />
+      <circle
+        cx="38"
+        cy="38"
+        r={r}
+        fill="none"
+        stroke={hue}
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeDasharray={`${(c * clamped) / 100} ${c}`}
+        transform="rotate(-90 38 38)"
+      />
+      <text x="38" y="43" textAnchor="middle" fontSize="15" fontWeight="700" fill="currentColor">
+        {clamped}%
+      </text>
+    </svg>
+  );
+}
 
 export default function DebtPlanPage() {
   const { t, language } = useLanguage();
@@ -853,7 +916,80 @@ export default function DebtPlanPage() {
             )}
           </section>
 
-          {/* 2. what to do now */}
+          {/* 2. your debts, one card each */}
+
+          {debts.length > 0 && (
+            <section>
+              <div className="mb-2 flex items-baseline justify-between gap-3">
+                <h2 className="text-base font-bold">{L.yourDebts}</h2>
+                <p className="text-xs text-[var(--muted)]">{N.yourDebtsSub}</p>
+              </div>
+
+              <ul className="space-y-3">
+                {debts.map((d, index) => {
+                  const original = originalOf(d);
+                  const pct = Math.round(((original - d.amount) / original) * 100);
+                  const hue = HUES[index % HUES.length];
+                  const months = result?.plan.cleared.find((c) => c.id === d.id)?.month;
+
+                  return (
+                    <li key={d.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSheet(d.id)}
+                        aria-label={`${L.edit}: ${d.name}`}
+                        className="flex w-full items-center gap-4 rounded-3xl border p-4 text-left active:scale-[0.99]"
+                        style={{
+                          background: `color-mix(in srgb, ${hue} 12%, var(--card))`,
+                          borderColor: `color-mix(in srgb, ${hue} 40%, var(--border))`,
+                        }}
+                      >
+                        <DebtRing pct={d.amount > 0 ? pct : 100} hue={hue} />
+
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-base font-bold">
+                            {d.emoji} {d.name}
+                          </span>
+
+                          <span className="block text-xs text-[var(--muted)]">
+                            {d.amount <= 0
+                              ? `🌾 ${L.cleared}`
+                              : months
+                              ? fill(N.paidOffIn, { n: fmt(months) })
+                              : N.paidOffNever}
+                          </span>
+
+                          <span className="mt-1.5 block text-xl font-bold [font-variant-numeric:tabular-nums]">{money(d.amount)}</span>
+
+                          <span className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-[var(--muted)] [font-variant-numeric:tabular-nums]">
+                            {d.minPay ? (
+                              <span>
+                                {N.minLabel} <b className="text-[var(--foreground)]">{money(d.minPay)}</b>
+                              </span>
+                            ) : null}
+                            {d.rate ? (
+                              <span>
+                                {N.rateLabel} <b className="text-[var(--foreground)]">{fmt(d.rate)}%</b>
+                              </span>
+                            ) : null}
+                            {d.dueDay ? <span>{fill(L.duePill, { n: fmt(d.dueDay) })}</span> : null}
+                          </span>
+
+                          {d.id === focusId && d.amount > 0 && (
+                            <span className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ background: `color-mix(in srgb, ${hue} 28%, transparent)` }}>
+                              {N.payFirst}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          {/* 3. what to do now */}
 
           {open.length > 0 && (
             <section>
@@ -994,7 +1130,7 @@ export default function DebtPlanPage() {
             </section>
           )}
 
-          {/* 3. pay a little extra */}
+          {/* 4. pay a little extra */}
 
           {open.length > 0 && (
             <section className="space-y-3 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4">
@@ -1037,31 +1173,43 @@ export default function DebtPlanPage() {
               </p>
 
               {open.length > 1 && (
-                <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-[var(--muted)]">{N.extraGoes}</p>
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-[var(--muted)]">{N.stratTitle}</p>
 
                   <div className="grid grid-cols-2 gap-2">
                     {(
                       [
-                        ["avalanche", N.hi, N.hiHint],
-                        ["snowball", N.lo, N.loHint],
-                      ] as [Strategy, string, string][]
-                    ).map(([id, label, hint]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-pressed={strategy === id}
-                        onClick={() => update({ strategy: id })}
-                        className={`rounded-2xl border px-3 py-2 text-left ${
-                          strategy === id
-                            ? "border-[var(--primary)] bg-[var(--primary)] text-white"
-                            : "border-[var(--border)]"
-                        }`}
-                      >
-                        <span className="block text-sm font-bold leading-tight">{label}</span>
-                        <span className="block text-[11px] opacity-80">{hint}</span>
-                      </button>
-                    ))}
+                        ["avalanche", N.avalName, N.avalAdv, N.avalTac],
+                        ["snowball", N.snowName, N.snowAdv, N.snowTac],
+                      ] as [Strategy, string, string, string][]
+                    ).map(([id, name, adv, tac]) => {
+                      const sim = simulate(debts, extra, id);
+                      const on = strategy === id;
+
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => update({ strategy: id })}
+                          className={`rounded-2xl border-2 p-3 text-left ${on ? "border-[var(--primary)] bg-[var(--background)]" : "border-[var(--border)]"}`}
+                        >
+                          <span className="block text-sm font-bold">{name}</span>
+
+                          <span className="mt-2 block text-[10px] font-bold text-[var(--primary)]">{N.advantage}</span>
+                          <span className="block text-xs leading-snug">{adv}</span>
+
+                          <span className="mt-2 block text-[10px] font-bold text-[var(--primary)]">{N.tactic}</span>
+                          <span className="block text-xs leading-snug">{tac}</span>
+
+                          {!sim.never && (
+                            <span className="mt-2 block border-t border-[var(--border)] pt-2 text-[11px] text-[var(--muted)] [font-variant-numeric:tabular-nums]">
+                              {fill(N.stratResult, { n: fmt(sim.months), i: money(sim.interest) })}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -1086,65 +1234,6 @@ export default function DebtPlanPage() {
                     {remindMsg === "on" ? L.remindOn : L.remindNeed}
                   </p>
                 )}
-              </div>
-            </section>
-          )}
-
-          {/* 4. your debts */}
-
-          {debts.length > 0 && (
-            <section>
-              <h2 className="mb-2 text-base font-bold">{L.yourDebts}</h2>
-
-              <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4">
-                <ul className="divide-y divide-[var(--border)]">
-                  {debts.map((d) => {
-                    const original = originalOf(d);
-                    const pct = Math.round(((original - d.amount) / original) * 100);
-
-                    return (
-                      <li key={d.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSheet(d.id)}
-                          aria-label={`${L.edit}: ${d.name}`}
-                          className="flex w-full items-center gap-3 py-3 text-left"
-                        >
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-lg">
-                            {d.emoji}
-                          </span>
-
-                          <span className="min-w-0 flex-1">
-                            <span className="flex items-baseline justify-between gap-2">
-                              <span className="truncate text-sm font-semibold">{d.name}</span>
-
-                              <span className="shrink-0 text-sm font-bold [font-variant-numeric:tabular-nums]">
-                                {d.amount > 0 ? money(d.amount) : `🌾 ${L.cleared}`}
-                              </span>
-                            </span>
-
-                            <span className="mt-1.5 block h-1.5 rounded-full bg-[var(--border)]">
-                              <span
-                                className="block h-1.5 rounded-full bg-[var(--primary)]"
-                                style={{ width: `${Math.min(Math.max(pct, 0), 100)}%` }}
-                              />
-                            </span>
-
-                            <span className="mt-1 block text-[11px] text-[var(--muted)]">
-                              {[
-                                d.rate ? fill(L.ratePill, { r: fmt(d.rate) }) : "",
-                                d.minPay ? fill(L.minPill, { a: money(d.minPay) }) : "",
-                                d.dueDay ? fill(L.duePill, { n: fmt(d.dueDay) }) : "",
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
               </div>
             </section>
           )}
