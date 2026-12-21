@@ -1,4 +1,5 @@
 "use client";
+import { playSound } from "@/app/utils/sound";
 import { todayLocal } from "@/app/utils/date";
 import { addInvestment } from "@/app/data/investments";
 import { useMemo, useState, useEffect } from "react";
@@ -343,6 +344,8 @@ function saveTransaction() {
   } else {
 
     addTransaction(transaction);
+
+    playSound(type === "Income" ? "rise" : "coin");
 
 
     // Refresh Summary Cards

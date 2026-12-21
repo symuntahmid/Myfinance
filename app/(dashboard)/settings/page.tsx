@@ -1,5 +1,6 @@
 "use client";
 
+import { playSound, setSoundOn, soundOn } from "@/app/utils/sound";
 import PageHeader from "@/app/components/PageHeader";
 import AppLogo from "@/app/components/AppLogo";
 import CustomRemindersEditor from "@/app/components/CustomRemindersEditor";
@@ -26,6 +27,7 @@ import { Globe2,
   Coins,
   Bell,
   Moon,
+  Volume2,
   MessageSquare,
   ShieldCheck,
   Check,
@@ -214,6 +216,13 @@ function Modal({
 export default function Settings() {
 
 const { t, language: languageCode } = useLanguage();
+  const [sound, setSound] = useState(true);
+
+  useEffect(() => {
+    const load = () => setSound(soundOn());
+
+    load();
+  }, []);
   const {
   theme,
   toggleTheme,
@@ -470,6 +479,29 @@ const [passcodeConfirm, setPasscodeConfirm] =
                   theme === "dark" ? "left-6" : "left-1"
                 }`}
               />
+            </span>
+          }
+        />
+        <Divider />
+
+        <SettingRow
+          icon={<Volume2 size={18} />}
+          title={languageCode === "bn" ? "শব্দ" : "Sound effects"}
+          onClick={() => {
+            const next = !sound;
+
+            setSoundOn(next);
+            setSound(next);
+
+            if (next) playSound("coin", true);
+          }}
+          right={
+            <span
+              role="switch"
+              aria-checked={sound}
+              className={`relative h-6 w-11 shrink-0 rounded-full transition ${sound ? "bg-[var(--primary)]" : "bg-[var(--border)]"}`}
+            >
+              <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-all ${sound ? "left-6" : "left-1"}`} />
             </span>
           }
         />

@@ -9,6 +9,7 @@ import { requestNotificationPermission } from "@/app/services/browserNotificatio
 import { formatCurrency } from "@/app/utils/currency";
 import { accountName, getAccounts, getBalances, type Account } from "@/app/data/accounts";
 import { bankClosed, isoOf, lastOpenDay, parseIso } from "@/app/data/bankHolidays";
+import { playSound } from "@/app/utils/sound";
 import { debtName } from "@/app/data/debtNames";
 import TrackTimeline from "@/app/components/debt/TrackTimeline";
 import {
@@ -903,6 +904,8 @@ export default function DebtPlanPage() {
     const from = accounts.find((a) => a.id === fromId);
 
     payDebt(d.id, paid, new Date(), from?.source);
+
+    playSound(d.amount - paid <= 0.005 ? "cheer" : "tick");
 
     setFlash({
       id: d.id,

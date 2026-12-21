@@ -101,7 +101,14 @@ export function goalsHeldOutside(goals: Goal[] = getGoals()): number {
 }
 
 // Set the saved amount by hand (goals that are not linked to an account).
+import { playSound } from "@/app/utils/sound";
+
 export function setGoalSaved(id: string, value: number) {
+  const before = getStoredGoals().find((goal) => goal.id === id);
+  const reached = Boolean(before) && value >= Number(before?.targetAmount) && Number(before?.savedAmount) < Number(before?.targetAmount);
+
+  playSound(reached ? "cheer" : "coin");
+
   saveGoals(
     getStoredGoals().map((goal) =>
       goal.id === id ? { ...goal, savedAmount: Math.max(0, value) } : goal
