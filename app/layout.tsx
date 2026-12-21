@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/app/context/ThemeContext";
 import { LanguageProvider } from "@/app/context/LanguageContext";
 import PwaRegister from "@/app/components/PwaRegister";
 import SplashIntro from "@/app/components/SplashIntro";
+import BanglaDigits from "@/app/components/BanglaDigits";
 
 /* ==========================================
    FONTS
@@ -93,6 +94,7 @@ export default function RootLayout({
 
         <ThemeProvider>
           <LanguageProvider>
+            <BanglaDigits />
             {children}
           </LanguageProvider>
         </ThemeProvider>
