@@ -372,6 +372,7 @@ export function schedule(
       yearly: Math.max(d.rate ?? 0, 0),
       min: Math.max(d.minPay ?? 0, 0),
       day: d.dueDay ?? 1,
+      hasDay: Boolean(d.dueDay),
       covered: paidInMonth(d, now),
     }));
 
@@ -452,7 +453,7 @@ export function schedule(
           kind: part === "min" ? "minimum" : "extra",
           date,
           amount: Math.round(amount),
-          late: due < today,
+          late: d.hasDay && due < today,
         });
       });
     });

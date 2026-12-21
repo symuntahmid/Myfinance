@@ -34,6 +34,7 @@ import {
   storyNumbers,
   syncReminders,
   type DebtPlanState,
+  type Lump,
   type Strategy,
 } from "@/app/data/debtPlan";
 
@@ -380,16 +381,64 @@ const DEFAULT_RATE: Record<string, number> = {
 
 /* ---------- add / edit sheet ---------- */
 
+const SHEET2 = {
+  en: {
+    rateReq: "Interest rate a year (%)",
+    minReq: "Minimum monthly payment",
+    budget: "Total monthly debt payment budget",
+    budgetHint: "Everything you can pay toward all your debts each month. It must cover every minimum payment.",
+    budgetLow: "The budget must cover all the minimum payments: {m}",
+    fillAll: "Fill in every field to see your payoff date.",
+    previewTitle: "Your payoff date",
+    previewLine: "Debt free by {d} · {n} months · about {i} interest",
+    previewNever: "At this payment the debt never ends. Pay more.",
+    added: "Added. You will be debt free by {d}.",
+    dueOpt: "Due day (optional)",
+  },
+  bn: {
+    rateReq: "বছরে সুদের হার (%)",
+    minReq: "মাসে ন্যূনতম কিস্তি",
+    budget: "মাসে ঋণ শোধের মোট বাজেট",
+    budgetHint: "সব ঋণ মিলিয়ে প্রতি মাসে যত টাকা দিতে পারবেন। এটি সব ন্যূনতম কিস্তির সমান বা বেশি হতে হবে।",
+    budgetLow: "বাজেট সব ন্যূনতম কিস্তির সমান বা বেশি হতে হবে: {m}",
+    fillAll: "শোধের তারিখ দেখতে সব ঘর পূরণ করুন।",
+    previewTitle: "আপনার শোধের তারিখ",
+    previewLine: "মুক্ত হবেন {d} · {n} মাস · সুদ প্রায় {i}",
+    previewNever: "এই কিস্তিতে ঋণ কখনো শেষ হবে না। আরও বেশি দিন।",
+    added: "যোগ হয়েছে। আপনি {d} ঋণমুক্ত হবেন।",
+    dueOpt: "কত তারিখে দিতে হয় (ইচ্ছা হলে)",
+  },
+} as const;
+
+function dateIn(months: number, language: "en" | "bn"): string {
+  const date = new Date();
+
+  date.setMonth(date.getMonth() + months);
+
+  return date.toLocaleDateString(language === "bn" ? "bn-BD-u-nu-latn" : "en-GB", { month: "long", year: "numeric" });
+}
+
 function DebtSheet({
   debt,
   onClose,
   language,
+  others,
+  extra,
+  strategy,
+  lumps,
+  onSaved,
 }: {
   debt?: Debt;
   onClose: () => void;
   language: "en" | "bn";
+  others: Debt[];
+  extra: number;
+  strategy: Strategy;
+  lumps: Lump[];
+  onSaved: (extra: number, months: number) => void;
 }) {
   const L = TEXT[language];
+  const X = SHEET2[language];
 
   const [emoji, setEmoji] = useState(debt?.emoji ?? "");
   const [name, setName] = useState(debt?.name ?? "");
@@ -397,11 +446,29 @@ function DebtSheet({
   const [rate, setRate] = useState(debt?.rate ? String(debt.rate) : "");
   const [minPay, setMinPay] = useState(debt?.minPay ? String(debt.minPay) : "");
   const [dueDay, setDueDay] = useState(debt?.dueDay ? String(debt.dueDay) : "");
-  const [more, setMore] = useState(Boolean(debt?.rate || debt?.minPay || debt?.dueDay));
+  const [more, setMore] = useState(Boolean(debt?.dueDay));
+  const othersMin = others.filter((d) => d.amount > 0).reduce((sum, d) => sum + (d.minPay ?? 0), 0);
+  const [budget, setBudget] = useState(others.length > 0 ? String(othersMin + extra) : "");
   const [sure, setSure] = useState(false);
   const [rateTouched, setRateTouched] = useState(Boolean(debt));
 
-  const ready = name.trim().length > 0 && toNum(amount) > 0;
+  const isNew = !debt;
+  const minsAll = othersMin + toNum(minPay);
+  const budgetOk = toNum(budget) >= minsAll && toNum(budget) > 0;
+  const filled = name.trim().length > 0 && toNum(amount) > 0 && toNum(minPay) > 0 && rate !== "";
+
+  const ready = isNew ? filled && budgetOk : name.trim().length > 0 && toNum(amount) > 0;
+
+  // The payoff date, worked out live while the person types.
+  const preview =
+    isNew && filled && budgetOk
+      ? simulate(
+          [...others, { id: "new", amount: toNum(amount), rate: toNum(rate), minPay: toNum(minPay) }],
+          toNum(budget) - minsAll,
+          strategy,
+          lumps
+        )
+      : null;
 
   const save = () => {
     if (!ready) return;
@@ -426,6 +493,8 @@ function DebtSheet({
         minPay: toNum(minPay),
         dueDay: day,
       });
+
+      onSaved(Math.max(toNum(budget) - minsAll, 0), preview && !preview.never ? preview.months : 0);
     }
 
     onClose();
@@ -501,6 +570,39 @@ function DebtSheet({
           />
         </label>
 
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold opacity-70">{X.minReq}</span>
+            <input inputMode="decimal" value={minPay} onChange={(e) => setMinPay(digits(e.target.value))} className={box} />
+          </label>
+
+          <label className="block">
+            <span className="mb-1 block text-xs font-semibold opacity-70">{X.rateReq}</span>
+            <input
+              inputMode="decimal"
+              value={rate}
+              onChange={(e) => {
+                setRateTouched(true);
+                setRate(digits(e.target.value));
+              }}
+              className={box}
+            />
+          </label>
+        </div>
+
+        {isNew && (
+          <label className="block">
+            <span className="mb-1 block text-sm font-semibold">{X.budget}</span>
+            <input inputMode="decimal" value={budget} onChange={(e) => setBudget(digits(e.target.value))} className={`${box} text-xl`} />
+            <span className="mt-1 block text-xs opacity-70">{X.budgetHint}</span>
+            {toNum(budget) > 0 && !budgetOk && filled && (
+              <span className="mt-1 block text-xs font-semibold text-[var(--sun)]">
+                {X.budgetLow.replace("{m}", formatCurrency(Math.round(minsAll)))}
+              </span>
+            )}
+          </label>
+        )}
+
         <div>
           <button
             type="button"
@@ -508,36 +610,36 @@ function DebtSheet({
             onClick={() => setMore(!more)}
             className="text-sm font-bold text-[var(--primary)]"
           >
-            {more ? "−" : "+"} {L.more}
+            {more ? "−" : "+"} {X.dueOpt}
           </button>
 
           {more && (
-            <div className="mt-3 space-y-3">
-              <p className="text-xs opacity-70">{L.moreHint}</p>
-
-              {(
-                [
-                  [L.rate, rate, setRate],
-                  [L.min, minPay, setMinPay],
-                  [L.dueDay, dueDay, setDueDay],
-                ] as const
-              ).map(([label, value, set]) => (
-                <label key={label} className="block">
-                  <span className="mb-1 block text-xs font-semibold opacity-70">{label}</span>
-                  <input
-                    inputMode="decimal"
-                    value={value}
-                    onChange={(e) => {
-                      if (set === setRate) setRateTouched(true);
-                      set(digits(e.target.value));
-                    }}
-                    className={box}
-                  />
-                </label>
-              ))}
-            </div>
+            <label className="mt-3 block">
+              <input inputMode="numeric" value={dueDay} onChange={(e) => setDueDay(digits(e.target.value))} className={box} />
+            </label>
           )}
         </div>
+
+        {isNew && (
+          <div className="rounded-2xl bg-[var(--background)] p-3 text-sm">
+            <p className="text-xs font-semibold opacity-70">{X.previewTitle}</p>
+
+            {preview ? (
+              preview.never ? (
+                <p className="mt-1 font-semibold text-[var(--sun)]">{X.previewNever}</p>
+              ) : (
+                <p className="mt-1 font-bold text-[var(--primary)]">
+                  {X.previewLine
+                    .replace("{d}", dateIn(preview.months, language))
+                    .replace("{n}", preview.months.toLocaleString("en-US"))
+                    .replace("{i}", formatCurrency(Math.round(preview.interest)))}
+                </p>
+              )
+            ) : (
+              <p className="mt-1 opacity-70">{X.fillAll}</p>
+            )}
+          </div>
+        )}
 
         <button
           type="button"
@@ -613,6 +715,7 @@ export default function DebtPlanPage() {
   const [balances, setBalances] = useState<Record<string, number>>({});
   const [fromId, setFromId] = useState<string>("");
   const [remindMsg, setRemindMsg] = useState<"on" | "needDay" | null>(null);
+  const [addedMsg, setAddedMsg] = useState("");
   const [lumpOpen, setLumpOpen] = useState(false);
   const [lumpName, setLumpName] = useState("");
   const [lumpMonth, setLumpMonth] = useState("");
@@ -654,6 +757,14 @@ export default function DebtPlanPage() {
       window.removeEventListener("accountsUpdated", loadMoney);
     };
   }, []);
+
+  useEffect(() => {
+    if (!addedMsg) return;
+
+    const timer = setTimeout(() => setAddedMsg(""), 9000);
+
+    return () => clearTimeout(timer);
+  }, [addedMsg]);
 
   useEffect(() => {
     if (!flash) return;
@@ -888,6 +999,12 @@ export default function DebtPlanPage() {
               <Plus size={20} aria-hidden="true" />
             </button>
           </div>
+
+          {addedMsg && (
+            <p role="status" className="rounded-2xl bg-[var(--gold-soft)] px-4 py-3 text-sm font-bold text-[var(--primary)]">
+              🎉 {addedMsg}
+            </p>
+          )}
 
           {/* 1. where you stand */}
 
@@ -1451,6 +1568,14 @@ export default function DebtPlanPage() {
           key={sheet}
           debt={editing}
           language={lang}
+          others={debts}
+          extra={extra}
+          strategy={strategy}
+          lumps={lumps}
+          onSaved={(newExtra, months) => {
+            update({ extra: newExtra > 0 ? String(newExtra) : "", answer: "owe" });
+            setAddedMsg(months > 0 ? SHEET2[lang].added.replace("{d}", dateIn(months, lang)) : "");
+          }}
           onClose={() => setSheet(null)}
         />
       )}
