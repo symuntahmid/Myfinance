@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Check, ChevronDown, Plus } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Plus, X } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { requestNotificationPermission } from "@/app/services/browserNotification";
@@ -260,6 +260,17 @@ const NEW = {
     freeBy: "Free by",
     owed: "left",
     youOwe: "You owe",
+    budgetLine: "Total each month: {t} (minimums {m} + extra {e})",
+    lumpTitle: "One-time payments",
+    lumpHint: "A bonus, tax refund or gift. It goes on the first debt that month.",
+    lumpAdd: "Add a one-time payment",
+    lumpName: "What is it?",
+    lumpNamePh: "e.g. Eid bonus",
+    lumpMonth: "Month",
+    lumpAmount: "Amount",
+    lumpSave: "Save",
+    lumpRemove: "Remove",
+    lumpWin: "With these, you are free {n} months sooner.",
     owedLabel: "Balance",
     minLabel: "Minimum",
     rateLabel: "Interest",
@@ -308,6 +319,17 @@ const NEW = {
     freeBy: "মুক্ত হবেন",
     owed: "বাকি",
     youOwe: "আপনার ঋণ",
+    budgetLine: "মাসে মোট: {t} (ন্যূনতম {m} + বাড়তি {e})",
+    lumpTitle: "এককালীন টাকা",
+    lumpHint: "বোনাস, কর ফেরত বা উপহার। ওই মাসে প্রথম ঋণে যাবে।",
+    lumpAdd: "এককালীন টাকা যোগ করুন",
+    lumpName: "এটি কী?",
+    lumpNamePh: "যেমন ঈদ বোনাস",
+    lumpMonth: "মাস",
+    lumpAmount: "টাকার অঙ্ক",
+    lumpSave: "সংরক্ষণ",
+    lumpRemove: "মুছুন",
+    lumpWin: "এগুলো দিয়ে আপনি {n} মাস আগে মুক্ত হবেন।",
     owedLabel: "বাকি",
     minLabel: "ন্যূনতম",
     rateLabel: "সুদ",
@@ -591,6 +613,10 @@ export default function DebtPlanPage() {
   const [balances, setBalances] = useState<Record<string, number>>({});
   const [fromId, setFromId] = useState<string>("");
   const [remindMsg, setRemindMsg] = useState<"on" | "needDay" | null>(null);
+  const [lumpOpen, setLumpOpen] = useState(false);
+  const [lumpName, setLumpName] = useState("");
+  const [lumpMonth, setLumpMonth] = useState("");
+  const [lumpAmount, setLumpAmount] = useState("");
 
   useEffect(() => {
     const load = () => {
@@ -650,15 +676,18 @@ export default function DebtPlanPage() {
 
   const extra = state ? toNum(state.extra) : 0;
   const strategy: Strategy = state?.strategy ?? "avalanche";
+  const lumps = state?.lumps ?? [];
 
   const result = useMemo(() => {
     if (debts.length === 0) return null;
 
     return {
-      plan: simulate(debts, extra, strategy),
+      plan: simulate(debts, extra, strategy, lumps),
+      noLumps: simulate(debts, extra, strategy),
       base: simulate(debts, 0, strategy),
     };
-  }, [debts, extra, strategy]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debts, extra, strategy, state?.lumps]);
 
   if (!state) return null;
 
@@ -666,7 +695,7 @@ export default function DebtPlanPage() {
   const fmt = (value: number) =>
     value.toLocaleString("en-US");
 
-  const alloc = allocation(debts, extra, strategy);
+  const alloc = allocation(debts, extra, strategy, lumps);
 
   const originalOf = (d: Debt) =>
     Math.max(
@@ -707,7 +736,7 @@ export default function DebtPlanPage() {
   };
 
   const monthKey = new Date().toISOString().slice(0, 7);
-  const monthRows = schedule(debts, extra, strategy).filter((r) => r.date.slice(0, 7) === monthKey);
+  const monthRows = schedule(debts, extra, strategy, 12, undefined, lumps).filter((r) => r.date.slice(0, 7) === monthKey);
 
   const story = storyNumbers();
 
@@ -1172,6 +1201,14 @@ export default function DebtPlanPage() {
                   : fill(N.extraNudge, { a: money(500) })}
               </p>
 
+              <p className="text-xs font-semibold text-[var(--muted)] [font-variant-numeric:tabular-nums]">
+                {fill(N.budgetLine, {
+                  t: money(open.reduce((sum, d) => sum + (d.minPay ?? 0), 0) + extra),
+                  m: money(open.reduce((sum, d) => sum + (d.minPay ?? 0), 0)),
+                  e: money(extra),
+                })}
+              </p>
+
               {open.length > 1 && (
                 <div className="space-y-2">
                   <p className="text-xs font-semibold text-[var(--muted)]">{N.stratTitle}</p>
@@ -1183,7 +1220,7 @@ export default function DebtPlanPage() {
                         ["snowball", N.snowName, N.snowAdv, N.snowTac],
                       ] as [Strategy, string, string, string][]
                     ).map(([id, name, adv, tac]) => {
-                      const sim = simulate(debts, extra, id);
+                      const sim = simulate(debts, extra, id, lumps);
                       const on = strategy === id;
 
                       return (
@@ -1238,6 +1275,118 @@ export default function DebtPlanPage() {
             </section>
           )}
 
+          {/* one-time payments */}
+
+          {open.length > 0 && (
+            <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-base font-bold">{N.lumpTitle}</h2>
+
+                <button
+                  type="button"
+                  aria-label={N.lumpAdd}
+                  onClick={() => {
+                    setLumpName("");
+                    setLumpAmount("");
+                    setLumpMonth(new Date().toISOString().slice(0, 7));
+                    setLumpOpen(!lumpOpen);
+                  }}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--primary)]"
+                >
+                  <Plus size={18} aria-hidden="true" />
+                </button>
+              </div>
+
+              <p className="mt-1 text-xs text-[var(--muted)]">{N.lumpHint}</p>
+
+              {lumpOpen && (
+                <div className="mt-3 space-y-2 rounded-2xl bg-[var(--background)] p-3">
+                  <label className="block text-xs text-[var(--muted)]">
+                    {N.lumpName}
+                    <input
+                      value={lumpName}
+                      maxLength={30}
+                      placeholder={N.lumpNamePh}
+                      onChange={(e) => setLumpName(e.target.value)}
+                      className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-base font-semibold outline-none focus:border-[var(--primary)]"
+                    />
+                  </label>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="block text-xs text-[var(--muted)]">
+                      {N.lumpMonth}
+                      <input
+                        type="month"
+                        value={lumpMonth}
+                        onChange={(e) => setLumpMonth(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-base font-semibold outline-none focus:border-[var(--primary)]"
+                      />
+                    </label>
+
+                    <label className="block text-xs text-[var(--muted)]">
+                      {N.lumpAmount}
+                      <input
+                        inputMode="numeric"
+                        value={lumpAmount}
+                        onChange={(e) => setLumpAmount(e.target.value.replace(/[^\d]/g, ""))}
+                        className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-base font-semibold outline-none focus:border-[var(--primary)]"
+                      />
+                    </label>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!lumpMonth || !(Number(lumpAmount) > 0)}
+                    onClick={() => {
+                      update({
+                        lumps: [
+                          ...lumps,
+                          { id: `l${lumps.length}-${lumpMonth}-${lumpAmount}`, name: lumpName.trim() || N.lumpTitle, month: lumpMonth, amount: Number(lumpAmount) },
+                        ].sort((a, b) => a.month.localeCompare(b.month)),
+                      });
+                      setLumpOpen(false);
+                    }}
+                    className="w-full rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+                  >
+                    {N.lumpSave}
+                  </button>
+                </div>
+              )}
+
+              {lumps.length > 0 && (
+                <ul className="mt-3 divide-y divide-[var(--border)]">
+                  {lumps.map((l) => (
+                    <li key={l.id} className="flex items-center gap-3 py-2.5">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{l.name}</span>
+                        <span className="block text-xs text-[var(--muted)]">
+                          {new Date(`${l.month}-01T00:00:00`).toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : "en-GB", { month: "long", year: "numeric" })}
+                        </span>
+                      </span>
+
+                      <span className="text-sm font-bold text-[var(--primary)] [font-variant-numeric:tabular-nums]">{money(l.amount)}</span>
+
+                      <button
+                        type="button"
+                        aria-label={N.lumpRemove}
+                        onClick={() => update({ lumps: lumps.filter((x) => x.id !== l.id) })}
+                        className="rounded-full p-1.5 text-[var(--muted)]"
+                      >
+                        <X size={16} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {lumps.length > 0 && result && !result.plan.never && !result.noLumps.never && result.noLumps.months > result.plan.months && (
+                <p className="mt-2 text-sm font-semibold text-[var(--primary)]">
+                  {fill(N.lumpWin, { n: fmt(result.noLumps.months - result.plan.months) })}
+                </p>
+              )}
+            </section>
+          )}
+
           {/* 5. every payment, when you want to look */}
 
           {debts.length > 0 && (
@@ -1261,6 +1410,7 @@ export default function DebtPlanPage() {
                   <TrackTimeline
                     debts={debts}
                     extra={extra}
+                    lumps={lumps}
                     strategy={strategy}
                     lang={lang}
                     money={money}

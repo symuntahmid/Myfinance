@@ -26,10 +26,20 @@ import {
 
 export type Strategy = "avalanche" | "snowball";
 
+/* A one-time payment: a bonus, a tax refund, a gift.
+   It goes on the debt the strategy puts first, in that month. */
+export type Lump = {
+  id: string;
+  name: string;
+  month: string; // "YYYY-MM"
+  amount: number;
+};
+
 export type DebtPlanState = {
   answer: "none" | "owe" | null;
   extra: string;
   strategy: Strategy;
+  lumps: Lump[];
 };
 
 export const DEBT_KEY = "myfinance-debt-plan";
@@ -38,6 +48,7 @@ export const DEFAULT_DEBT_PLAN: DebtPlanState = {
   answer: null,
   extra: "",
   strategy: "avalanche",
+  lumps: [],
 };
 
 export function getDebtPlan(): DebtPlanState {
@@ -68,10 +79,22 @@ export type Payoff = {
 
 const MAX_MONTHS = 600;
 
+/* How much one-time money lands in the month that is `offset` months
+   from now (0 = this month). */
+export function lumpIn(lumps: Lump[] | undefined, offset: number, now: Date = new Date()): number {
+  if (!lumps || lumps.length === 0) return 0;
+
+  const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+
+  return lumps.filter((l) => l.month === key && l.amount > 0).reduce((sum, l) => sum + l.amount, 0);
+}
+
 export function simulate(
   debts: Pick<Debt, "id" | "amount" | "rate" | "minPay">[],
   extra: number,
-  strategy: Strategy
+  strategy: Strategy,
+  lumps: Lump[] = []
 ): Payoff {
   const live = debts
     .filter((d) => d.amount > 0)
@@ -110,7 +133,7 @@ export function simulate(
       interest += charge;
     });
 
-    let left = budget;
+    let left = budget + lumpIn(lumps, month - 1);
 
     live.forEach((d) => {
       if (d.balance <= 0) return;
@@ -178,7 +201,8 @@ export function storyNumbers() {
 export function allocation(
   debts: Pick<Debt, "id" | "amount" | "rate" | "minPay">[],
   extra: number,
-  strategy: Strategy
+  strategy: Strategy,
+  lumps: Lump[] = []
 ): Record<string, number> {
   const open = debts.filter((d) => d.amount > 0);
   const out: Record<string, number> = {};
@@ -187,7 +211,7 @@ export function allocation(
     out[d.id] = Math.min(Math.max(d.minPay ?? 0, 0), d.amount);
   });
 
-  let left = Math.max(extra, 0);
+  let left = Math.max(extra, 0) + lumpIn(lumps, 0);
 
   [...open]
     .sort((a, b) =>
@@ -335,7 +359,8 @@ export function schedule(
   extra: number,
   strategy: Strategy,
   months = 12,
-  now: Date = new Date()
+  now: Date = new Date(),
+  lumps: Lump[] = []
 ): DueRow[] {
   // Balance as it stood at the start of this month.
   const live = debts
@@ -366,7 +391,7 @@ export function schedule(
       if (d.balance > 0) d.balance += d.balance * d.rate;
     });
 
-    let left = budget;
+    let left = budget + lumpIn(lumps, m, now);
 
     live.forEach((d) => {
       if (d.balance <= 0) return;

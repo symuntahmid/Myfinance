@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import type { Debt } from "@/app/data/netWorth";
-import { schedule, type DueRow, type Strategy } from "@/app/data/debtPlan";
+import { schedule, type DueRow, type Lump, type Strategy } from "@/app/data/debtPlan";
 
 type Lang = "en" | "bn";
 
@@ -61,12 +61,14 @@ export default function TrackTimeline({
   extra,
   strategy,
   lang,
+  lumps,
   money,
   onPay,
   focusId,
 }: {
   debts: Debt[];
   extra: number;
+  lumps?: Lump[];
   strategy: Strategy;
   lang: Lang;
   money: (n: number) => string;
@@ -85,7 +87,7 @@ export default function TrackTimeline({
   const [pickDay, setPickDay] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  const rows = schedule(debts, extra, strategy);
+  const rows = schedule(debts, extra, strategy, 12, undefined, lumps);
   const debtOf = (id: string) => debts.find((d) => d.id === id);
   const locale = lang === "bn" ? "bn-BD-u-nu-latn" : "en-GB";
 
