@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, Check, ChevronDown, Plus, X } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, ChevronRight, Plus, X } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { requestNotificationPermission } from "@/app/services/browserNotification";
@@ -271,7 +271,7 @@ const NEW = {
     lumpSave: "Save",
     lumpRemove: "Remove",
     lumpWin: "With these, you are free {n} months sooner.",
-    owedLabel: "Balance",
+    owedLabel: "Current balance",
     minLabel: "Minimum",
     rateLabel: "Interest",
     paidOffIn: "Paid off in {n} months",
@@ -330,7 +330,7 @@ const NEW = {
     lumpSave: "সংরক্ষণ",
     lumpRemove: "মুছুন",
     lumpWin: "এগুলো দিয়ে আপনি {n} মাস আগে মুক্ত হবেন।",
-    owedLabel: "বাকি",
+    owedLabel: "এখন বাকি",
     minLabel: "ন্যূনতম",
     rateLabel: "সুদ",
     paidOffIn: "{n} মাসে শোধ হবে",
@@ -967,48 +967,54 @@ export default function DebtPlanPage() {
                         type="button"
                         onClick={() => setSheet(d.id)}
                         aria-label={`${L.edit}: ${d.name}`}
-                        className="flex w-full items-center gap-4 rounded-3xl border p-4 text-left active:scale-[0.99]"
+                        className="block w-full rounded-3xl border p-4 text-left active:scale-[0.99]"
                         style={{
                           background: `color-mix(in srgb, ${hue} 12%, var(--card))`,
                           borderColor: `color-mix(in srgb, ${hue} 40%, var(--border))`,
                         }}
                       >
-                        <DebtRing pct={d.amount > 0 ? pct : 100} hue={hue} />
+                        <span className="flex items-start gap-3">
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-base font-bold">
+                              {d.emoji} {d.name}
+                            </span>
 
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-base font-bold">
-                            {d.emoji} {d.name}
-                          </span>
-
-                          <span className="block text-xs text-[var(--muted)]">
-                            {d.amount <= 0
-                              ? `🌾 ${L.cleared}`
-                              : months
-                              ? fill(N.paidOffIn, { n: fmt(months) })
-                              : N.paidOffNever}
-                          </span>
-
-                          <span className="mt-1.5 block text-xl font-bold [font-variant-numeric:tabular-nums]">{money(d.amount)}</span>
-
-                          <span className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-[var(--muted)] [font-variant-numeric:tabular-nums]">
-                            {d.minPay ? (
-                              <span>
-                                {N.minLabel} <b className="text-[var(--foreground)]">{money(d.minPay)}</b>
-                              </span>
-                            ) : null}
-                            {d.rate ? (
-                              <span>
-                                {N.rateLabel} <b className="text-[var(--foreground)]">{fmt(d.rate)}%</b>
-                              </span>
-                            ) : null}
-                            {d.dueDay ? <span>{fill(L.duePill, { n: fmt(d.dueDay) })}</span> : null}
+                            <span className="block text-xs text-[var(--muted)]">
+                              {d.amount <= 0
+                                ? `🌾 ${L.cleared}`
+                                : months
+                                ? fill(N.paidOffIn, { n: fmt(months) })
+                                : N.paidOffNever}
+                            </span>
                           </span>
 
                           {d.id === focusId && d.amount > 0 && (
-                            <span className="mt-2 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ background: `color-mix(in srgb, ${hue} 28%, transparent)` }}>
+                            <span className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ background: `color-mix(in srgb, ${hue} 28%, transparent)` }}>
                               {N.payFirst}
                             </span>
                           )}
+
+                          <ChevronRight size={18} className="mt-0.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
+                        </span>
+
+                        <span className="mt-3 flex items-center gap-4">
+                          <DebtRing pct={d.amount > 0 ? pct : 100} hue={hue} />
+
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[11px] text-[var(--muted)]">{N.owedLabel}</span>
+                            <span className="block text-2xl font-bold leading-tight [font-variant-numeric:tabular-nums]">{money(d.amount)}</span>
+
+                            <span className="mt-2 grid grid-cols-2 gap-3 text-[11px] text-[var(--muted)]">
+                              <span>
+                                {N.minLabel}
+                                <b className="block text-sm text-[var(--foreground)] [font-variant-numeric:tabular-nums]">{d.minPay ? money(d.minPay) : "–"}</b>
+                              </span>
+                              <span>
+                                {N.rateLabel}
+                                <b className="block text-sm text-[var(--foreground)] [font-variant-numeric:tabular-nums]">{d.rate ? `${fmt(d.rate)}%` : "–"}</b>
+                              </span>
+                            </span>
+                          </span>
                         </span>
                       </button>
                     </li>
