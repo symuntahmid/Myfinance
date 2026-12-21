@@ -679,7 +679,7 @@ function DebtRing({ pct, hue }: { pct: number; hue: string }) {
   const clamped = Math.min(Math.max(pct, 0), 100);
 
   return (
-    <svg viewBox="0 0 76 76" className="h-[76px] w-[76px] shrink-0" role="img" aria-label={`${clamped}%`}>
+    <svg viewBox="0 0 76 76" className="h-[64px] w-[64px] shrink-0" role="img" aria-label={`${clamped}%`}>
       <circle cx="38" cy="38" r={r} fill="none" stroke={`color-mix(in srgb, ${hue} 22%, transparent)`} strokeWidth="9" />
       <circle
         cx="38"
@@ -1008,7 +1008,7 @@ export default function DebtPlanPage() {
 
           {/* 1. where you stand */}
 
-          <section className="rounded-3xl bg-[var(--forest)] p-5 text-[var(--on-forest)]">
+          <section className="rounded-3xl bg-[var(--forest)] p-4 text-[var(--on-forest)]">
             {debts.length === 0 ? (
               <div className="space-y-3">
                 <p className="text-base font-semibold">{L.empty}</p>
@@ -1025,38 +1025,37 @@ export default function DebtPlanPage() {
               <p className="text-2xl font-bold">🎉 {L.stages[4]}</p>
             ) : (
               <>
-                <p className="text-sm opacity-75">{N.youOwe}</p>
+                <div className="flex items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs opacity-75">{N.youOwe}</p>
 
-                <p className="text-[40px] font-bold leading-tight tracking-tight [font-variant-numeric:tabular-nums]">
-                  {money(totalOwed)}
-                </p>
+                    <p className="text-3xl font-bold leading-tight [font-variant-numeric:tabular-nums]">{money(totalOwed)}</p>
+                  </div>
 
-                <div className="mt-3 h-2 rounded-full bg-white/20">
+                  {result && !result.plan.never && result.plan.months > 0 && (
+                    <div className="shrink-0 text-right">
+                      <p className="text-base font-bold leading-tight">{freeBy(result.plan.months)}</p>
+                      <p className="text-[11px] opacity-75">
+                        {fmt(result.plan.months)} {N.monthsTo}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-2.5 h-1.5 rounded-full bg-white/20">
                   <div
-                    className="h-2 rounded-full bg-[var(--gold)] transition-all duration-700"
+                    className="h-1.5 rounded-full bg-[var(--gold)] transition-all duration-700"
                     style={{ width: `${Math.min(Math.max(totalPct, 2), 100)}%` }}
                   />
                 </div>
 
-                <p className="mt-1.5 flex justify-between gap-3 text-xs opacity-85">
+                <p className="mt-1.5 flex justify-between gap-3 text-[11px] opacity-85">
                   <span>{fill(N.pct, { p: fmt(totalPct) })}</span>
                   <span>{fill(L.paidSoFar, { a: money(totalOriginal - totalOwed) })}</span>
                 </p>
 
-                {result && !result.plan.never && result.plan.months > 0 ? (
-                  <div className="mt-4 grid grid-cols-2 gap-2 text-center">
-                    <div className="rounded-2xl bg-white/10 px-2 py-2.5">
-                      <p className="text-lg font-bold leading-tight">{fmt(result.plan.months)}</p>
-                      <p className="text-[11px] opacity-75">{N.monthsTo}</p>
-                    </div>
-
-                    <div className="rounded-2xl bg-white/10 px-2 py-2.5">
-                      <p className="text-lg font-bold leading-tight">{freeBy(result.plan.months)}</p>
-                      <p className="text-[11px] opacity-75">{N.freeBy}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="mt-3 rounded-2xl bg-white/10 px-3 py-2 text-sm">{L.needPay}</p>
+                {!(result && !result.plan.never && result.plan.months > 0) && (
+                  <p className="mt-2 rounded-2xl bg-white/10 px-3 py-2 text-sm">{L.needPay}</p>
                 )}
               </>
             )}
@@ -1084,7 +1083,7 @@ export default function DebtPlanPage() {
                         type="button"
                         onClick={() => setSheet(d.id)}
                         aria-label={`${L.edit}: ${d.name}`}
-                        className="block w-full rounded-3xl border p-4 text-left active:scale-[0.99]"
+                        className="block w-full rounded-3xl border p-3.5 text-left active:scale-[0.99]"
                         style={{
                           background: `color-mix(in srgb, ${hue} 12%, var(--card))`,
                           borderColor: `color-mix(in srgb, ${hue} 40%, var(--border))`,
@@ -1114,12 +1113,12 @@ export default function DebtPlanPage() {
                           <ChevronRight size={18} className="mt-0.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
                         </span>
 
-                        <span className="mt-3 flex items-center gap-4">
+                        <span className="mt-2 flex items-center gap-3">
                           <DebtRing pct={d.amount > 0 ? pct : 100} hue={hue} />
 
                           <span className="min-w-0 flex-1">
                             <span className="block text-[11px] text-[var(--muted)]">{N.owedLabel}</span>
-                            <span className="block text-2xl font-bold leading-tight [font-variant-numeric:tabular-nums]">{money(d.amount)}</span>
+                            <span className="block text-xl font-bold leading-tight [font-variant-numeric:tabular-nums]">{money(d.amount)}</span>
 
                             <span className="mt-2 grid grid-cols-2 gap-3 text-[11px] text-[var(--muted)]">
                               <span>
