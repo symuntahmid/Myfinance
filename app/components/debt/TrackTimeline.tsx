@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { debtName } from "@/app/data/debtNames";
 import type { Debt } from "@/app/data/netWorth";
 import { schedule, type DueRow, type Lump, type Strategy } from "@/app/data/debtPlan";
 
@@ -129,7 +130,7 @@ export default function TrackTimeline({
 
           <span className="min-w-0 flex-1 border-b border-[var(--foreground)]/10 pb-3">
             <span className="flex flex-wrap items-center gap-1.5">
-              <span className="truncate text-base font-bold">{d.name}</span>
+              <span className="truncate text-base font-bold">{debtName(d.name, lang)}</span>
 
               <span
                 className="rounded-md px-1.5 py-0.5 text-[11px] font-bold text-white"
@@ -305,7 +306,7 @@ export default function TrackTimeline({
 
                   <span className="min-w-0 flex-1 border-b border-[var(--foreground)]/10 pb-3">
                     <span className="flex items-center gap-1.5">
-                      <span className="truncate text-base font-bold">{h.debt.name}</span>
+                      <span className="truncate text-base font-bold">{debtName(h.debt.name, lang)}</span>
                       <span className="rounded-md bg-[var(--primary)] px-1.5 py-0.5 text-[11px] font-bold text-white">
                         {x.paid}
                       </span>
@@ -396,7 +397,7 @@ export default function TrackTimeline({
                 {dayRows.map((r) => (
                   <li key={r.key} className="flex justify-between gap-3 text-sm">
                     <span className="min-w-0 truncate">
-                      {debtOf(r.debtId)?.emoji} {debtOf(r.debtId)?.name} ·{" "}
+                      {debtOf(r.debtId)?.emoji} {debtName(debtOf(r.debtId)?.name ?? "", lang)} ·{" "}
                       {r.kind === "minimum" ? x.minimum : x.extra}
                     </span>
                     <b>{money(r.amount)}</b>
@@ -406,7 +407,7 @@ export default function TrackTimeline({
                 {dayPaid.map((h) => (
                   <li key={h.key} className="flex justify-between gap-3 text-sm text-[var(--primary)]">
                     <span className="min-w-0 truncate">
-                      {h.debt.emoji} {h.debt.name} · {x.paid}
+                      {h.debt.emoji} {debtName(h.debt.name, lang)} · {x.paid}
                     </span>
                     <b>{money(h.amount)}</b>
                   </li>

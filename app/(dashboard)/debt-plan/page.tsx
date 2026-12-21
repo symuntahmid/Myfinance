@@ -9,6 +9,7 @@ import { requestNotificationPermission } from "@/app/services/browserNotificatio
 import { formatCurrency } from "@/app/utils/currency";
 import { accountName, getAccounts, getBalances, type Account } from "@/app/data/accounts";
 import { bankClosed, isoOf, lastOpenDay, parseIso } from "@/app/data/bankHolidays";
+import { debtName } from "@/app/data/debtNames";
 import TrackTimeline from "@/app/components/debt/TrackTimeline";
 import {
   Employee,
@@ -441,7 +442,7 @@ function DebtSheet({
   const X = SHEET2[language];
 
   const [emoji, setEmoji] = useState(debt?.emoji ?? "");
-  const [name, setName] = useState(debt?.name ?? "");
+  const [name, setName] = useState(debt ? debtName(debt.name, language) : "");
   const [amount, setAmount] = useState(debt ? String(debt.amount || "") : "");
   const [rate, setRate] = useState(debt?.rate ? String(debt.rate) : "");
   const [minPay, setMinPay] = useState(debt?.minPay ? String(debt.minPay) : "");
@@ -907,7 +908,7 @@ export default function DebtPlanPage() {
       id: d.id,
       text:
         d.amount - paid <= 0.005
-          ? fill(L.flashClear, { name: d.name })
+          ? fill(L.flashClear, { name: debtName(d.name, lang) })
           : fill(L.flash, { a: money(paid), left: money(d.amount - paid) }) +
             (from ? ` (${fill(N.fromWord, { a: accountName(from, lang === "bn" ? "bn" : "en") })})` : ""),
     });
@@ -1082,7 +1083,7 @@ export default function DebtPlanPage() {
                       <button
                         type="button"
                         onClick={() => setSheet(d.id)}
-                        aria-label={`${L.edit}: ${d.name}`}
+                        aria-label={`${L.edit}: ${debtName(d.name, lang)}`}
                         className="block w-full rounded-3xl border p-3.5 text-left active:scale-[0.99]"
                         style={{
                           background: `color-mix(in srgb, ${hue} 12%, var(--card))`,
@@ -1092,7 +1093,7 @@ export default function DebtPlanPage() {
                         <span className="flex items-start gap-3">
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-base font-bold">
-                              {d.emoji} {d.name}
+                              {d.emoji} {debtName(d.name, lang)}
                             </span>
 
                             <span className="block text-xs text-[var(--muted)]">
@@ -1227,7 +1228,7 @@ export default function DebtPlanPage() {
 
                           <span className="min-w-0 flex-1">
                             <span className={`block truncate text-sm font-semibold ${clear ? "text-[var(--muted)] line-through" : ""}`}>
-                              {d.emoji} {d.name}
+                              {d.emoji} {debtName(d.name, lang)}
                             </span>
 
                             <span className={`block text-xs ${!clear && late ? "font-semibold text-[var(--sun)]" : "text-[var(--muted)]"}`}>
