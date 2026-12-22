@@ -21,11 +21,15 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+
   async redirects() {
-    // Time machine and Freedom Path now live inside My Vision.
+    // Old pages that were removed now lead somewhere useful.
     return [
-      { source: "/time-machine", destination: "/vision", permanent: false },
-      { source: "/freedom", destination: "/vision", permanent: false },
+      { source: "/time-machine", destination: "/retire", permanent: false },
+      { source: "/freedom", destination: "/retire", permanent: false },
+      { source: "/vision", destination: "/retire", permanent: false },
+      { source: "/opportunities", destination: "/ahead", permanent: false },
     ];
   },
 
@@ -36,6 +40,9 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+          { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=()" },
           ...(isProd

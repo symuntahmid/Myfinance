@@ -76,6 +76,43 @@ function getStoredObject(key: string) {
   }
 }
 
+/* The app lock stays on the phone. A backup file never carries the PIN
+   (its hash could be guessed offline) and a restored file can never switch
+   the lock off or plant a new PIN. */
+const SECURITY_KEYS = ["myfinance-lock-guard", "myfinance-unlocked"];
+const MAX_BACKUP_BYTES = 15 * 1024 * 1024;
+
+function withoutLock(settingsJson: string): string {
+  try {
+    const parsed = JSON.parse(settingsJson);
+
+    if (parsed && typeof parsed === "object") {
+      parsed.passcodeEnabled = false;
+      parsed.passcodeHash = null;
+    }
+
+    return JSON.stringify(parsed);
+  } catch {
+    return settingsJson;
+  }
+}
+
+function keepThisPhonesLock(settingsJson: string): string {
+  try {
+    const incoming = JSON.parse(settingsJson);
+    const mine = JSON.parse(localStorage.getItem("myfinance-settings") || "{}");
+
+    if (incoming && typeof incoming === "object") {
+      incoming.passcodeEnabled = Boolean(mine?.passcodeEnabled);
+      incoming.passcodeHash = typeof mine?.passcodeHash === "string" ? mine.passcodeHash : null;
+    }
+
+    return JSON.stringify(incoming);
+  } catch {
+    return settingsJson;
+  }
+}
+
 /* ==========================================
    EXPORT
 ========================================== */
@@ -92,10 +129,12 @@ export function exportMyFinanceData() {
   for (let i = 0; i < localStorage.length; i += 1) {
     const key = localStorage.key(i);
 
-    if (key && key.startsWith("myfinance-")) {
+    if (key && key.startsWith("myfinance-") && !SECURITY_KEYS.includes(key)) {
       keys[key] = localStorage.getItem(key) ?? "";
     }
   }
+
+  if (keys["myfinance-settings"]) keys["myfinance-settings"] = withoutLock(keys["myfinance-settings"]);
 
   // Remember when the last backup was made (it is kept inside the backup too).
   try {
@@ -160,6 +199,10 @@ export async function importMyFinanceData(
     return;
   }
 
+  if (file.size > MAX_BACKUP_BYTES) {
+    throw new Error("This file is too big to be a backup.");
+  }
+
   const text =
     await file.text();
 
@@ -188,8 +231,17 @@ export async function importMyFinanceData(
 
   if (backup.version === 2 && backup.keys && typeof backup.keys === "object") {
     const entries = Object.entries(backup.keys as Record<string, unknown>).filter(
-      ([key, value]) => key.startsWith("myfinance-") && typeof value === "string"
-    );
+      ([key, value]) =>
+        key.startsWith("myfinance-") &&
+        !SECURITY_KEYS.includes(key) &&
+        typeof value === "string" &&
+        value.length < MAX_BACKUP_BYTES
+    )
+      .slice(0, 500)
+      .map(([key, value]): [string, unknown] => [
+        key,
+        key === "myfinance-settings" ? keepThisPhonesLock(value as string) : value,
+      ]);
 
     if (entries.length === 0) {
       throw new Error("The backup is empty.");
@@ -374,9 +426,11 @@ export async function importMyFinanceData(
     backup.settings &&
     typeof backup.settings === "object"
   ) {
-    saveSettings(
-      backup.settings as Parameters<typeof saveSettings>[0]
-    );
+    saveSettings({
+      ...(backup.settings as Parameters<typeof saveSettings>[0]),
+      passcodeEnabled: getSettings().passcodeEnabled,
+      passcodeHash: getSettings().passcodeHash,
+    });
   }
 
   /* ------------------------------------------
