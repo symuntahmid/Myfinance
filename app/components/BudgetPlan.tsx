@@ -1,5 +1,6 @@
 "use client";
 
+import BudgetBuddy from "@/app/components/BudgetBuddy";
 import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -500,49 +501,56 @@ export default function BudgetPlan() {
           </div>
         </>
       ) : (
-        <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-6 text-center">
-          <div className="mb-3 flex items-center justify-center gap-2">
+        <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-4">
+          <div className="flex items-center justify-center gap-2">
             <button type="button" aria-label={x.prev} onClick={() => setMonth(shiftMonth(month, -1))} className={arrow}>
-              <ChevronLeft size={20} />
+              <ChevronLeft size={18} />
             </button>
 
-            <span className="min-w-[8rem] text-sm font-semibold">{monthTitle(month, lang)}</span>
+            <span className="min-w-[8rem] text-center text-sm font-semibold">{monthTitle(month, lang)}</span>
 
             <button type="button" aria-label={x.next} onClick={() => setMonth(shiftMonth(month, 1))} className={arrow}>
-              <ChevronRight size={20} />
+              <ChevronRight size={18} />
             </button>
           </div>
 
-          <p className="text-4xl">🎯</p>
-          <h2 className="mt-2 text-lg font-semibold">{x.emptyTitle}</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">{x.emptyBody}</p>
+          <div className="mt-2 flex items-center gap-3">
+            <BudgetBuddy size={104} className="shrink-0" />
 
-          <div className="mt-4 flex flex-col gap-2">
+            <div className="min-w-0">
+              <h2 className="text-base font-bold leading-snug">{x.emptyTitle}</h2>
+              <p className="mt-1 text-xs leading-snug text-[var(--muted)]">{x.emptyBody}</p>
+            </div>
+          </div>
+
+          <div className="mt-3 space-y-2">
             {hasSpendToSuggest && (
               <button
                 type="button"
                 onClick={suggest}
-                className="rounded-full bg-[var(--primary)] py-3 text-sm font-semibold text-white"
+                className="w-full rounded-full bg-[var(--primary)] py-3 text-sm font-semibold text-white"
               >
                 {x.suggest}
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setSheet({ kind: "pick" })}
-              className={`${chipBtn} ${hasSpendToSuggest ? "" : "bg-[var(--primary)] text-white"}`}
-            >
-              {x.manual}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setSheet({ kind: "pick" })}
+                className={`${chipBtn} flex-1 ${hasSpendToSuggest ? "" : "bg-[var(--primary)] text-white"}`}
+              >
+                {x.manual}
+              </button>
 
-            <button
-              type="button"
-              onClick={() => copyFromPreviousMonth(month)}
-              className="py-1.5 text-xs font-semibold text-[var(--muted)]"
-            >
-              {x.copy}
-            </button>
+              <button
+                type="button"
+                onClick={() => copyFromPreviousMonth(month)}
+                className={`${chipBtn} flex-1`}
+              >
+                {x.copy}
+              </button>
+            </div>
           </div>
         </section>
       )}
