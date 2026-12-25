@@ -2,6 +2,7 @@
 
 import { ArrowLeftRight, MinusCircle, PlusCircle } from "lucide-react";
 
+import VoiceButton from "@/app/components/VoiceButton";
 import { useLanguage } from "@/app/context/LanguageContext";
 
 /* The three main jobs, one tap each. Floats over the bottom edge of the green header. */
@@ -24,20 +25,24 @@ export default function QuickActions({ onPick }: { onPick: (kind: Kind) => void 
   const x = TEXT[language === "bn" ? "bn" : "en"];
 
   return (
-    <div className="relative -mt-9 grid grid-cols-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] py-3 shadow-[0_6px_18px_rgba(14,59,43,.14)]">
-      {ITEMS.map(({ kind, icon: Icon }, index) => (
-        <button
-          key={kind}
-          type="button"
-          onClick={() => onPick(kind)}
-          className={`flex flex-col items-center gap-1.5 text-xs font-semibold text-[var(--foreground)] active:scale-95 ${
-            index > 0 ? "border-l border-[var(--border)]" : ""
-          }`}
-        >
-          <Icon size={26} strokeWidth={1.8} className="text-[var(--primary)]" aria-hidden="true" />
-          {x[kind]}
-        </button>
-      ))}
+    <div className="relative -mt-10 rounded-3xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-[0_6px_18px_rgba(14,59,43,.14)]">
+      <VoiceButton variant="header" />
+
+      <div className="mt-3 grid grid-cols-3">
+        {ITEMS.map(({ kind, icon: Icon }) => (
+          <button
+            key={kind}
+            type="button"
+            onClick={() => onPick(kind)}
+            className="flex flex-col items-center gap-1 text-xs font-semibold text-[var(--foreground)] active:scale-95"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--primary)_12%,var(--card))]">
+              <Icon size={22} strokeWidth={1.9} className="text-[var(--primary)]" aria-hidden="true" />
+            </span>
+            {x[kind]}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

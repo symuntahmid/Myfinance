@@ -209,12 +209,12 @@ export default function VoiceButton({ variant = "bar" }: { variant?: "bar" | "he
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex h-[56px] w-full items-center gap-3 rounded-2xl bg-white py-1.5 pl-4 pr-1.5 text-left text-[#62726A]"
+          className="flex h-12 w-full items-center gap-3 rounded-2xl bg-[var(--background)] py-1 pl-4 pr-1 text-left text-[var(--muted)]"
         >
           <span className="min-w-0 flex-1 truncate text-sm">{x.headerButton}</span>
 
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)] text-white">
-            <Mic size={22} />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)] text-white">
+            <Mic size={20} />
           </span>
         </button>
       ) : (
