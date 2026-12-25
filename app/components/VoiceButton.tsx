@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Mic, Trash2, X } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
@@ -230,8 +231,9 @@ export default function VoiceButton({ variant = "bar" }: { variant?: "bar" | "he
         </button>
       )}
 
-      {open && (
-        <div className="fixed inset-0 z-[950] flex items-end justify-center sm:items-center">
+      {open &&
+        createPortal(
+        <div className="fixed inset-0 z-[1000] flex items-end justify-center sm:items-center">
           <div className="absolute inset-0 bg-black/40" onClick={close} aria-hidden />
 
           <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-[var(--card)] p-5 pb-8 sm:rounded-3xl">
@@ -407,8 +409,9 @@ export default function VoiceButton({ variant = "bar" }: { variant?: "bar" | "he
               </section>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }
