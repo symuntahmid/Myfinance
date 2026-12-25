@@ -1,7 +1,6 @@
 "use client";
 
 import BudgetBuddy from "@/app/components/BudgetBuddy";
-import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Copy, Plus, Trash2, X } from "lucide-react";
@@ -428,8 +427,6 @@ export default function BudgetPlan() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-4 pb-20">
-      <PageHeader title={x.title} />
-
       {planned > 0 ? (
         <>
           <section className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-4 pb-5 pt-3">
@@ -556,18 +553,7 @@ export default function BudgetPlan() {
       )}
 
       {/* Cash and how it fits the plan */}
-      {totalBalance < 0 ? (
-        <div className="flex items-center justify-between gap-3 rounded-2xl bg-[var(--gold-soft)] p-3 text-sm">
-          <span>{x.negative}</span>
-
-          <Link
-            href="/accounts"
-            className="shrink-0 rounded-full bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white"
-          >
-            {x.setBalances}
-          </Link>
-        </div>
-      ) : (
+      {totalBalance >= 0 && (
         <div className="flex items-center justify-between gap-3 px-1 text-xs text-[var(--muted)]">
           <span>
             {x.cash} <b className="font-semibold text-[var(--foreground)]">{money(totalBalance)}</b>
