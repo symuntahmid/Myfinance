@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 
 import HomeHeader from "@/app/components/HomeHeader";
 import QuickActions from "@/app/components/QuickActions";
 import HomeHero from "@/app/components/HomeHero";
-import QuickAddSheet from "@/app/components/QuickAddSheet";
 
 
 import BudgetRings from "@/app/components/BudgetRings";
@@ -20,14 +18,13 @@ import RecentTransactions from "../../components/RecentTransactions";
 
 
 export default function Dashboard() {
-  const [quick, setQuick] = useState<"expense" | "income" | "transfer" | null>(null);
 
   return (
     <>
       <HomeHeader />
 
       <div className="space-y-3">
-        <QuickActions onPick={setQuick} />
+        <QuickActions />
 
         <HomeHero />
 
@@ -48,11 +45,6 @@ export default function Dashboard() {
 
       <FirstRunWelcome />
 
-      <QuickAddSheet
-        open={quick !== null}
-        initialKind={quick ?? undefined}
-        onClose={() => setQuick(null)}
-      />
     </>
   );
 }

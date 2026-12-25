@@ -5,8 +5,8 @@ import HeaderActions from "@/app/components/HeaderActions";
 import NotificationBell from "@/app/components/NotificationBell";
 import WelcomeBanner from "@/app/components/WelcomeBanner";
 
-/* The green top of Home: just who you are. The voice bar and the three
-   main actions float over its bottom edge (QuickActions). */
+/* The green top of Home: just who you are. The voice bar floats
+   over its bottom edge (QuickActions). */
 
 export default function HomeHeader() {
   return (
