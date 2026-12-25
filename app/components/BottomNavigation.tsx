@@ -18,8 +18,11 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Wallet,
-  LineChart,
+  ArrowLeftRight,
   Ellipsis,
+  MinusCircle,
+  Plus,
+  PlusCircle,
   User,
   Landmark,
   Bell,   
@@ -28,6 +31,7 @@ import {
   X,
 } from "lucide-react";
 
+import QuickAddSheet from "@/app/components/QuickAddSheet";
 import { getSettings } from "@/app/data/settings";
 
 
@@ -50,6 +54,8 @@ export default function BottomNavigation() {
 
   const [moreOpen, setMoreOpen] =
     useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [quick, setQuick] = useState<"expense" | "income" | "transfer" | null>(null);
 
 
 
@@ -129,20 +135,18 @@ export default function BottomNavigation() {
 
 
     {
-      key: "investments",
-      name: bn ? "বিনিয়োগ" : "Invest",
-      href: "/investments",
-      icon: LineChart,
+      key: "add",
+      name: bn ? "যোগ করুন" : "Add",
+      href: "/dashboard",
+      icon: Plus,
     },
-
-
 
     {
       key: "ahead",
       name: t("aheadTitle"),
       href: "/ahead",
       icon: Compass,
-      also: ["/retire", "/goals", "/occasions", "/somiti", "/debt-plan"],
+      also: ["/investments", "/retire", "/goals", "/occasions", "/somiti", "/debt-plan"],
     },
 
     {
@@ -235,6 +239,24 @@ export default function BottomNavigation() {
 
 
 
+
+          if (item.key === "add") {
+            return (
+              <button
+                key={item.key}
+                type="button"
+                aria-label={item.name}
+                onClick={() => setAddOpen(true)}
+                className="relative flex flex-col items-center justify-end pb-2"
+              >
+                <span className="absolute -top-6 flex h-14 w-14 items-center justify-center rounded-full border-4 border-[var(--card)] bg-[var(--primary)] text-white shadow-[0_6px_16px_rgba(0,0,0,.25)] transition-transform active:scale-95">
+                  <Plus size={28} strokeWidth={2.4} />
+                </span>
+
+                <span className="text-[11px] font-medium text-[var(--muted)]">{item.name}</span>
+              </button>
+            );
+          }
 
           if (item.key === "more") {
             return (
@@ -395,6 +417,55 @@ export default function BottomNavigation() {
           </div>,
           document.body
         )}
+
+      {addOpen &&
+        createPortal(
+          <div className="fixed inset-0 z-[1000]">
+            <button type="button" aria-label="close" onClick={() => setAddOpen(false)} className="absolute inset-0 bg-black/40" />
+
+            <div
+              className="absolute bottom-0 left-0 right-0 rounded-t-[32px] bg-[var(--card)] p-5"
+              style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1.5rem)" }}
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <p className="text-lg font-bold">{bn ? "যোগ করুন" : "Add"}</p>
+
+                <button type="button" aria-label="close" onClick={() => setAddOpen(false)} className="rounded-full p-2 text-[var(--muted)]">
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                {(
+                  [
+                    ["expense", bn ? "খরচ" : "Expense", MinusCircle],
+                    ["income", bn ? "আয়" : "Income", PlusCircle],
+                    ["transfer", bn ? "ট্রান্সফার" : "Transfer", ArrowLeftRight],
+                  ] as const
+                ).map(([kind, label, KindIcon]) => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() => {
+                      setAddOpen(false);
+                      setQuick(kind);
+                    }}
+                    className="flex flex-col items-center gap-2 rounded-2xl bg-[var(--background)] py-4 text-sm font-semibold active:scale-95"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--primary)]/12 text-[var(--primary)]">
+                      <KindIcon size={26} strokeWidth={1.9} />
+                    </span>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {quick !== null &&
+        createPortal(<QuickAddSheet open initialKind={quick} onClose={() => setQuick(null)} />, document.body)}
 
     </nav>
 

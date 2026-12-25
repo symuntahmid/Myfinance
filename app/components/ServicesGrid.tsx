@@ -15,6 +15,7 @@ import {
   HandCoins,
   Handshake,
   Landmark,
+  LineChart,
   Moon,
   ReceiptText,
   Repeat,
@@ -45,6 +46,7 @@ const ITEMS: Item[] = [
   { href: "/reminders", icon: Bell, en: "Reminders", bn: "রিমাইন্ডার" },
 
   { href: "/somiti", icon: Handshake, en: "Somiti", bn: "সমিতি" },
+  { href: "/investments", icon: LineChart, en: "Invest", bn: "বিনিয়োগ" },
   { href: "/net-worth", icon: TrendingUp, en: "Net worth", bn: "মোট সম্পদ" },
   { href: "/cash-flow", icon: ArrowLeftRight, en: "Cash flow", bn: "ক্যাশ ফ্লো" },
   { href: "/reports", icon: ChartColumn, en: "Reports", bn: "রিপোর্ট" },
