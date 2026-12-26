@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 
 import QuickAddSheet from "@/app/components/QuickAddSheet";
+import NudgeBubble from "@/app/components/NudgeBubble";
 import { getSettings } from "@/app/data/settings";
 
 
@@ -354,7 +355,8 @@ export default function BottomNavigation() {
 
 
 
-    
+      <NudgeBubble enabled={pathname === "/dashboard" && !moreOpen && !addOpen && !quick} onOpen={() => setAddOpen(true)} />
+
       {moreOpen &&
         typeof document !== "undefined" &&
         createPortal(
