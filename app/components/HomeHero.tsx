@@ -20,9 +20,7 @@ import { monthOfDate, todayLocal } from "@/app/utils/date";
 
 const TEXT = {
   en: {
-    left: "Left to spend",
-    perDay: "{x} a day",
-    daysLeft: "{n} days left this month, after {b} of bills",
+    flow: "Cash flow",
     income: "Income",
     spent: "Spent",
     net: "Net worth",
@@ -32,18 +30,11 @@ const TEXT = {
     over: "Over by {x}",
     nothing: "Add your first entry to see this.",
     days: "{n}d",
-    today: "You can spend today",
-    gone: "Spent today {x}",
-    onTrack: "You are on track today.",
-    close: "Close to today's limit. Go gently.",
-    overToday: "{x} over today. A little less tomorrow evens it out.",
-    monthLeft: "Left this month {x}, after bills",
-    daysShort: "{n} days left",
+    lakh: "L",
+    crore: "Cr",
   },
   bn: {
-    left: "খরচ করার মতো আছে",
-    perDay: "দিনে {x}",
-    daysLeft: "মাসের আর {n} দিন, {b} বিল বাদ দিয়ে",
+    flow: "ক্যাশ ফ্লো",
     income: "আয়",
     spent: "খরচ",
     net: "নিট সম্পদ",
@@ -53,13 +44,8 @@ const TEXT = {
     over: "{x} বেশি খরচ",
     nothing: "প্রথম এন্ট্রি দিলে এটি দেখা যাবে।",
     days: "{n} দিন",
-    today: "আজ খরচ করতে পারেন",
-    gone: "আজ গেছে {x}",
-    onTrack: "আজ আপনি ঠিক পথে আছেন।",
-    close: "আজকের সীমার কাছাকাছি। একটু সাবধানে।",
-    overToday: "আজ {x} বেশি হয়েছে। কাল একটু কম করলেই ঠিক হয়ে যাবে।",
-    monthLeft: "মাসে বাকি {x}, বিল বাদে",
-    daysShort: "আর {n} দিন",
+    lakh: "লাখ",
+    crore: "কোটি",
   },
 } as const;
 
@@ -72,8 +58,40 @@ type State = {
   income: number;
   expense: number;
   investments: Investment[];
-  today: number;
+  months: Month[];
 };
+
+type Month = { key: string; short: string; full: string; income: number; expense: number };
+
+/* The last six months, oldest first, with what came in and what went out. */
+function lastSixMonths(entries: ReturnType<typeof getTransactions>, lang: "en" | "bn"): Month[] {
+  const loc = lang === "bn" ? "bn-BD-u-nu-latn" : "en-US";
+  const [year, month] = todayLocal().split("-").map(Number);
+  const out: Month[] = [];
+
+  for (let back = 5; back >= 0; back -= 1) {
+    const first = new Date(year, month - 1 - back, 1);
+    const key = `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}`;
+    let income = 0;
+    let expense = 0;
+
+    for (const entry of entries) {
+      if (String(entry.date).slice(0, 7) !== key) continue;
+      if (entry.type === "Income") income += entry.amount;
+      if (entry.type === "Expense") expense += entry.amount;
+    }
+
+    out.push({
+      key,
+      short: first.toLocaleDateString(loc, { month: "short" }),
+      full: first.toLocaleDateString(loc, { month: "long", year: "numeric" }),
+      income,
+      expense,
+    });
+  }
+
+  return out;
+}
 
 const chip =
   "flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-semibold text-[var(--foreground)]";
@@ -85,6 +103,7 @@ export default function HomeHero() {
 
   const [state, setState] = useState<State | null>(null);
   const [page, setPage] = useState(0);
+  const [picked, setPicked] = useState(5);
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -106,9 +125,7 @@ export default function HomeHero() {
         income: summary.income,
         expense: summary.expense,
         investments: getInvestments(),
-        today: getTransactions()
-          .filter((t) => t.type === "Expense" && t.date === todayLocal())
-          .reduce((sum, t) => sum + t.amount, 0),
+        months: lastSixMonths(getTransactions(), lang),
       });
     };
 
@@ -140,22 +157,26 @@ export default function HomeHero() {
 
   const { coach, income, expense } = state;
   const hasData = income > 0 || expense > 0 || coach.cash > 0;
-  const usedPct = income > 0 ? Math.min(expense / income, 1.5) : 0;
-  const barColor =
-    expense > income ? "#ef4444" : usedPct >= 0.8 ? "var(--gold)" : "var(--primary)";
 
   const first = state.series[0];
   const last = state.series[state.series.length - 1];
   const diff = first && last ? last.value - first.value : 0;
   const trend = state.series.length >= 2 && diff !== 0;
 
-  /* Today's allowance is fixed for the day: what is left now plus what
-     went today, shared over the days left. So spending today lowers
-     "left today" one for one, and tomorrow starts fresh. */
-  const allowance = (coach.safe + state.today) / Math.max(coach.daysLeft, 1);
-  const daily = coach.cash > 0 && coach.perDay > 0 && allowance > 0;
-  const ratio = daily ? state.today / allowance : 0;
-  const leftToday = Math.max(allowance - state.today, 0);
+  /* Cash flow card: the picked month, and the six-month bars. */
+  const isNow = picked === state.months.length - 1;
+  const shown = state.months[picked] ?? state.months[state.months.length - 1];
+  const flowNet = shown.income - shown.expense;
+  const barMax = Math.max(...state.months.flatMap((m) => [m.income, m.expense]), 1);
+  const barPx = (value: number) => (value > 0 ? Math.max(3, Math.round((value / barMax) * 46)) : 2);
+
+  /* Long amounts get shortened so the two pills never push the card wider. */
+  const short = (value: number) => {
+    if (value >= 10_000_000) return `${(value / 10_000_000).toFixed(1)} ${x.crore}`;
+    if (value >= 100_000) return `${(value / 100_000).toFixed(1)} ${x.lakh}`;
+
+    return formatCurrency(value);
+  };
 
   const biggest = Math.max(income, expense, 1);
   const kept = income - expense;
@@ -195,76 +216,66 @@ export default function HomeHero() {
           }}
           className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {/* 1. Today: one short-horizon number you can act on */}
+          {/* 1. Cash flow: this month's net and six months of bars */}
           <div className={`${slide} h-[150px] px-3.5`}>
             <p className={`${label} flex h-8 items-center`}>
-              {daily ? x.today : x.left}
+              {x.flow} · {isNow ? x.month : shown.full}
             </p>
 
-            <div className="mt-1 flex items-end justify-between gap-3">
-              <p className={big}>{formatCurrency(daily ? leftToday : coach.safe)}</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className={`${big} text-[26px] ${flowNet < 0 ? "text-[var(--foreground)]" : ""}`}>
+                {flowNet < 0 ? "-" : ""}
+                {formatCurrency(Math.abs(flowNet))}
+              </p>
 
-              {daily && state.today > 0 && (
-                <span className="mb-0.5 shrink-0 rounded-full bg-[var(--background)] px-2 py-1 text-xs font-semibold">
-                  {x.gone.replace("{x}", formatCurrency(state.today))}
+              <div className="flex shrink-0 items-center gap-1 text-[11px] font-semibold [font-variant-numeric:tabular-nums]">
+                <span className="rounded-full bg-[var(--success)]/12 px-2 py-0.5 text-[var(--success)]">
+                  +{short(shown.income)}
                 </span>
-              )}
-
-              {!daily && coach.cash > 0 && (
-                <span className="mb-0.5 shrink-0 rounded-full bg-[var(--background)] px-2 py-1 text-xs font-semibold">
-                  {x.perDay.replace("{x}", formatCurrency(coach.perDay))}
-                </span>
-              )}
+                <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-red-600">-{short(shown.expense)}</span>
+              </div>
             </div>
 
-            <p className="mt-1.5 truncate text-xs text-[var(--muted)]">
-              {daily
-                ? ratio > 1
-                  ? x.overToday.replace("{x}", formatCurrency(state.today - allowance))
-                  : ratio >= 0.8
-                  ? x.close
-                  : x.onTrack
-                : x.daysLeft
-                    .replace("{n}", num(coach.daysLeft))
-                    .replace("{b}", formatCurrency(coach.billsLeft))}
-            </p>
+            <div className="mt-1.5 grid grid-cols-6 gap-1">
+              {state.months.map((m, index) => {
+                const on = index === picked;
 
-            <div className="mt-3 h-1.5 rounded-full bg-[var(--border)]">
-              <div
-                className="h-1.5 rounded-full"
-                style={{
-                  width: `${Math.round(Math.min(daily ? ratio : usedPct, 1) * 100)}%`,
-                  background: daily
-                    ? ratio >= 0.8
-                      ? "var(--gold)"
-                      : "var(--primary)"
-                    : barColor,
-                }}
-              />
-            </div>
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    onClick={() => setPicked(index)}
+                    aria-label={m.full}
+                    aria-pressed={on}
+                    className={`flex flex-col items-center rounded-lg pt-0.5 ${on ? "bg-[var(--background)]" : ""}`}
+                  >
+                    <span className="flex h-[48px] items-end gap-[3px]">
+                      <span
+                        className="w-2 rounded-t-sm"
+                        style={{
+                          height: barPx(m.income),
+                          background: m.income > 0 ? "var(--success)" : "var(--border)",
+                        }}
+                      />
+                      <span
+                        className="w-2 rounded-t-sm"
+                        style={{
+                          height: barPx(m.expense),
+                          background: m.expense > 0 ? "#ef4444" : "var(--border)",
+                        }}
+                      />
+                    </span>
 
-            <div className="mt-2 flex justify-between text-xs">
-              {daily ? (
-                <>
-                  <span className="text-[var(--muted)]">
-                    {x.monthLeft.replace("{x}", formatCurrency(coach.safe))}
-                  </span>
-                  <span className="text-[var(--muted)]">
-                    {x.daysShort.replace("{n}", num(coach.daysLeft))}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className="text-[var(--muted)]">
-                    {x.income}{" "}
-                    <b className="font-semibold text-[var(--success)]">+{formatCurrency(income)}</b>
-                  </span>
-                  <span className="text-[var(--muted)]">
-                    {x.spent}{" "}
-                    <b className="font-semibold text-[var(--foreground)]">-{formatCurrency(expense)}</b>
-                  </span>
-                </>
-              )}
+                    <span
+                      className={`mt-0.5 text-[10px] leading-3 ${
+                        on ? "font-bold text-[var(--foreground)]" : "text-[var(--muted)]"
+                      }`}
+                    >
+                      {m.short}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
