@@ -41,8 +41,8 @@ const ITEMS: Item[] = [
   { href: "/zakat", icon: HandCoins, en: "Zakat", bn: "যাকাত" },
 
   { href: "/tax", icon: FileText, en: "Tax", bn: "কর" },
-  { href: "/calculators", icon: Calculator, en: "Calculators", bn: "ক্যালকুলেটর" },
-  { href: "/trip-split", icon: UsersRound, en: "Trip split", bn: "ট্রিপ হিসাব" },
+  { href: "/calculators", icon: Calculator, en: "Calculator", bn: "ক্যালকুলেটর" },
+  { href: "/trip-split", icon: UsersRound, en: "Trip split", bn: "ট্রিপ" },
   { href: "/reminders", icon: Bell, en: "Reminders", bn: "রিমাইন্ডার" },
 
   { href: "/somiti", icon: Handshake, en: "Somiti", bn: "সমিতি" },
@@ -50,11 +50,11 @@ const ITEMS: Item[] = [
   { href: "/net-worth", icon: TrendingUp, en: "Net worth", bn: "মোট সম্পদ" },
   { href: "/cash-flow", icon: ArrowLeftRight, en: "Cash flow", bn: "ক্যাশ ফ্লো" },
   { href: "/reports", icon: ChartColumn, en: "Reports", bn: "রিপোর্ট" },
-  { href: "/money/transactions", icon: ReceiptText, en: "Transactions", bn: "লেনদেন" },
+  { href: "/money/transactions", icon: ReceiptText, en: "History", bn: "লেনদেন" },
   { href: "/occasions", icon: Moon, en: "Festivals", bn: "উৎসব" },
   { href: "/debt-plan", icon: BadgeCheck, en: "Debt free", bn: "দেনামুক্ত" },
-  { href: "/retire", icon: Sunset, en: "Retirement", bn: "অবসর" },
-  { href: "/bank-holidays", icon: CalendarOff, en: "Bank holidays", bn: "ব্যাংক ছুটি" },
+  { href: "/retire", icon: Sunset, en: "Retire", bn: "অবসর" },
+  { href: "/bank-holidays", icon: CalendarOff, en: "Holidays", bn: "ছুটি" },
   { href: "/settings", icon: Settings, en: "Settings", bn: "সেটিংস" },
 ];
 
