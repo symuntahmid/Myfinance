@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { X, Zap, ClipboardPaste, Check, Mic, Camera } from "lucide-react";
+import { X, Zap, ClipboardPaste, Check, Mic, Camera, Calculator } from "lucide-react";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { formatCurrency } from "@/app/utils/currency";
+import MiniCalc from "@/app/components/MiniCalc";
 
 import {
   parseMobileMoneySms,
@@ -267,6 +268,7 @@ function QuickAddPanel({
   const [clipboardFailed, setClipboardFailed] = useState(false);
 
   const [savedAmount, setSavedAmount] = useState<string | null>(null);
+  const [calcOpen, setCalcOpen] = useState(false);
   const [note, setNote] = useState<EntryNote | null>(null);
 
   const amountRef = useRef<HTMLInputElement>(null);
@@ -743,19 +745,44 @@ function QuickAddPanel({
               {kx.q[kind]}
             </label>
 
-            <input
-              ref={amountRef}
-              value={amount}
-              onChange={(event) =>
-                setAmount(cleanAmountInput(event.target.value))
-              }
-              onKeyDown={(event) => {
-                if (event.key === "Enter") saveQuick();
-              }}
-              inputMode="decimal"
-              placeholder="0"
-              className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--background)] px-4 py-4 text-3xl font-bold outline-none focus:border-[var(--primary)]"
-            />
+            <div className="relative mt-2">
+              <input
+                ref={amountRef}
+                value={amount}
+                onChange={(event) =>
+                  setAmount(cleanAmountInput(event.target.value))
+                }
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") saveQuick();
+                }}
+                inputMode="decimal"
+                placeholder="0"
+                className="w-full rounded-2xl border border-[var(--border)] bg-[var(--background)] py-4 pl-4 pr-16 text-3xl font-bold outline-none focus:border-[var(--primary)]"
+              />
+
+              <button
+                type="button"
+                aria-label={language === "bn" ? "ক্যালকুলেটর" : "Calculator"}
+                aria-pressed={calcOpen}
+                onClick={() => setCalcOpen((value) => !value)}
+                className={`absolute right-2.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl active:scale-95 ${
+                  calcOpen ? "bg-[var(--primary)] text-white" : "bg-[var(--primary)]/12 text-[var(--primary)]"
+                }`}
+              >
+                <Calculator size={22} aria-hidden="true" />
+              </button>
+            </div>
+
+            {calcOpen && (
+              <MiniCalc
+                initial={amount}
+                bn={language === "bn"}
+                onUse={(value) => {
+                  setAmount(String(value));
+                  setCalcOpen(false);
+                }}
+              />
+            )}
 
             {kind !== "transfer" && (
               <>
