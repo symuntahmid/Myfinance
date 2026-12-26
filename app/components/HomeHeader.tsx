@@ -5,12 +5,11 @@ import HeaderActions from "@/app/components/HeaderActions";
 import NotificationBell from "@/app/components/NotificationBell";
 import WelcomeBanner from "@/app/components/WelcomeBanner";
 
-/* The green top of Home: just who you are. The voice bar floats
-   over its bottom edge (QuickActions). */
+/* The green top of Home: just who you are. Say-or-type lives in the Add sheet. */
 
 export default function HomeHeader() {
   return (
-    <header className="relative isolate overflow-hidden -mx-4 -mt-5 rounded-b-[32px] bg-[var(--forest)] px-4 pb-14 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+    <header className="relative isolate overflow-hidden -mx-4 -mt-5 rounded-b-[32px] bg-[var(--forest)] px-4 pb-5 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
       <CoverImage />
 
       <div className="flex items-center justify-between gap-3">

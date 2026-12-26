@@ -2,7 +2,6 @@
 
 
 import HomeHeader from "@/app/components/HomeHeader";
-import QuickActions from "@/app/components/QuickActions";
 import HomeHero from "@/app/components/HomeHero";
 
 
@@ -23,9 +22,7 @@ export default function Dashboard() {
     <>
       <HomeHeader />
 
-      <div className="space-y-3">
-        <QuickActions />
-
+      <div className="space-y-3 pt-3">
         <HomeHero />
 
         <BudgetRings />

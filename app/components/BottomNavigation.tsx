@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 
 import QuickAddSheet from "@/app/components/QuickAddSheet";
+import VoiceButton from "@/app/components/VoiceButton";
 import NudgeBubble from "@/app/components/NudgeBubble";
 import { getSettings } from "@/app/data/settings";
 
@@ -460,6 +461,10 @@ export default function BottomNavigation() {
                     {label}
                   </button>
                 ))}
+              </div>
+
+              <div className="mt-3">
+                <VoiceButton variant="header" />
               </div>
             </div>
           </div>,
