@@ -29,7 +29,7 @@ import {
 
 import { useLanguage } from "@/app/context/LanguageContext";
 
-/* Every service, one tap from Home. The first eight are always shown.
+/* Every service, one tap from Home. The first four are always shown.
    The rest sit behind "See more", like the grid people already know from bKash. */
 
 type Item = { href: string; icon: LucideIcon; en: string; bn: string };
@@ -73,39 +73,29 @@ export default function ServicesGrid() {
     <section aria-label={x.title} className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-3 pb-3 pt-4">
       <h2 className="mb-3 px-1 text-sm font-bold">{x.title}</h2>
 
-      {/* Closed: two full rows and a peek of the third, fading out under the button. */}
-      <div className={`relative ${open ? "" : "max-h-[16.5rem] overflow-hidden"}`}>
-        <ul className="grid grid-cols-4 gap-x-1 gap-y-3">
-          {ITEMS.map((item) => {
-            const Icon = item.icon;
+      {/* Closed: only the first row. "See more" opens everything from the second row on. */}
+      <ul className="grid grid-cols-4 gap-x-1 gap-y-3">
+        {(open ? ITEMS : ITEMS.slice(0, 4)).map((item) => {
+          const Icon = item.icon;
 
-            return (
-              <li key={item.href} className="min-w-0">
-                <Link href={item.href} className="flex h-[5.5rem] flex-col items-center gap-1.5 active:scale-95">
-                  <span
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[var(--primary)]"
-                    style={{ background: "color-mix(in srgb, var(--primary) 10%, var(--card))" }}
-                  >
-                    <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
-                  </span>
+          return (
+            <li key={item.href} className="min-w-0">
+              <Link href={item.href} className="flex h-[5.5rem] flex-col items-center gap-1.5 active:scale-95">
+                <span
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[var(--primary)]"
+                  style={{ background: "color-mix(in srgb, var(--primary) 10%, var(--card))" }}
+                >
+                  <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+                </span>
 
-                  <span className="line-clamp-2 w-full text-center text-xs font-medium leading-tight">{item[lang]}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                <span className="line-clamp-2 w-full text-center text-xs font-medium leading-tight">{item[lang]}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
 
-        {!open && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
-            style={{ background: "linear-gradient(to bottom, transparent, var(--card) 80%)" }}
-          />
-        )}
-      </div>
-
-      <div className={open ? "mt-2 flex justify-center" : "relative -mt-6 flex justify-center"}>
+      <div className="mt-1 flex justify-center">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
