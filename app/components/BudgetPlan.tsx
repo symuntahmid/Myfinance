@@ -585,11 +585,10 @@ export default function BudgetPlan() {
         <button
           type="button"
           onClick={() => setSheet({ kind: "pick" })}
-          aria-label={x.add}
-          title={x.add}
-          className="fixed bottom-24 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--primary)] text-white shadow-xl active:scale-95 lg:bottom-6 lg:right-8"
+          className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-[var(--border)] py-3 text-sm font-semibold text-[var(--primary)] active:scale-[.99]"
         >
-          <Plus size={26} />
+          <Plus size={16} aria-hidden="true" />
+          {x.add}
         </button>
       )}
 
