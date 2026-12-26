@@ -25,10 +25,32 @@ import {
   markAllNotificationsRead,
 } from "@/app/services/browserNotification";
 
+import { useLanguage } from "@/app/context/LanguageContext";
+
+const WORDS = {
+  en: {
+    title: "Notifications",
+    sub: "Your reminders",
+    clear: "Clear",
+    done: "You're all caught up",
+    none: "No reminders today.",
+  },
+  bn: {
+    title: "নোটিফিকেশন",
+    sub: "আপনার রিমাইন্ডার",
+    clear: "মুছুন",
+    done: "সব দেখা হয়েছে",
+    none: "আজ কোনো রিমাইন্ডার নেই।",
+  },
+} as const;
+
 
 
 export default function NotificationBell({ onDark = false }: { onDark?: boolean } = {}) {
 
+
+  const { language } = useLanguage();
+  const w = WORDS[language === "bn" ? "bn" : "en"];
 
   const [
     notifications,
@@ -338,7 +360,7 @@ font-bold
 text-[var(--foreground)]
 "
 >
-Notifications
+{w.title}
 </h3>
 
 
@@ -348,7 +370,7 @@ text-xs
 text-[var(--muted)]
 "
 >
-Smart CFO updates
+{w.sub}
 </p>
 
 
@@ -396,7 +418,7 @@ hover:bg-[var(--background)]
 
 <CheckCheck size={14}/>
 
-Clear
+{w.clear}
 
 
 </button>
@@ -458,7 +480,7 @@ text-[var(--foreground)]
 
 >
 
-You&apos;re all caught up 🎉
+{w.done}
 
 </p>
 
@@ -474,7 +496,7 @@ text-[var(--muted)]
 
 >
 
-No reminders today.
+{w.none}
 
 </p>
 

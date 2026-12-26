@@ -1,10 +1,20 @@
 import { getTransactions } from "@/app/data/transactions";
+import { accountName, getAccounts, normalizeSource } from "@/app/data/accounts";
 import { runRecurring } from "@/app/data/recurring";
 
 import { isNotificationRead, sendBrowserNotification } from "@/app/services/browserNotification";
 import { getCustomReminders, getDueReminders } from "@/app/data/customReminders";
 import { getSettings } from "@/app/data/settings";
 import { todayLocal } from "@/app/utils/date";
+import { formatCurrency } from "@/app/utils/currency";
+import { categoryLabel } from "@/app/data/categoryLabel";
+
+const TYPE_BN: Record<string, string> = {
+  Income: "আয়",
+  Expense: "খরচ",
+  Investment: "বিনিয়োগ",
+  Transfer: "ট্রান্সফার",
+};
 
 /* -------------------------------- */
 /* Helpers                          */
@@ -33,6 +43,7 @@ export type ReminderNotification = {
 /* -------------------------------- */
 
 export function getReminderNotifications() {
+  const lang = getSettings().language === "bn" ? "bn" : "en";
   const transactions = getTransactions();
 
   const notifications: ReminderNotification[] = [];
@@ -76,14 +87,20 @@ export function getReminderNotifications() {
       reminderDate.toDateString() ===
       today.toDateString()
     ) {
+      const account = getAccounts().find((a) => a.source === normalizeSource(transaction.source));
+
       const title =
-        transaction.source ||
+        (account ? accountName(account, lang) : transaction.source) ||
         transaction.category ||
         transaction.type;
 
-      const message =
-        transaction.note ||
-        `${transaction.category ?? transaction.type} • $${transaction.amount.toLocaleString()}`;
+      const what = transaction.category
+        ? categoryLabel(transaction.category, lang)
+        : lang === "bn"
+          ? TYPE_BN[transaction.type] ?? transaction.type
+          : transaction.type;
+
+      const message = transaction.note || `${what} • ${formatCurrency(transaction.amount)}`;
 
       notifications.push({
         id: String(transaction.id),
