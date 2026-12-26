@@ -8,7 +8,7 @@
      so a page you never opened still opens offline.
    Bump VERSION to clear old copies. */
 
-const VERSION = "v12";
+const VERSION = "v13";
 const STATIC = `myfinance-static-${VERSION}`;
 const PAGES = `myfinance-pages-${VERSION}`;
 const STAMP = "/__precache-stamp";
