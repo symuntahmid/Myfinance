@@ -29,7 +29,7 @@ import {
 
 import { useLanguage } from "@/app/context/LanguageContext";
 
-/* Every service, one tap from Home. The first four are always shown.
+/* Every service, one tap from Home. The first five are always shown.
    The rest sit behind "See more", like the grid people already know from bKash. */
 
 type Item = { href: string; icon: LucideIcon; en: string; bn: string };
@@ -70,25 +70,25 @@ export default function ServicesGrid() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section aria-label={x.title} className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-3 pb-3 pt-4">
-      <h2 className="mb-3 px-1 text-sm font-bold">{x.title}</h2>
+    <section aria-label={x.title} className="rounded-3xl border border-[var(--border)] bg-[var(--card)] px-2 pb-3 pt-3.5">
+      <h2 className="mb-2 px-2 text-sm font-bold">{x.title}</h2>
 
       {/* Closed: only the first row. "See more" opens everything from the second row on. */}
-      <ul className="grid grid-cols-4 gap-x-1 gap-y-3">
-        {(open ? ITEMS : ITEMS.slice(0, 4)).map((item) => {
+      <ul className="grid grid-cols-5 gap-x-0.5 gap-y-1.5">
+        {(open ? ITEMS : ITEMS.slice(0, 5)).map((item) => {
           const Icon = item.icon;
 
           return (
             <li key={item.href} className="min-w-0">
-              <Link href={item.href} className="flex h-[5.5rem] flex-col items-center gap-1.5 active:scale-95">
+              <Link href={item.href} className="flex h-[4.4rem] flex-col items-center gap-1 active:scale-95">
                 <span
-                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[var(--primary)]"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--primary)]"
                   style={{ background: "color-mix(in srgb, var(--primary) 10%, var(--card))" }}
                 >
-                  <Icon size={26} strokeWidth={1.8} aria-hidden="true" />
+                  <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
                 </span>
 
-                <span className="line-clamp-2 w-full text-center text-xs font-medium leading-tight">{item[lang]}</span>
+                <span className="line-clamp-2 w-full text-center text-[11px] font-medium leading-[1.15]">{item[lang]}</span>
               </Link>
             </li>
           );
