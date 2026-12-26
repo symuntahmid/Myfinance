@@ -8,11 +8,14 @@ import { useLanguage } from "@/app/context/LanguageContext";
 import { getTransactions } from "@/app/data/transactions";
 import { isoDay } from "@/app/data/format";
 
-/* A small friendly bubble above the Add button, once a day.
+/* A small friendly bubble above the Add button, every time the app is opened.
    One line to say hello, seven dashes for the last seven days you wrote something down.
    It never scolds: no entry today is an invitation, an entry today is a thank you. */
 
-const SEEN_KEY = "myfinance-nudge-day";
+/* Lives only as long as the page: a new app open starts it fresh, moving between pages does not. */
+let shownThisOpen = false;
+
+const AWAY_MS = 60_000;
 const SHOW_AFTER_MS = 2200;
 const HIDE_AFTER_MS = 9000;
 
@@ -54,6 +57,30 @@ export default function NudgeBubble({ enabled, onOpen }: { enabled: boolean; onO
   const lang = language === "bn" ? "bn" : "en";
   const x = TEXT[lang];
   const [look, setLook] = useState<Look | null>(null);
+  const [comeBack, setComeBack] = useState(0);
+
+  /* Back in the app after a minute or more away counts as opening it again. */
+  useEffect(() => {
+    let leftAt = 0;
+
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        leftAt = Date.now();
+        return;
+      }
+
+      if (leftAt && Date.now() - leftAt >= AWAY_MS) {
+        shownThisOpen = false;
+        setComeBack((value) => value + 1);
+      }
+
+      leftAt = 0;
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   useEffect(() => {
     if (!enabled) {
@@ -63,11 +90,7 @@ export default function NudgeBubble({ enabled, onOpen }: { enabled: boolean; onO
     let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
     const load = () => {
-      try {
-        if (localStorage.getItem(SEEN_KEY) === isoDay()) {
-          return;
-        }
-      } catch {
+      if (shownThisOpen) {
         return;
       }
 
@@ -91,11 +114,7 @@ export default function NudgeBubble({ enabled, onOpen }: { enabled: boolean; onO
 
       setLook({ title: pick[0], sub: pick[1], days, count });
 
-      try {
-        localStorage.setItem(SEEN_KEY, isoDay());
-      } catch {
-        /* private mode: it may show again, that is fine */
-      }
+      shownThisOpen = true;
 
       hideTimer = setTimeout(() => setLook(null), HIDE_AFTER_MS);
     };
@@ -108,8 +127,10 @@ export default function NudgeBubble({ enabled, onOpen }: { enabled: boolean; onO
       if (hideTimer) {
         clearTimeout(hideTimer);
       }
+
+      setLook(null);
     };
-  }, [enabled, x]);
+  }, [enabled, x, comeBack]);
 
   if (!enabled || !look || typeof document === "undefined") {
     return null;
