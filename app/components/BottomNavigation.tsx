@@ -25,7 +25,8 @@ import {
   PlusCircle,
   User,
   Landmark,
-  Bell,   
+  Bell,
+  Check,
   Compass, 
   Settings,
   X,
@@ -33,6 +34,8 @@ import {
 
 import QuickAddSheet from "@/app/components/QuickAddSheet";
 import VoiceButton from "@/app/components/VoiceButton";
+import { nothingWrittenToday, sayNothingSpent } from "@/app/data/checkIn";
+import { playSound } from "@/app/utils/sound";
 import NudgeBubble from "@/app/components/NudgeBubble";
 import { getSettings } from "@/app/data/settings";
 
@@ -462,6 +465,21 @@ export default function BottomNavigation() {
                   </button>
                 ))}
               </div>
+
+              {nothingWrittenToday() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSound("tick");
+                    sayNothingSpent();
+                    setAddOpen(false);
+                  }}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--border)] py-3 text-sm font-semibold text-[var(--primary)] active:scale-[.99]"
+                >
+                  <Check size={18} aria-hidden="true" />
+                  {bn ? "আজ কিছু খরচ হয়নি" : "Nothing spent today"}
+                </button>
+              )}
 
               <div className="mt-3">
                 <VoiceButton variant="header" />

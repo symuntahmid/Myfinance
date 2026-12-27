@@ -1,5 +1,7 @@
 import { updateStreak } from "./player";
 import {
+  addDays,
+  computeStreak,
   getFreezeData,
   resolveStreak,
   saveFreezeData,
@@ -569,6 +571,59 @@ function updateDailyStreak() {
 
     unlockAchievement(6);
   }
+}
+
+
+/* ==========================================
+   A DAY COUNTS WHEN YOU DO ONE THING
+
+   Writing anything down, or saying "nothing spent
+   today", keeps the streak going. The three daily
+   tasks still give XP, but they no longer decide
+   the streak.
+========================================== */
+
+function savedDays(): string[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(STREAK_HISTORY_KEY) || "[]");
+
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordActiveDay() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  updateDailyStreak();
+
+  window.dispatchEvent(new Event("dailyJourneyUpdated"));
+}
+
+export function isDayCounted(): boolean {
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  return savedDays().includes(getTodayKey());
+}
+
+/* The streak as it stands right now. Before you have done
+   anything today, it counts back from yesterday, so the
+   number is never zero just because the day has started. */
+export function getLiveStreak(): number {
+  if (typeof window === "undefined") {
+    return 0;
+  }
+
+  const today = getTodayKey();
+  const days = savedDays();
+  const start = days.includes(today) ? today : addDays(today, -1);
+
+  return computeStreak(days, getFreezeData().frozenDays, start);
 }
 
 

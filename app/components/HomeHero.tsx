@@ -10,7 +10,7 @@ import HeroChart from "@/app/components/HeroChart";
 import { buildCoach, type CoachState } from "@/app/data/coach";
 import { getNetWorthNow } from "@/app/data/overview";
 import { recordSnapshot } from "@/app/data/netWorth";
-import { getPlayer } from "@/app/data/player";
+import { getLiveStreak } from "@/app/data/dailyJourney";
 import InvestmentBubbles from "@/app/components/InvestmentBubbles";
 import { getInvestments, type Investment } from "@/app/data/investments";
 import { getBills, sortedStatuses } from "@/app/data/bills";
@@ -117,7 +117,7 @@ export default function HomeHero() {
       setState({
         worth,
         series: buildNetWorthSeries(worth, getTransactions()),
-        streak: getPlayer().streak,
+        streak: getLiveStreak(),
         due: sortedStatuses(getBills(), new Date()).filter(
           (item) => item.state === "overdue" || item.state === "today"
         ).length,

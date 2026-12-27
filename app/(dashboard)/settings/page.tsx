@@ -726,6 +726,53 @@ const [passcodeConfirm, setPasscodeConfirm] =
           </span>
         </button>
 
+        <div className="mt-3 rounded-2xl bg-[var(--background)] p-4">
+          <button
+            type="button"
+            onClick={() => changeSetting({ eveningCheckIn: !settings.eveningCheckIn })}
+            className="flex w-full items-center justify-between text-left"
+          >
+            <span>
+              <span className="block text-sm font-semibold text-[var(--foreground)]">
+                {languageCode === "bn" ? "সন্ধ্যার চেক-ইন" : "Evening check-in"}
+              </span>
+
+              <span className="mt-0.5 block text-xs text-[var(--muted)]">
+                {languageCode === "bn" ? "আজ কিছু না লিখলে মনে করিয়ে দেবে" : "A nudge if nothing is written today"}
+              </span>
+            </span>
+
+            <span
+              className={`relative h-6 w-11 shrink-0 rounded-full ${
+                settings.eveningCheckIn ? "bg-[var(--primary)]" : "bg-[var(--border)]"
+              }`}
+            >
+              <span
+                className={`absolute top-1 h-4 w-4 rounded-full bg-[var(--card)] transition ${
+                  settings.eveningCheckIn ? "left-6" : "left-1"
+                }`}
+              />
+            </span>
+          </button>
+
+          {settings.eveningCheckIn && (
+            <label className="mt-3 flex items-center justify-between text-sm font-semibold text-[var(--foreground)]">
+              {languageCode === "bn" ? "কখন" : "Time"}
+
+              <input
+                type="time"
+                value={settings.eveningTime || "21:00"}
+                onChange={(event) => {
+                  if (event.target.value) {
+                    changeSetting({ eveningTime: event.target.value });
+                  }
+                }}
+                className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm"
+              />
+            </label>
+          )}
+        </div>
+
         {settings.remindersEnabled && notifState !== "unsupported" && (
           <div className="mt-3 rounded-2xl bg-[var(--background)] p-4 text-xs leading-relaxed text-[var(--muted)]">
             {notifState === "granted" ? (

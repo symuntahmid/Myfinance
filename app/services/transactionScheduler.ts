@@ -8,6 +8,7 @@ import { getSettings } from "@/app/data/settings";
 import { todayLocal } from "@/app/utils/date";
 import { formatCurrency } from "@/app/utils/currency";
 import { categoryLabel } from "@/app/data/categoryLabel";
+import { nothingWrittenToday } from "@/app/data/checkIn";
 
 const TYPE_BN: Record<string, string> = {
   Income: "আয়",
@@ -141,6 +142,21 @@ export function getReminderNotifications() {
 
     sendBrowserNotification(`custom-${r.id}-${todayLocal(today)}`, r.title, message);
   });
+
+  /* The evening check-in: only after the time you chose, only while today is empty. */
+  const settings = getSettings();
+  const now = new Date();
+  const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+  if (settings.eveningCheckIn && clock >= (settings.eveningTime || "21:00") && nothingWrittenToday()) {
+    const title = bn ? "আজ কিছু লিখেছেন?" : "Anything to write today?";
+    const message = bn ? "একটা খরচ লিখুন। কিছু না হয়ে থাকলে সেটাও জানান।" : "Add one entry, or say nothing was spent.";
+    const id = `checkin-${todayLocal(now)}`;
+
+    notifications.push({ id, title, message, date: todayLocal(now) });
+
+    sendBrowserNotification(id, title, message);
+  }
 
   return notifications.filter((n) => !isNotificationRead(n.id));
 }

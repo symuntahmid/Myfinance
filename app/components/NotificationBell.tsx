@@ -26,6 +26,7 @@ import {
 } from "@/app/services/browserNotification";
 
 import { useLanguage } from "@/app/context/LanguageContext";
+import { sayNothingSpent } from "@/app/data/checkIn";
 
 const WORDS = {
   en: {
@@ -33,6 +34,7 @@ const WORDS = {
     sub: "Your reminders",
     clear: "Clear",
     done: "You're all caught up",
+    nothing: "Nothing spent",
     none: "No reminders today.",
   },
   bn: {
@@ -40,6 +42,7 @@ const WORDS = {
     sub: "আপনার রিমাইন্ডার",
     clear: "মুছুন",
     done: "সব দেখা হয়েছে",
+    nothing: "কিছু খরচ হয়নি",
     none: "আজ কোনো রিমাইন্ডার নেই।",
   },
 } as const;
@@ -108,9 +111,21 @@ export default function NotificationBell({ onDark = false }: { onDark?: boolean 
       refreshNotifications
     );
 
+    window.addEventListener(
+      "dailyJourneyUpdated",
+      refreshNotifications
+    );
 
+    // The evening check-in appears by itself when its time comes.
+    const timer = setInterval(refreshNotifications, 60000);
 
     return()=>{
+      clearInterval(timer);
+
+      window.removeEventListener(
+        "dailyJourneyUpdated",
+        refreshNotifications
+      );
 
       window.removeEventListener(
         "transactionsUpdated",
@@ -568,6 +583,19 @@ text-[var(--muted)]
 {item.message}
 
 </p>
+
+{item.id.startsWith("checkin-") && (
+<button
+type="button"
+onClick={()=>{
+sayNothingSpent();
+refreshNotifications();
+}}
+className="mt-3 rounded-full bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white"
+>
+{w.nothing}
+</button>
+)}
 
 
 

@@ -10,6 +10,12 @@ export type AppSettings = {
 
   remindersEnabled: boolean;
 
+  // A gentle evening nudge when nothing is written down yet today
+  eveningCheckIn: boolean;
+
+  // "HH:MM", 24 hour
+  eveningTime: string;
+
   // Day of the month (1-31), or null when not set
   salaryDay: number | null;
 
@@ -43,6 +49,12 @@ const DEFAULT_SETTINGS: AppSettings = {
 
   remindersEnabled:
     true,
+
+  eveningCheckIn:
+    true,
+
+  eveningTime:
+    "21:00",
 
   salaryDay:
     null,

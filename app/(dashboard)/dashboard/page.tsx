@@ -3,6 +3,7 @@
 
 import HomeHeader from "@/app/components/HomeHeader";
 import HomeHero from "@/app/components/HomeHero";
+import NothingSpent from "@/app/components/NothingSpent";
 
 
 import BudgetRings from "@/app/components/BudgetRings";
@@ -24,6 +25,8 @@ export default function Dashboard() {
 
       <div className="space-y-3 pt-3">
         <HomeHero />
+
+        <NothingSpent />
 
         <BudgetRings />
 

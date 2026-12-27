@@ -838,7 +838,10 @@ export function addTransaction(
   ------------------------------------------ */
 
   import("./dailyJourney").then(
-    ({ completeTask }) => {
+    ({ completeTask, recordActiveDay }) => {
+
+      // Writing anything down keeps today's streak going.
+      recordActiveDay();
 
       let completed = false;
 
