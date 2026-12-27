@@ -10,6 +10,9 @@ export type AppSettings = {
 
   remindersEnabled: boolean;
 
+  // What matters most to the person, from the welcome step. It only chooses what the app suggests first.
+  focus: "save" | "control" | "track" | null;
+
   // A gentle evening nudge when nothing is written down yet today
   eveningCheckIn: boolean;
 
@@ -49,6 +52,9 @@ const DEFAULT_SETTINGS: AppSettings = {
 
   remindersEnabled:
     true,
+
+  focus:
+    null,
 
   eveningCheckIn:
     true,
