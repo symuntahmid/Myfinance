@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { getSettings } from "@/app/data/settings";
 
-/* A short story, drawn in code: dawn over the paddy fields, a sprout that grows into
-   a tree of coins, and a skyline rising behind it. It plays on the very first open,
-   and again from Settings, "Watch our story". Tap anywhere to skip. */
+/* A short story: dawn over the paddy fields, a sapling that grows into a tree of coins, and a skyline
+   rising behind it. It is a real 3D scene (loaded only when it plays). A phone that cannot do 3D, or has
+   reduced motion turned on, gets a flat drawing of the same story. It plays on the very first open and
+   again from Settings, "Watch our story". Tap anywhere to skip. */
 
 export const STORY_SEEN = "myfinance-story-seen";
 
@@ -46,6 +47,8 @@ export default function StoryIntro() {
   const [closing, setClosing] = useState(false);
   const [bn, setBn] = useState(false);
   const [round, setRound] = useState(0);
+  const [mode, setMode] = useState<"3d" | "svg" | null>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const play = () => {
@@ -73,8 +76,63 @@ export default function StoryIntro() {
     return () => window.removeEventListener("showStory", play);
   }, []);
 
+  /* Pick 3D when the phone can do it, and start it. */
   useEffect(() => {
     if (!open) {
+      return;
+    }
+
+    let cancelled = false;
+    let handle: { stop: () => void } | null = null;
+
+    const canWebgl = () => {
+      try {
+        const canvas = document.createElement("canvas");
+
+        return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+      } catch {
+        return false;
+      }
+    };
+
+    const begin = async () => {
+      setMode(null);
+
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+      if (reduced || !canWebgl()) {
+        setMode("svg");
+
+        return;
+      }
+
+      try {
+        const scene = await import("@/app/components/story3d");
+
+        if (cancelled || !hostRef.current) {
+          return;
+        }
+
+        handle = scene.startStory3D(hostRef.current);
+        setMode("3d");
+      } catch {
+        if (!cancelled) {
+          setMode("svg");
+        }
+      }
+    };
+
+    begin();
+
+    return () => {
+      cancelled = true;
+      handle?.stop();
+    };
+  }, [open, round]);
+
+  /* The clock starts when the picture is ready. */
+  useEffect(() => {
+    if (!open || mode === null) {
       return;
     }
 
@@ -87,7 +145,7 @@ export default function StoryIntro() {
       clearTimeout(a);
       clearTimeout(b);
     };
-  }, [open, round]);
+  }, [open, round, mode]);
 
   if (!open) {
     return null;
@@ -109,6 +167,9 @@ export default function StoryIntro() {
       role="dialog"
       aria-label={x.name}
     >
+      <div ref={hostRef} className="absolute inset-0" aria-hidden="true" />
+
+      {mode === "svg" && (
       <svg
         className="absolute inset-0 h-full w-full"
         viewBox="0 0 360 640"
@@ -206,11 +267,14 @@ export default function StoryIntro() {
           </g>
         ))}
       </svg>
+      )}
 
+      {mode !== null && (
       <div className="st-text pointer-events-none absolute inset-x-0 top-[13%] px-8 text-center">
         <p className="font-hand text-[28px] font-semibold leading-tight text-[#0E3B2B]">{x.line}</p>
         <p className="mt-2 text-sm font-semibold tracking-wide text-[#0E3B2B]/70">{x.name}</p>
       </div>
+      )}
 
       <button
         type="button"
