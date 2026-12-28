@@ -29,6 +29,7 @@ import { Globe2,
   Moon,
   Volume2,
   MessageSquare,
+  Play,
   ShieldCheck,
   Check,
   FileText,
@@ -603,6 +604,14 @@ const [passcodeConfirm, setPasscodeConfirm] =
             <Divider />
           </>
         )}
+
+        <SettingRow
+          icon={<Play size={18} />}
+          title={languageCode === "bn" ? "আমাদের গল্প দেখুন" : "Watch our story"}
+          onClick={() => window.dispatchEvent(new Event("showStory"))}
+        />
+
+        <Divider />
 
         <SettingRow
           icon={<ShieldCheck size={18} />}

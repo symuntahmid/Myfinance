@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/app/context/ThemeContext";
 import { LanguageProvider } from "@/app/context/LanguageContext";
 import PwaRegister from "@/app/components/PwaRegister";
 import SplashIntro from "@/app/components/SplashIntro";
+import StoryIntro from "@/app/components/StoryIntro";
 import BanglaDigits from "@/app/components/BanglaDigits";
 
 /* ==========================================
@@ -90,6 +91,7 @@ export default function RootLayout({
         "
       >
         <SplashIntro />
+        <StoryIntro />
         <PwaRegister />
 
         <ThemeProvider>

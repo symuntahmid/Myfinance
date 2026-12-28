@@ -64,6 +64,13 @@ export default function SplashIntro() {
   useEffect(() => {
     const check = () => {
       try {
+        /* The very first open plays the story instead. */
+        if (!localStorage.getItem("myfinance-story-seen")) {
+          setShow(false);
+
+          return;
+        }
+
         if (sessionStorage.getItem(FLAG)) {
           setShow(false);
 

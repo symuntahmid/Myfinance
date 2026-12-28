@@ -684,3 +684,39 @@ html[data-accent="rose"].dark {
 @media (prefers-reduced-motion: reduce) {
   .nudge-in { animation: none; transform: translateX(-50%); }
 }
+
+/* The first-open story. Base styles are the finished picture, so reduced motion simply shows it. */
+.story-root { animation: story-in .4s ease-out both; transition: opacity .5s ease; background: #FBEBC6; }
+.story-root[data-closing="true"] { opacity: 0; }
+@keyframes story-in { from { opacity: 0; } to { opacity: 1; } }
+
+.story-root svg * { transform-box: fill-box; }
+
+.st-sun { transform-origin: center; animation: st-sun 2.4s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes st-sun { from { transform: translateY(110px); opacity: 0; } 40% { opacity: 1; } to { transform: translateY(0); opacity: 1; } }
+.st-glow { animation: st-sun 2.4s cubic-bezier(.2,.7,.2,1) both, st-breathe 3s ease-in-out 2.4s infinite alternate; }
+@keyframes st-breathe { from { transform: scale(1); } to { transform: scale(1.12); } }
+
+.st-bird { animation: st-fly 5.2s linear both; transform: translate(-40px, var(--y)); }
+@keyframes st-fly { from { transform: translate(-40px, var(--y)); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { transform: translate(400px, calc(var(--y) - 24px)); opacity: 0; } }
+
+.st-boat { animation: st-boat 7s ease-in-out .8s both; transform: translate(202px, 438px); }
+@keyframes st-boat { from { transform: translate(172px, 410px); opacity: 0; } 12% { opacity: 1; } to { transform: translate(202px, 438px); opacity: 1; } }
+
+.st-trunk { transform-origin: 50% 100%; animation: st-grow 1.3s cubic-bezier(.3,.7,.3,1) 1.9s both; }
+@keyframes st-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.st-branches { transform-origin: 50% 100%; animation: st-branch .9s ease-out 3s both; }
+@keyframes st-branch { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.st-leaf { transform-origin: center; animation: st-pop .5s ease-out both; }
+.st-coin { transform-origin: center; animation: st-pop .55s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes st-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.st-bar { transform-origin: 50% 100%; animation: st-grow .9s cubic-bezier(.3,.8,.3,1) both; }
+
+.st-text { animation: st-text 1s ease-out 6.2s both; }
+@keyframes st-text { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-root, .story-root * { animation: none !important; }
+}
