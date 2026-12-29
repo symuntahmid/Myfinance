@@ -70,7 +70,7 @@ export function LanguageProvider({
     if (
       typeof window === "undefined"
     ) {
-      return "en";
+      return "bn";
     }
 
     return getSettings().language;

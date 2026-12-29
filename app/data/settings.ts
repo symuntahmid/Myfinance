@@ -45,7 +45,7 @@ const DEFAULT_SETTINGS: AppSettings = {
     "Bangladesh",
 
   language:
-    "en",
+    "bn",
 
   currency:
     "BDT",
@@ -120,9 +120,9 @@ export function getSettings(): AppSettings {
       ...parsed,
 
       language:
-        parsed.language === "bn"
-          ? "bn"
-          : "en",
+        parsed.language === "en"
+          ? "en"
+          : "bn",
 
     };
 
