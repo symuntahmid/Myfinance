@@ -87,7 +87,7 @@ export function startStory3D(host: HTMLElement): StoryHandle {
   scene.environmentIntensity = 0.32;
   track(pmrem);
 
-  const fog = new THREE.FogExp2(0xf7c98b, 0.0098);
+  const fog = new THREE.FogExp2(0xf3d9b0, 0.0072);
 
   scene.fog = fog;
 
@@ -214,14 +214,16 @@ export function startStory3D(host: HTMLElement): StoryHandle {
       geo,
       track(
         new THREE.MeshPhysicalMaterial({
-          color: "#3b9fb2",
-          roughness: 0.06,
+          color: "#58bccb",
+          emissive: new THREE.Color("#1b7088"),
+          emissiveIntensity: 0.4,
+          roughness: 0.1,
           metalness: 0.05,
           clearcoat: 1,
           clearcoatRoughness: 0.05,
           envMapIntensity: 1.6,
           transparent: true,
-          opacity: 0.93,
+          opacity: 1,
         })
       )
     );
@@ -293,7 +295,7 @@ export function startStory3D(host: HTMLElement): StoryHandle {
 
   for (let tries = 0; tries < CLUMPS * 3 && placed < CLUMPS; tries += 1) {
     const x = (rand() - 0.5) * 66;
-    const z = 22 - rand() * 56;
+    const z = 22 - rand() * 38;
 
     if (riverDist(x, z) < 6.5) continue;
     if (Math.hypot(x - TREE_X, z - TREE_Z) < 1.6) continue;
@@ -567,7 +569,7 @@ export function startStory3D(host: HTMLElement): StoryHandle {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = lit ? THREE.NoColorSpace : THREE.SRGBColorSpace;
-    tex.magFilter = THREE.NearestFilter;
+    tex.anisotropy = 8;
 
     return track(tex);
   };
@@ -607,11 +609,11 @@ export function startStory3D(host: HTMLElement): StoryHandle {
 
   for (let i = 0; i < 46; i += 1) {
     const side = i % 2 === 0 ? -1 : 1;
-    const x = side * (12 + rand() * 52);
-    const z = -58 - rand() * 50;
-    const centre = 1 - Math.abs(x) / 70;
+    const x = side * (6 + rand() * 90);
+    const z = -95 - rand() * 80;
+    const centre = 1 - Math.abs(x) / 100;
 
-    towers.push({ x, z, w: 3 + rand() * 4, d: 3 + rand() * 4, h: 10 + rand() * 26 * (0.4 + centre), start: 4.1 + rand() * 1.8 });
+    towers.push({ x, z, w: 4 + rand() * 6, d: 4 + rand() * 6, h: 18 + rand() * 44 * (0.4 + centre), start: 4.1 + rand() * 1.8 });
   }
 
   const skyline = new THREE.InstancedMesh(boxGeo, buildingMat, towers.length);
@@ -711,15 +713,15 @@ export function startStory3D(host: HTMLElement): StoryHandle {
 
       r.scale.x = -1;
       group.add(l, r);
-      group.scale.setScalar(1.4);
+      group.scale.setScalar(1.0);
       scene.add(group);
       birds.push({
         group,
         l,
         r,
         x0: -90 - f * 24 - b * 3.2,
-        y: 17 + f * 4 + (b % 3) * 1.4,
-        z: -28 - f * 10 - (b % 2) * 3,
+        y: 13 + f * 4 + (b % 3) * 1.4,
+        z: -45 - f * 12 - (b % 2) * 3,
         speed: 11 + rand() * 2,
         phase: rand() * 6,
       });
