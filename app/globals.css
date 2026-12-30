@@ -745,5 +745,5 @@ button:not(:disabled):active,
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes toast-bar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 .toast-in { animation: toast-in .28s ease-out both; }
-.toast-bar { transform-origin: left; animation: toast-bar 4s linear forwards; }
+.toast-bar { transform-origin: left; animation: toast-bar 3s linear forwards; }
 @media (prefers-reduced-motion: reduce) { .toast-in, .toast-bar { animation: none; } }
