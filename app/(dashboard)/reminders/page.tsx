@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyAdd from "@/app/components/EmptyAdd";
 import PageHeader from "@/app/components/PageHeader";
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
@@ -256,16 +257,8 @@ export default function RemindersPage() {
       )}
 
       {statuses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] p-6 text-center">
-          <p className="text-sm text-[var(--muted)]">{t("billsEmpty")}</p>
-
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="mt-4 rounded-full bg-[var(--primary)] px-5 py-2 text-sm font-semibold text-white"
-          >
-            {t("addBillTitle")}
-          </button>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <EmptyAdd text={t("billsEmpty")} label={t("addBillTitle")} onClick={() => setAdding(true)} />
         </div>
       ) : (
         <div className="space-y-3">

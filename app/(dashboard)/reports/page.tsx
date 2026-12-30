@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyAdd from "@/app/components/EmptyAdd";
 import ReportTabs from "@/app/components/ReportTabs";
 import PageLinks from "@/app/components/PageLinks";
 import { useEffect, useState } from "react";
@@ -220,9 +221,9 @@ export default function ReportsPage() {
       </section>
 
       {!report.hasData ? (
-        <p className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] py-10 text-center text-sm text-[var(--muted)]">
-          {t("rpEmpty")}
-        </p>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+          <EmptyAdd text={t("rpEmpty")} />
+        </div>
       ) : (
         <>
           {/* Three numbers */}
