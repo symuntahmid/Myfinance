@@ -13,6 +13,7 @@ import { LanguageProvider } from "@/app/context/LanguageContext";
 import PwaRegister from "@/app/components/PwaRegister";
 import SplashIntro from "@/app/components/SplashIntro";
 import StoryIntro from "@/app/components/StoryIntro";
+import UndoToast from "@/app/components/UndoToast";
 import BanglaDigits from "@/app/components/BanglaDigits";
 
 /* ==========================================
@@ -97,6 +98,7 @@ export default function RootLayout({
         <ThemeProvider>
           <LanguageProvider>
             <BanglaDigits />
+            <UndoToast />
             {children}
           </LanguageProvider>
         </ThemeProvider>

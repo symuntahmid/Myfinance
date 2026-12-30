@@ -1,5 +1,6 @@
 "use client";
 
+import { offerUndo } from "@/app/components/UndoToast";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, Zap, ClipboardPaste, Check, Mic, Camera, Calculator } from "lucide-react";
@@ -443,6 +444,7 @@ function QuickAddPanel({
 
       writeLast({ income: category });
       if (photo) saveReceipt(transaction.id, photo);
+      offerUndo({ id: transaction.id, text: formatCurrency(transaction.amount) });
       finish(transaction.amount);
       setNote({ tone: "good", text: kx.incomeNote });
 
@@ -458,6 +460,7 @@ function QuickAddPanel({
 
     writeLast({ expense: category });
     if (photo) saveReceipt(transaction.id, photo);
+    offerUndo({ id: transaction.id, text: formatCurrency(transaction.amount) });
     finish(transaction.amount, transaction.category);
   }
 

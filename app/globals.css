@@ -720,3 +720,23 @@ html[data-accent="rose"].dark {
 @media (prefers-reduced-motion: reduce) {
   .story-root, .story-root * { animation: none !important; }
 }
+
+
+/* Buttons answer the touch: a small press-down, using the separate `scale`
+   property so it never clashes with a button's own transform. */
+button:not(:disabled),
+[role="button"] {
+  transition: scale 0.12s ease;
+}
+
+button:not(:disabled):active,
+[role="button"]:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  [role="button"]:active {
+    scale: 1;
+  }
+}
