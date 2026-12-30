@@ -32,7 +32,7 @@ export default function UndoToast() {
       if (timer.current) clearTimeout(timer.current);
       setRemoved(false);
       setOffer(detail);
-      timer.current = setTimeout(() => setOffer(null), 6000);
+      timer.current = setTimeout(() => setOffer(null), 4000);
     };
 
     window.addEventListener("undoOffer", show);
