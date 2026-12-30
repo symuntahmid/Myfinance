@@ -1,5 +1,6 @@
 "use client";
 
+import Money from "@/app/components/Money";
 import BudgetBuddy from "@/app/components/BudgetBuddy";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -436,7 +437,7 @@ export default function BudgetPlan() {
               </button>
 
               <div className="min-w-0 text-center">
-                <p className="truncate text-2xl font-bold tracking-tight [font-variant-numeric:tabular-nums]">{money(planned)}</p>
+                <p className="truncate text-2xl font-bold tracking-tight [font-variant-numeric:tabular-nums]"><Money value={Math.round(planned)} /></p>
                 <p className="text-xs text-[var(--muted)]">
                   {x.planBudget} · {monthRange}
                 </p>
@@ -473,7 +474,7 @@ export default function BudgetPlan() {
             <div className="mt-3 flex items-start justify-between gap-3 [font-variant-numeric:tabular-nums]">
               <div>
                 <p className="text-xs text-[var(--muted)]">{left >= 0 ? x.remaining : x.overLabel}</p>
-                <b className={`text-base ${left < 0 ? "text-red-600" : ""}`}>{money(Math.abs(left))}</b>
+                <b className={`text-base ${left < 0 ? "text-red-600" : ""}`}><Money value={Math.round(Math.abs(left))} /></b>
               </div>
 
               <div className="text-right">

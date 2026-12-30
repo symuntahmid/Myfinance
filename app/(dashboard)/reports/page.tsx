@@ -1,5 +1,6 @@
 "use client";
 
+import Money from "@/app/components/Money";
 import EmptyAdd from "@/app/components/EmptyAdd";
 import ReportTabs from "@/app/components/ReportTabs";
 import PageLinks from "@/app/components/PageLinks";
@@ -243,7 +244,7 @@ export default function ReportsPage() {
                   <p className="text-xs text-[var(--muted)]">{tile.label}</p>
 
                   <p className="mt-1 truncate text-base font-bold">
-                    {formatCurrency(tile.value)}
+                    <Money value={tile.value} />
                   </p>
 
                   {tile.delta !== null && tile.delta !== 0 && (
