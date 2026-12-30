@@ -1,5 +1,6 @@
 "use client";
 
+import { useCountUp } from "@/app/components/useCountUp";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CalendarClock, Flame } from "lucide-react";
@@ -154,6 +155,10 @@ export default function HomeHero() {
       events.forEach((e) => window.removeEventListener(e, refresh));
   }, [lang]);
 
+  const flowMonth = state ? (state.months[picked] ?? state.months[state.months.length - 1]) : null;
+  const flowShown = useCountUp(flowMonth ? Math.abs(flowMonth.income - flowMonth.expense) : 0);
+  const worthShown = useCountUp(state ? state.worth : 0);
+
   if (!state) return null;
 
   const loc = "en-US";
@@ -233,7 +238,7 @@ export default function HomeHero() {
             <div className="flex items-center justify-between gap-2">
               <p className={`${big} text-[26px] ${flowNet < 0 ? "text-[var(--foreground)]" : ""}`}>
                 {flowNet < 0 ? "-" : ""}
-                {formatCurrency(Math.abs(flowNet))}
+                {formatCurrency(Math.abs(flowShown))}
               </p>
 
               <div className="flex shrink-0 items-center gap-1 text-[11px] font-semibold [font-variant-numeric:tabular-nums]">
@@ -292,7 +297,7 @@ export default function HomeHero() {
             <p className={`${label} flex h-8 items-center`}>{x.net}</p>
 
             <div className="mt-1 flex items-end justify-between gap-3">
-              <p className={big}>{formatCurrency(state.worth)}</p>
+              <p className={big}>{formatCurrency(worthShown)}</p>
 
               {trend && (
                 <span
