@@ -21,6 +21,8 @@ import { monthOfDate, todayLocal } from "@/app/utils/date";
 const TEXT = {
   en: {
     flow: "Cash flow",
+    saving: "Left over this month",
+    flowOver: "Spent more than earned",
     income: "Income",
     spent: "Spent",
     net: "Net worth",
@@ -35,6 +37,8 @@ const TEXT = {
   },
   bn: {
     flow: "ক্যাশ ফ্লো",
+    saving: "এই মাসে বাঁচছে",
+    flowOver: "আয়ের চেয়ে বেশি খরচ",
     income: "আয়",
     spent: "খরচ",
     net: "নিট সম্পদ",
@@ -219,7 +223,11 @@ export default function HomeHero() {
           {/* 1. Cash flow: this month's net and six months of bars */}
           <div className={`${slide} h-[150px] px-3.5`}>
             <p className={`${label} flex h-8 items-center`}>
-              {x.flow} · {isNow ? x.month : shown.full}
+              {isNow && shown.income + shown.expense > 0
+                ? flowNet >= 0
+                  ? x.saving
+                  : x.flowOver
+                : `${x.flow} · ${isNow ? x.month : shown.full}`}
             </p>
 
             <div className="flex items-center justify-between gap-2">
