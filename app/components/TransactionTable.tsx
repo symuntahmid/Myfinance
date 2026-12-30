@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyAdd from "@/app/components/EmptyAdd";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Pencil, Search, Trash2 } from "lucide-react";
 
@@ -306,9 +307,15 @@ export default function TransactionTable() {
       {/* The list, day by day */}
 
       {groups.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] py-10 text-center text-sm text-[var(--muted)]">
-          {search || filter !== "All" ? t("txNoMatch") : t("txEmpty")}
-        </p>
+        search || filter !== "All" ? (
+          <p className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] py-10 text-center text-sm text-[var(--muted)]">
+            {t("txNoMatch")}
+          </p>
+        ) : (
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)]">
+            <EmptyAdd text={t("txEmpty")} />
+          </div>
+        )
       ) : (
         groups.map(([key, rows]) => {
           const dayNet = rows.reduce(

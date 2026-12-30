@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* One corner scale for the whole app (see DESIGN.md).
+   Cards and sheets = 20px, controls inside a card = 12px, small chips = 8px.
+   An inner corner is the card corner minus the gap around it, so 20 - 8 = 12. */
+@theme {
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.25rem;
+}
+
 
 /* ==========================================
    PREMIUM LIGHT THEME

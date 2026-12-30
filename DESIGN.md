@@ -12,7 +12,7 @@ Quiet + data. People open the app to get something done and see where their mone
 
 ## Look
 - Tokens live in `app/globals.css`: `--background --card --border --foreground --muted --primary --primary-dark --success --danger --gold --gold-soft --forest --forest-grad`. Never hard-code colours; dark mode redefines the same tokens.
-- Cards: white or dark card, 1px `--border`, rounded-2xl, no heavy shadows.
+- Corners (set in `globals.css`): cards and sheets 20px (`rounded-2xl` or `rounded-3xl`), controls inside a card 12px (`rounded-xl`), small chips 8px (`rounded-lg`). Inner corner = card corner minus the gap. Cards: 1px `--border`, no heavy shadows.
 - Buttons: pill or rounded-2xl, solid `--primary`. Every button shrinks slightly when pressed (global rule in `globals.css`).
 - One font family, one icon set (lucide-react), one spacing scale (Tailwind steps).
 - Bottom sheets: `fixed inset-0 z-[1000]`, portal to `document.body`. Toast 1100, splash 3000, story 3100.

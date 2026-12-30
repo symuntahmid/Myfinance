@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyAdd from "@/app/components/EmptyAdd";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Camera, X } from "lucide-react";
@@ -84,9 +85,7 @@ export default function RecentTransactions() {
       </div>
 
       {items.length === 0 ? (
-        <p className="py-4 text-sm text-[var(--muted)]">
-          {t("noTransactionsYet")}
-        </p>
+        <EmptyAdd text={t("noTransactionsYet")} />
       ) : (
         <ul className="divide-y divide-[var(--border)]">
           {items.map((item) => {

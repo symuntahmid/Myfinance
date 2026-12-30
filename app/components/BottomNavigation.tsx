@@ -109,6 +109,15 @@ export default function BottomNavigation() {
 
 
 
+  // Empty lists can ask for the Add sheet.
+  useEffect(() => {
+    const open = () => setAddOpen(true);
+
+    window.addEventListener("openAdd", open);
+
+    return () => window.removeEventListener("openAdd", open);
+  }, []);
+
   const bn = getSettings().language === "bn";
 
   // The More menu is only for the person: accounts, profile and settings.
