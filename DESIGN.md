@@ -8,7 +8,7 @@ Quiet + data. People open the app to get something done and see where their mone
 - Colour means something: green = good or income, red = warning or expense, gold = a reward or a highlight. Never decoration.
 - Tell people what a number means in a few words, not just the number.
 - One signature moment per area (the cash-flow card, the first-open story, the coin tree). Everything else stays calm.
-- Two characters only: the Climber (empty Goals screen) and the coin companion (Home header, its face follows the real month). Do not add others.
+- The character (Climber) is only for the Goals empty state. Do not add mascots elsewhere.
 
 ## Look
 - Tokens live in `app/globals.css`: `--background --card --border --foreground --muted --primary --primary-dark --success --danger --gold --gold-soft --forest --forest-grad`. Never hard-code colours; dark mode redefines the same tokens.
@@ -26,7 +26,7 @@ Quiet + data. People open the app to get something done and see where their mone
 Empty screen, saved, undone, streak kept, first week. Each has a short, kind line and one clear next step.
 
 ## Rejected (do not bring back)
-Lakhpati titles, days-of-freedom counters, rent-to-own, Money Map, class labels, auto-made budgets, My Vision, Opportunities, other mascots.
+Lakhpati titles, days-of-freedom counters, rent-to-own, Money Map, class labels, auto-made budgets, My Vision, Opportunities, mascots outside Goals.
 
 ## Next wave (ideas, only if asked)
 Home-screen widget with one number; specific, well-timed reminders; an evening check-in that stops nagging after missed days.
