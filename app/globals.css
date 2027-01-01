@@ -757,3 +757,10 @@ button:not(:disabled):active,
 .toast-in { animation: toast-in .28s ease-out both; }
 .toast-bar { transform-origin: left; animation: toast-bar 3s linear forwards; }
 @media (prefers-reduced-motion: reduce) { .toast-in, .toast-bar { animation: none; } }
+
+/* Companion: a slow bob and an occasional blink. */
+@keyframes cmp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes cmp-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+.cmp-bob { animation: cmp-bob 3.2s ease-in-out infinite; }
+.cmp-blink { transform-box: fill-box; transform-origin: center; animation: cmp-blink 4.5s infinite; }
+@media (prefers-reduced-motion: reduce) { .cmp-bob, .cmp-blink { animation: none; } }
