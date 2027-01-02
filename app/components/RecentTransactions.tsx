@@ -11,6 +11,23 @@ import { getTransactions, type Transaction } from "../data/transactions";
 import { quickExpenseCategories } from "@/app/data/quickAdd";
 import { getReceipts } from "@/app/data/receipts";
 import { accountName, getAccounts } from "@/app/data/accounts";
+import { todayLocal } from "@/app/utils/date";
+
+/* A soft tint for each kind of entry, like the icon circles in the best money apps. */
+const TINTS = ["#10a37f", "#2b8be0", "#7c5ce0", "#e8823a", "#e0507a", "#d4a017"];
+
+const tintOf = (text: string) => {
+  let sum = 0;
+
+  for (const ch of text) sum += ch.codePointAt(0) ?? 0;
+
+  return TINTS[sum % TINTS.length];
+};
+
+const WORDS = {
+  en: { today: "Today", yesterday: "Yesterday" },
+  bn: { today: "আজ", yesterday: "গতকাল" },
+} as const;
 
 const SIGN: Record<Transaction["type"], string> = {
   Income: "+",
@@ -25,6 +42,7 @@ export default function RecentTransactions() {
   const [items, setItems] = useState<Transaction[]>([]);
   const [receipts, setReceipts] = useState<Record<string, string>>({});
   const [viewing, setViewing] = useState<string | null>(null);
+  const [when, setWhen] = useState<Record<string, string>>({});
 
   /* Show the account in the person's language, like "ব্যাংক" for Bank. */
   const sourceText = (source: string) => {
@@ -38,15 +56,28 @@ export default function RecentTransactions() {
   useEffect(() => {
     const refresh = () => {
       setReceipts(getReceipts());
-      setItems(
-        [...getTransactions()]
-          .sort(
-            (a, b) =>
-              new Date(b.date).getTime() - new Date(a.date).getTime() ||
-              b.id - a.id
-          )
-          .slice(0, 3)
-      );
+      const lang = language === "bn" ? "bn" : "en";
+      const today = todayLocal();
+      const [ty, tm, td] = today.split("-").map(Number);
+      const yesterday = new Date(ty, tm - 1, td - 1);
+      const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+      const dayText = (date: string) => {
+        const day = String(date).slice(0, 10);
+
+        if (day === today) return WORDS[lang].today;
+        if (day === yKey) return WORDS[lang].yesterday;
+
+        return new Date(`${day}T00:00:00`).toLocaleDateString(lang === "bn" ? "bn-BD-u-nu-latn" : "en-US", {
+          day: "numeric",
+          month: "short",
+        });
+      };
+      const top = [...getTransactions()]
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime() || b.id - a.id)
+          .slice(0, 3);
+
+      setItems(top);
+      setWhen(Object.fromEntries(top.map((item) => [String(item.id), dayText(item.date)])));
     };
 
     refresh();
@@ -57,7 +88,7 @@ export default function RecentTransactions() {
 
     return () =>
       events.forEach((name) => window.removeEventListener(name, refresh));
-  }, []);
+  }, [language]);
 
   const labelOf = (item: Transaction) => {
     const raw = item.category?.trim() || item.type;
@@ -72,13 +103,13 @@ export default function RecentTransactions() {
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] px-3.5 pb-1 pt-3">
+    <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 pb-1.5 pt-3.5">
       <div className="mb-1 flex items-center justify-between">
-        <h2 className="text-sm font-bold">{t("recentTransactions")}</h2>
+        <h2 className="text-base font-bold">{t("recentTransactions")}</h2>
 
         <Link
           href="/money/transactions"
-          className="text-xs font-semibold text-[var(--primary)]"
+          className="text-sm font-semibold text-[var(--primary)]"
         >
           {t("viewAll")}
         </Link>
@@ -87,23 +118,26 @@ export default function RecentTransactions() {
       {items.length === 0 ? (
         <EmptyAdd text={t("noTransactionsYet")} />
       ) : (
-        <ul className="divide-y divide-[var(--border)]">
+        <ul className="divide-y divide-[var(--border)]/60">
           {items.map((item) => {
             const label = labelOf(item);
 
             return (
-              <li key={item.id} className="flex items-center gap-3 py-1.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--background)] text-base">
+              <li key={item.id} className="flex items-center gap-3 py-2.5">
+                <span
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl"
+                  style={{ background: `color-mix(in srgb, ${tintOf(label.text)} 16%, var(--card))` }}
+                >
                   {label.emoji}
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">
+                  <p className="truncate text-[15px] font-semibold leading-tight">
                     {label.text}
                   </p>
 
-                  <p className="truncate text-[11px] text-[var(--muted)]">
-                    {sourceText(item.source)}
+                  <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
+                    {sourceText(item.source)} • {when[String(item.id)]}
                   </p>
                 </div>
 
@@ -119,7 +153,7 @@ export default function RecentTransactions() {
                 )}
 
                 <span
-                  className={`shrink-0 text-sm font-bold ${
+                  className={`shrink-0 text-[15px] font-bold [font-variant-numeric:tabular-nums] ${
                     item.type === "Income" ? "text-[var(--success)]" : ""
                   }`}
                 >
