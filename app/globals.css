@@ -838,3 +838,10 @@ body::before {
     radial-gradient(90% 70% at 100% 0%, rgba(70, 140, 255, 0.4) 0%, transparent 60%),
     linear-gradient(135deg, #033a31 0%, #065f55 52%, #0f6f94 100%);
 }
+
+/* Main buttons: a soft gradient with a glow in their own colour. */
+:is(button, a).bg-\[var\(--primary\)\]:not(:disabled) {
+  background-image: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 62%, #2b9be8) 100%);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 38%, transparent);
+}
+.dark nav { border-color: var(--border); }

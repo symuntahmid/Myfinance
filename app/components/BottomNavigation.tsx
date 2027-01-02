@@ -185,26 +185,22 @@ export default function BottomNavigation() {
     <nav
       className="
         fixed
-        bottom-0
-        left-0
-        right-0
+        left-3
+        right-3
         z-40
-        border-t
-        border-[var(--border)]
-        bg-[var(--card)]
+        overflow-visible
+        rounded-[28px]
+        border
+        border-white/60
+        bg-[color-mix(in_srgb,var(--card)_82%,transparent)]
         backdrop-blur-xl
-        shadow-[0_-10px-30px_rgba(0,0,0,.08)]
+        shadow-[0_10px_34px_rgba(10,90,80,.18)]
         lg:hidden
       "
       style={{
-        paddingBottom:
-          "env(safe-area-inset-bottom)",
+        bottom: "calc(0.5rem + env(safe-area-inset-bottom))",
       }}
     >
-
-
-
-
 
       <div
         className="
