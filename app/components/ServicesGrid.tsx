@@ -58,6 +58,9 @@ const ITEMS: Item[] = [
   { href: "/settings", icon: Settings, en: "Settings", bn: "সেটিংস" },
 ];
 
+/* Each icon gets its own soft tint: mint, sky, lavender, peach, rose. */
+const TINTS = ["#10a37f", "#2b8be0", "#7c5ce0", "#e8823a", "#e0507a"];
+
 const TEXT = {
   en: { title: "Quick access", more: "See more", less: "See less" },
   bn: { title: "দ্রুত খুলুন", more: "আরও দেখুন", less: "কম দেখুন" },
@@ -75,15 +78,18 @@ export default function ServicesGrid() {
 
       {/* Closed: only the first row. "See more" opens everything from the second row on. */}
       <ul className="grid grid-cols-5 gap-x-0.5 gap-y-1.5">
-        {(open ? ITEMS : ITEMS.slice(0, 5)).map((item) => {
+        {(open ? ITEMS : ITEMS.slice(0, 5)).map((item, index) => {
           const Icon = item.icon;
 
           return (
             <li key={item.href} className="min-w-0">
               <Link href={item.href} className="flex h-[4.4rem] flex-col items-center gap-1 active:scale-95">
                 <span
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--primary)]"
-                  style={{ background: "color-mix(in srgb, var(--primary) 10%, var(--card))" }}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+                  style={{
+                    color: TINTS[index % TINTS.length],
+                    background: `color-mix(in srgb, ${TINTS[index % TINTS.length]} 15%, var(--card))`,
+                  }}
                 >
                   <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
                 </span>
