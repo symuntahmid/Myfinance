@@ -758,16 +758,6 @@ button:not(:disabled):active,
 .toast-bar { transform-origin: left; animation: toast-bar 3s linear forwards; }
 @media (prefers-reduced-motion: reduce) { .toast-in, .toast-bar { animation: none; } }
 
-/* The friend: gentle breathing, and a little pop whenever its pose changes or it is tapped. */
-@keyframes friend-pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
-@keyframes friend-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.015); } }
-.friend-bubble { animation: friend-fade 0.2s ease-out; }
-@keyframes friend-fade { from { opacity: 0; } to { opacity: 1; } }
-.friend-img { animation: friend-breathe 3.6s ease-in-out infinite; transform-origin: 50% 100%; }
-.friend-pop { animation: friend-pop 0.4s ease-out; }
-@media (prefers-reduced-motion: reduce) { .friend-img, .friend-pop { animation: none; } }
-
-
 /* ---------- Premium colour: a soft living glow behind the page, and cards that float above it ---------- */
 body::before {
   content: "";

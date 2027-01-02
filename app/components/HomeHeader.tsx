@@ -1,6 +1,5 @@
 "use client";
 
-import FriendAvatar from "@/app/components/FriendAvatar";
 import CoverImage from "@/app/components/CoverImage";
 import HeaderActions from "@/app/components/HeaderActions";
 import NotificationBell from "@/app/components/NotificationBell";
@@ -10,13 +9,11 @@ import WelcomeBanner from "@/app/components/WelcomeBanner";
 
 export default function HomeHeader() {
   return (
-    <header className="relative isolate overflow-hidden -mx-4 -mt-5 rounded-b-[32px] bg-[var(--forest)] px-4 pb-5 pt-5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+    <header className="relative isolate overflow-hidden -mx-4 -mt-5 rounded-b-[24px] bg-[var(--forest)] px-4 pb-3 pt-3 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
       <CoverImage />
 
       <div className="flex items-center justify-between gap-3">
         <WelcomeBanner onDark />
-
-        <FriendAvatar />
 
         <div className="flex shrink-0 items-center gap-2">
           <HeaderActions onDark coachOnly />
