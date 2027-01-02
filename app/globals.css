@@ -806,3 +806,35 @@ body::before {
     0 8px 26px rgba(0, 0, 0, 0.3);
   border-color: var(--border);
 }
+
+/* Home cash-flow card: the one deep, glowing surface. Its children read these local colours. */
+.hero-deep {
+  --foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.72);
+  --border: rgba(255, 255, 255, 0.22);
+  --card: rgba(255, 255, 255, 0.16);
+  --background: rgba(255, 255, 255, 0.16);
+  --success: #8dffcf;
+  color: #fff;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(120, 200, 255, 0.55) 0%, transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, rgba(40, 220, 160, 0.35) 0%, transparent 65%),
+    linear-gradient(135deg, #04624d 0%, #0a8a76 48%, #1c9bc4 100%);
+  box-shadow: 0 14px 34px rgba(8, 120, 110, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.hero-deep::before,
+.hero-deep::after {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.08);
+}
+.hero-deep::before { width: 170px; height: 170px; right: -50px; top: -70px; }
+.hero-deep::after { width: 120px; height: 120px; left: -40px; bottom: -60px; }
+.hero-deep > * { position: relative; z-index: 1; }
+.dark .hero-deep {
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(70, 140, 255, 0.4) 0%, transparent 60%),
+    linear-gradient(135deg, #033a31 0%, #065f55 52%, #0f6f94 100%);
+}

@@ -202,7 +202,7 @@ export default function HomeHero() {
     "text-[30px] font-semibold leading-none tracking-tight [font-variant-numeric:tabular-nums]";
 
   return (
-    <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] pb-2.5 pt-3.5">
+    <section className="hero-deep relative overflow-hidden rounded-2xl pb-2.5 pt-3.5">
       <div className="relative">
         <div className="absolute right-3.5 top-0 z-10 flex items-center gap-2">
           <Link href="/reminders" aria-label="Reminders" className={chip}>
@@ -245,7 +245,7 @@ export default function HomeHero() {
                 <span className="rounded-full bg-[var(--success)]/12 px-2 py-0.5 text-[var(--success)]">
                   +{short(shown.income)}
                 </span>
-                <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-red-600">-{short(shown.expense)}</span>
+                <span className="rounded-full bg-red-400/20 px-2 py-0.5 text-red-200">-{short(shown.expense)}</span>
               </div>
             </div>
 
@@ -274,7 +274,7 @@ export default function HomeHero() {
                         className="w-2 rounded-t-sm"
                         style={{
                           height: barPx(m.expense),
-                          background: m.expense > 0 ? "#ef4444" : "var(--border)",
+                          background: m.expense > 0 ? "#ff9a9a" : "var(--border)",
                         }}
                       />
                     </span>
@@ -304,7 +304,7 @@ export default function HomeHero() {
                   className={`mb-0.5 shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${
                     diff > 0
                       ? "bg-[var(--success)]/12 text-[var(--success)]"
-                      : "bg-red-500/10 text-red-600"
+                      : "bg-red-400/20 text-red-200"
                   }`}
                 >
                   {diff > 0 ? "+" : "-"}
@@ -329,7 +329,7 @@ export default function HomeHero() {
                   {(
                     [
                       [x.income, income, "var(--success)"],
-                      [x.spent, expense, "#ef4444"],
+                      [x.spent, expense, "#ff9a9a"],
                     ] as const
                   ).map(([name, value, color]) => (
                     <div key={name} className="flex items-center gap-3 text-xs">
@@ -351,7 +351,7 @@ export default function HomeHero() {
 
                 <p
                   className={`mt-3 text-sm font-semibold ${
-                    kept >= 0 ? "text-[var(--success)]" : "text-red-600"
+                    kept >= 0 ? "text-[var(--success)]" : "text-red-200"
                   }`}
                 >
                   {kept >= 0
