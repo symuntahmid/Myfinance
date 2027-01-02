@@ -241,7 +241,7 @@ refreshNotifications();
 }}
 
 
-className={`relative flex h-10 w-10 items-center justify-center rounded-full ${onDark ? "bg-white/15 text-white" : "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]"}`}
+className={`relative flex ${onDark ? "h-9 w-9" : "h-10 w-10"} items-center justify-center rounded-full ${onDark ? "bg-white/15 text-white" : "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]"}`}
 
 >
 

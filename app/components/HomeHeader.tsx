@@ -9,7 +9,7 @@ import WelcomeBanner from "@/app/components/WelcomeBanner";
 
 export default function HomeHeader() {
   return (
-    <header className="relative isolate overflow-hidden -mx-4 -mt-5 rounded-b-[24px] bg-[var(--forest)] px-4 pb-3 pt-3 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
+    <header className="relative isolate overflow-hidden -mx-4 -mt-5 rounded-b-[24px] bg-[var(--forest)] px-4 pb-2.5 pt-2.5 text-[var(--on-forest)] sm:-mx-6 lg:mx-0 lg:mt-0 lg:rounded-[32px]">
       <CoverImage />
 
       <div className="flex items-center justify-between gap-3">

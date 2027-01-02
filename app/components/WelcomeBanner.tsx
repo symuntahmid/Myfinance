@@ -50,7 +50,7 @@ export default function WelcomeBanner({ onDark = false }: { onDark?: boolean } =
       <Link
         href="/profile"
         aria-label={displayName}
-        className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--primary)] text-sm font-bold text-white"
+        className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--primary)] text-sm font-bold text-white"
       >
         {profile.avatar ? (
           // eslint-disable-next-line @next/next/no-img-element

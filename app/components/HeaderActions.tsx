@@ -49,7 +49,7 @@ export default function HeaderActions({ onDark = false, coachOnly = false }: { o
   }, [lang]);
 
   const button = onDark
-    ? "relative flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition active:scale-95"
+    ? "relative flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition active:scale-95"
     : "relative flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--primary)] transition active:scale-95";
 
   return (
