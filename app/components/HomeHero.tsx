@@ -99,7 +99,7 @@ function lastSixMonths(entries: ReturnType<typeof getTransactions>, lang: "en" |
 }
 
 const chip =
-  "flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-semibold text-[var(--foreground)]";
+  "flex h-6 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 text-xs font-semibold text-[var(--foreground)]";
 
 export default function HomeHero() {
   const { language } = useLanguage();
@@ -177,7 +177,7 @@ export default function HomeHero() {
   const shown = state.months[picked] ?? state.months[state.months.length - 1];
   const flowNet = shown.income - shown.expense;
   const barMax = Math.max(...state.months.flatMap((m) => [m.income, m.expense]), 1);
-  const barPx = (value: number) => (value > 0 ? Math.max(3, Math.round((value / barMax) * 46)) : 2);
+  const barPx = (value: number) => (value > 0 ? Math.max(3, Math.round((value / barMax) * 34)) : 2);
 
   /* Long amounts get shortened so the two pills never push the card wider. */
   const short = (value: number) => {
@@ -202,7 +202,7 @@ export default function HomeHero() {
     "text-[30px] font-semibold leading-none tracking-tight [font-variant-numeric:tabular-nums]";
 
   return (
-    <section className="hero-deep relative overflow-hidden rounded-2xl pb-2.5 pt-3.5">
+    <section className="hero-deep relative overflow-hidden rounded-2xl pb-2 pt-2.5">
       <div className="relative">
         <div className="absolute right-3.5 top-0 z-10 flex items-center gap-2">
           <Link href="/reminders" aria-label="Reminders" className={chip}>
@@ -226,8 +226,8 @@ export default function HomeHero() {
           className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {/* 1. Cash flow: this month's net and six months of bars */}
-          <div className={`${slide} h-[150px] px-3.5`}>
-            <p className={`${label} flex h-8 items-center`}>
+          <div className={`${slide} h-[122px] px-3.5`}>
+            <p className={`${label} flex h-6 items-center`}>
               {isNow && shown.income + shown.expense > 0
                 ? flowNet >= 0
                   ? x.saving
@@ -262,7 +262,7 @@ export default function HomeHero() {
                     aria-pressed={on}
                     className={`flex flex-col items-center rounded-lg pt-0.5 ${on ? "bg-[var(--background)]" : ""}`}
                   >
-                    <span className="flex h-[48px] items-end gap-[3px]">
+                    <span className="flex h-[36px] items-end gap-[3px]">
                       <span
                         className="w-2 rounded-t-sm"
                         style={{
@@ -293,10 +293,10 @@ export default function HomeHero() {
           </div>
 
           {/* 2. Net worth */}
-          <div className={`${slide} h-[150px] px-3.5`}>
-            <p className={`${label} flex h-8 items-center`}>{x.net}</p>
+          <div className={`${slide} h-[122px] px-3.5`}>
+            <p className={`${label} flex h-6 items-center`}>{x.net}</p>
 
-            <div className="mt-1 flex items-end justify-between gap-3">
+            <div className="flex items-end justify-between gap-3">
               <p className={big}>{formatCurrency(worthShown)}</p>
 
               {trend && (
@@ -314,12 +314,12 @@ export default function HomeHero() {
               )}
             </div>
 
-            <HeroChart series={state.series} bn={lang === "bn"} compactH={50} />
+            <HeroChart series={state.series} bn={lang === "bn"} compactH={40} />
           </div>
 
           {/* 3. This month */}
-          <div className={`${slide} h-[150px] px-3.5`}>
-            <p className={`${label} flex h-8 items-center`}>{x.month}</p>
+          <div className={`${slide} h-[122px] px-3.5`}>
+            <p className={`${label} flex h-6 items-center`}>{x.month}</p>
 
             {!hasData ? (
               <p className="mt-3 text-sm text-[var(--muted)]">{x.nothing}</p>
@@ -365,15 +365,15 @@ export default function HomeHero() {
           </div>
 
           {/* 4. Investments, as a bubble map */}
-          <div className={`${slide} h-[150px] px-3.5`}>
-            <p className={`${label} flex h-8 items-center`}>{x.invest}</p>
+          <div className={`${slide} h-[122px] px-3.5`}>
+            <p className={`${label} flex h-6 items-center`}>{x.invest}</p>
 
             <InvestmentBubbles items={state.investments} lang={lang} />
           </div>
         </div>
       </div>
 
-      <div className="mt-1 flex justify-center gap-1.5">
+      <div className="flex justify-center gap-1.5">
         {[0, 1, 2, 3].map((index) => (
           <button
             key={index}

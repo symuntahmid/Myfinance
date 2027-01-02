@@ -7,8 +7,8 @@ import { formatCurrency } from "@/app/utils/currency";
 import type { Investment, InvestmentType } from "@/app/data/investments";
 import { EMOJI, NAME } from "@/app/data/investmentMeta";
 
-const MIN = 30;
-const MAX = 50;
+const MIN = 24;
+const MAX = 38;
 
 export default function InvestmentBubbles({
   items,
@@ -82,7 +82,7 @@ export default function InvestmentBubbles({
             tone === "up"
               ? "bg-[var(--success)]/12 text-[var(--success)]"
               : tone === "down"
-              ? "bg-red-500/10 text-red-600"
+              ? "bg-red-400/20 text-red-200"
               : "bg-[var(--background)] text-[var(--muted)]"
           }`}
         >
@@ -91,7 +91,7 @@ export default function InvestmentBubbles({
         </span>
       </div>
 
-      <Link href="/investments" className="mt-2.5 flex items-end gap-3 overflow-hidden">
+      <Link href="/investments" className="mt-1.5 flex items-end gap-3 overflow-hidden">
         {bubbles.map((b) => {
           const size = Math.round(MIN + (MAX - MIN) * Math.sqrt(b.value / biggest));
           const up = b.pct > 0;
@@ -108,7 +108,7 @@ export default function InvestmentBubbles({
                   up
                     ? "border-[var(--success)]/40 bg-[var(--success)]/12"
                     : down
-                    ? "border-red-500/40 bg-red-500/10"
+                    ? "border-red-300/40 bg-red-400/20"
                     : "border-[var(--border)] bg-[var(--background)]"
                 }`}
                 style={{ width: size, height: size, fontSize: Math.round(size * 0.45) }}
@@ -118,7 +118,7 @@ export default function InvestmentBubbles({
 
               <span
                 className={`text-[10px] font-semibold leading-none ${
-                  up ? "text-[var(--success)]" : down ? "text-red-600" : "text-[var(--muted)]"
+                  up ? "text-[var(--success)]" : down ? "text-red-200" : "text-[var(--muted)]"
                 }`}
               >
                 {pctText(b.pct)}
