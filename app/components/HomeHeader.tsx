@@ -1,5 +1,6 @@
 "use client";
 
+import FriendAvatar from "@/app/components/FriendAvatar";
 import CoverImage from "@/app/components/CoverImage";
 import HeaderActions from "@/app/components/HeaderActions";
 import NotificationBell from "@/app/components/NotificationBell";
@@ -14,6 +15,8 @@ export default function HomeHeader() {
 
       <div className="flex items-center justify-between gap-3">
         <WelcomeBanner onDark />
+
+        <FriendAvatar />
 
         <div className="flex shrink-0 items-center gap-2">
           <HeaderActions onDark coachOnly />

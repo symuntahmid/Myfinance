@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { useLanguage } from "@/app/context/LanguageContext";
 import { nothingWrittenToday, sayNothingSpent } from "@/app/data/checkIn";
@@ -9,7 +10,8 @@ import { getLiveStreak } from "@/app/data/dailyJourney";
 import { getTransactions } from "@/app/data/transactions";
 import { dayOf, todayLocal } from "@/app/utils/date";
 
-/* The friend on Home: a small elephant whose pose and one short line follow the user's real month.
+/* The elephant friend, in the empty middle of the Home header.
+   Its pose follows the user's real month. Tap it for one short line.
    Art lives in /public/friend (happy, wave, cheer, worried, sleepy). */
 
 type Mood = "wave" | "happy" | "cheer" | "worried" | "sleepy";
@@ -25,6 +27,7 @@ const TEXT = {
     happy: "All good. Keep going like this.",
     none: "Nothing spent",
     write: "Write it",
+    label: "Your friend",
   },
   bn: {
     wave: "হ্যালো! প্রথম হিসাবটি একসাথে লিখি?",
@@ -34,6 +37,7 @@ const TEXT = {
     happy: "সব ঠিক আছে। এভাবেই চলুন।",
     none: "কিছু খরচ হয়নি",
     write: "লিখি",
+    label: "আপনার বন্ধু",
   },
 } as const;
 
@@ -66,11 +70,13 @@ function readMood(): Read {
   }
 }
 
-export default function FriendCard() {
+export default function FriendAvatar() {
   const { language } = useLanguage();
   const x = TEXT[language === "bn" ? "bn" : "en"];
   const [read, setRead] = useState<Read | null>(null);
+  const [open, setOpen] = useState(false);
   const [poke, setPoke] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const load = () => setRead(readMood());
@@ -85,30 +91,44 @@ export default function FriendCard() {
       clearTimeout(first);
       clearInterval(every);
       events.forEach((name) => window.removeEventListener(name, load));
+      if (timer.current) clearTimeout(timer.current);
     };
   }, []);
 
-  if (!read) return null;
+  if (!read) return <div className="h-16 w-16 shrink-0" />;
 
   const asks = read.mood === "sleepy" || read.mood === "wave";
   const line = x[read.mood].replace("{n}", String(read.streak));
 
+  function toggle() {
+    if (timer.current) clearTimeout(timer.current);
+
+    setPoke((n) => n + 1);
+    setOpen((was) => {
+      if (!was) timer.current = setTimeout(() => setOpen(false), 7000);
+
+      return !was;
+    });
+  }
+
   function nothing() {
     sayNothingSpent();
+    setOpen(false);
     setRead(readMood());
   }
 
   function write() {
+    setOpen(false);
     window.dispatchEvent(new Event("openAdd"));
   }
 
   return (
-    <section className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] py-2 pl-2 pr-4">
+    <>
       <button
         type="button"
-        onClick={() => setPoke((n) => n + 1)}
-        aria-label="Friend"
-        className="friend-img shrink-0"
+        onClick={toggle}
+        aria-label={x.label}
+        className="friend-img relative flex h-16 w-16 shrink-0 items-end justify-center rounded-full bg-[#eaf5ee]/95"
       >
         <img
           key={`${read.mood}-${poke}`}
@@ -116,35 +136,38 @@ export default function FriendCard() {
           alt=""
           width={482}
           height={520}
-          className="friend-pop h-[92px] w-auto"
+          className="friend-pop -mb-0.5 h-[72px] w-auto max-w-none"
           decoding="async"
         />
+        {asks && (
+          <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-[var(--forest)] bg-[var(--gold)]" />
+        )}
       </button>
 
-      <div className="min-w-0 flex-1">
-        <p className="text-[14px] font-semibold leading-snug text-[var(--foreground)]">{line}</p>
+      {open &&
+        createPortal(
+          <div
+            role="status"
+            className="friend-bubble fixed inset-x-4 z-[60] mx-auto max-w-sm rounded-2xl bg-[var(--card)] px-4 py-3 text-[var(--foreground)] shadow-[0_8px_24px_rgba(0,0,0,.22)]"
+            style={{ top: "calc(5.6rem + env(safe-area-inset-top, 0px))" }}
+          >
+            <p className="text-[14px] font-semibold leading-snug">{line}</p>
 
-        {asks && (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {read.mood === "sleepy" && (
-              <button
-                type="button"
-                onClick={nothing}
-                className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-[13px] font-bold text-[var(--foreground)]"
-              >
-                {x.none}
-              </button>
+            {asks && (
+              <div className="mt-2.5 flex gap-2">
+                {read.mood === "sleepy" && (
+                  <button type="button" onClick={nothing} className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-[13px] font-bold">
+                    {x.none}
+                  </button>
+                )}
+                <button type="button" onClick={write} className="rounded-xl bg-[var(--primary)] px-3 py-1.5 text-[13px] font-bold text-white">
+                  {x.write}
+                </button>
+              </div>
             )}
-            <button
-              type="button"
-              onClick={write}
-              className="rounded-xl bg-[var(--primary)] px-3 py-1.5 text-[13px] font-bold text-white"
-            >
-              {x.write}
-            </button>
-          </div>
+          </div>,
+          document.body
         )}
-      </div>
-    </section>
+    </>
   );
 }
