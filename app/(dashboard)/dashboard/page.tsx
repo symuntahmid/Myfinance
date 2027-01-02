@@ -3,7 +3,7 @@
 
 import HomeHeader from "@/app/components/HomeHeader";
 import HomeHero from "@/app/components/HomeHero";
-import NothingSpent from "@/app/components/NothingSpent";
+import FriendCard from "@/app/components/FriendCard";
 import FirstWeek from "@/app/components/FirstWeek";
 
 
@@ -27,9 +27,9 @@ export default function Dashboard() {
       <div className="space-y-3 pt-3">
         <HomeHero />
 
-        <FirstWeek />
+        <FriendCard />
 
-        <NothingSpent />
+        <FirstWeek />
 
         <BudgetRings />
 
