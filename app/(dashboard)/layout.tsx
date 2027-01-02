@@ -30,7 +30,7 @@ export default function DashboardLayout({
 
   return (
     <AppLock>
-    <div className="flex min-h-screen bg-[var(--background)]">
+    <div className="flex min-h-screen">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 lg:p-8 lg:pb-8">
