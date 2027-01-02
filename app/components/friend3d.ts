@@ -73,7 +73,7 @@ const STEPS = 44;
 
 export function createFriend(host: HTMLElement, startMood: Mood = "happy"): FriendHandle {
   const lowEnd = (navigator.hardwareConcurrency || 4) <= 4;
-  const SHELLS = lowEnd ? 12 : 22;
+  const SHELLS = lowEnd ? 16 : 34;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -130,9 +130,7 @@ export function createFriend(host: HTMLElement, startMood: Mood = "happy"): Frie
   const img = ng.createImageData(256, 256);
 
   for (let i = 0; i < 256 * 256; i += 1) {
-    const v = Math.random() * 255;
-
-    img.data.set([v, v, v, 255], i * 4);
+    img.data.set([Math.random() * 255, Math.random() * 255, 0, 255], i * 4);
   }
 
   ng.putImageData(img, 0, 0);
@@ -143,17 +141,16 @@ export function createFriend(host: HTMLElement, startMood: Mood = "happy"): Frie
   noise.wrapT = THREE.RepeatWrapping;
   noise.minFilter = THREE.LinearMipmapLinearFilter;
 
-  const furUniforms = {
-    uNoise: { value: noise },
-    uScale: { value: new THREE.Vector2(30, 20) },
-    uLen: { value: 0.075 },
-  };
-
-  function furMaterial(color: number) {
+  function furMaterial(color: number, len = 0.11, scale = 1) {
     const mat = track(new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0 }));
+    const uniforms = {
+      uNoise: { value: noise },
+      uScale: { value: new THREE.Vector2(56 * scale, 38 * scale) },
+      uLen: { value: len },
+    };
 
     mat.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, furUniforms);
+      Object.assign(shader.uniforms, uniforms);
       shader.vertexShader = shader.vertexShader
         .replace(
           "#include <common>",
@@ -161,7 +158,7 @@ export function createFriend(host: HTMLElement, startMood: Mood = "happy"): Frie
         )
         .replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\nvShell = aShell;\nvFurUv = uv;\ntransformed += normal * uLen * aShell;\ntransformed.y -= uLen * aShell * aShell * 0.6;"
+          "#include <begin_vertex>\nvShell = aShell;\nvFurUv = uv;\ntransformed += normal * uLen * aShell;\ntransformed.y -= uLen * aShell * aShell * 0.9;"
         );
       shader.fragmentShader = shader.fragmentShader
         .replace(
@@ -170,11 +167,11 @@ export function createFriend(host: HTMLElement, startMood: Mood = "happy"): Frie
         )
         .replace(
           "#include <color_fragment>",
-          "#include <color_fragment>\ndiffuseColor.rgb *= mix(0.62, 1.1, vShell);"
+          "#include <color_fragment>\nvec2 fn = texture2D(uNoise, vFurUv * uScale).rg;\ndiffuseColor.rgb *= mix(0.5, 1.12, vShell) * (0.82 + 0.34 * fn.g);"
         )
         .replace(
           "#include <alphatest_fragment>",
-          "#include <alphatest_fragment>\nif (vShell > 0.001) { float fur = texture2D(uNoise, vFurUv * uScale).r; if (fur < vShell * 0.94) discard; }"
+          "#include <alphatest_fragment>\nif (vShell > 0.001) { if (fn.r < vShell * 1.02) discard; }"
         );
     };
 
@@ -182,6 +179,7 @@ export function createFriend(host: HTMLElement, startMood: Mood = "happy"): Frie
   }
 
   const grey = furMaterial(FUR);
+  const earFur = furMaterial(EAR_IN, 0.05, 0.9);
   const identity = new THREE.Matrix4();
 
   function fur(geo: THREE.BufferGeometry, mat: THREE.Material = grey): THREE.InstancedMesh {
@@ -222,20 +220,20 @@ export function createFriend(host: HTMLElement, startMood: Mood = "happy"): Frie
   const hairMat = track(
     new THREE.MeshStandardMaterial({ color: FUR_HAIR, roughness: 0.9 })
   );
-  const coneGeo = track(new THREE.ConeGeometry(0.05, 0.34, 7));
+  const coneGeo = track(new THREE.ConeGeometry(0.035, 0.4, 6));
   const tuft = new THREE.Group();
 
   tuft.position.set(0, 1.5, 0.12);
   root.add(tuft);
 
-  for (let i = 0; i < 22; i += 1) {
+  for (let i = 0; i < 70; i += 1) {
     const cone = new THREE.Mesh(coneGeo, hairMat);
-    const a = (i / 22) * Math.PI * 2 + Math.random() * 0.4;
-    const r = 0.04 + Math.random() * 0.14;
+    const a = (i / 70) * Math.PI * 2 + Math.random() * 0.4;
+    const r = 0.03 + Math.random() * 0.2;
 
     cone.position.set(Math.cos(a) * r, 0.05 + Math.random() * 0.05, Math.sin(a) * r * 0.8);
     cone.rotation.set(Math.sin(a) * 0.55 + (Math.random() - 0.5) * 0.3, 0, -Math.cos(a) * 0.55 + (Math.random() - 0.5) * 0.3);
-    cone.scale.set(1, 0.7 + Math.random() * 0.7, 1);
+    cone.scale.set(1, 0.6 + Math.random() * 0.9, 1);
     tuft.add(cone);
   }
 
@@ -250,7 +248,7 @@ export function createFriend(host: HTMLElement, startMood: Mood = "happy"): Frie
     pivot.rotation.y = side * -0.55;
     pivot.rotation.z = side * -0.12;
     pivot.add(fur(ellipsoid(0.66, 0.66, 0.1, [side * 0.52, 0, 0], [48, 36])));
-    pivot.add(new THREE.Mesh(track(ellipsoid(0.52, 0.52, 0.03, [side * 0.52, -0.02, 0.2], [40, 30])), earIn));
+    pivot.add(fur(ellipsoid(0.52, 0.52, 0.03, [side * 0.52, -0.02, 0.2], [40, 30]), earFur));
     root.add(pivot);
 
     return { pivot, side };
@@ -363,7 +361,7 @@ export function createFriend(host: HTMLElement, startMood: Mood = "happy"): Frie
 
       for (let j = 0; j < RING; j += 1) {
         const a = (j / RING) * Math.PI * 2;
-        const ring = 1 + 0.03 * Math.sin(u * 60);
+        const ring = 1 + 0.028 * Math.sin(u * 70) + 0.012 * Math.sin(a * 6 + u * 9);
         const k = (i * RING + j) * 3;
 
         trunkPos[k] = tA.x + (nrm.x * Math.cos(a) + bin.x * Math.sin(a)) * r * ring;
